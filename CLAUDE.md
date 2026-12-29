@@ -4,7 +4,7 @@ Static site, three.js 0.128.0 from a CDN, no build step. Open `index.html`. View
 Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, never change it).
 
 ## Conventions
-- +x east, +z south, 1 unit = 1 metre. Origin = corner of the wall at the Angle. Ground distances are 1/5 (`K` in plan.js); people and buildings about 1.2x life size.
+- +x east, +z south, 1 unit = 1 metre. Origin = corner of the wall at the Angle. Ground distances are 1/5 (`K` in plan.js), hills 1/2 (`up` in heights.js); people and buildings about 1.2x life size.
 - Everything is a function of the clock. No wall time, no Math.random, no state carried between frames.
 - Every man keeps to his own lane (z). The rear rank follows 1.8 m behind; a rear man who falls does so before the front man of his file, so nobody crosses a body.
 - `groundY(x, z)` reads the drawn triangles. Feet are set down exactly from `FEET`, whatever the pose or slope.
@@ -15,24 +15,31 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | File | Job |
 |---|---|
 | js/plan.js | places as numbers: landmarks (real coordinates), road, wall, farm, guns, tap names |
+| js/heights.js | measured ground heights, 80 m grid (generated, do not open) |
+| js/map.js | roads, streets, streams, woods, orchards, fields, farms as tables |
 | js/units.js | regiments and the attack's timings |
 | js/story.js | length, captions, light, camera views |
 | js/orders.js | turns unit tables into one track per man; actions; shot times; stress crowd |
 | js/army.js | draws everyone: near and far mesh per kind; `manAt(m, t, o)` |
 | js/pose.js, body.js, kinds.js | poses, block bodies, uniforms and flags |
-| js/terrain.js, field.js, smoke.js | ground; wall, fences, farm, trees, grass, guns; smoke and dust |
+| js/terrain.js, paint.js | `groundY`, ground mesh; crops, roads and woods floor painted from map.js |
+| js/town.js | building styles, town by rule, farms; `BUILT` lists every footprint |
+| js/land.js | woods, field and road fences (`PANELS`), boulders, detail by distance |
+| js/field.js, smoke.js | the Angle: wall, fences, farm, copse, guns; grass; smoke and dust |
 | js/controls.js, main.js | tap and automatic quality; start-up, buttons, main loop |
 | js/core.js, look.js, sky.js | from Vladimir, small edits |
 
-## Checks (about 10 s each; the first two can run together, the last two must run alone)
-`node tools/check.js rules` · `picture` · `time` · `stress`; one picture: `node tools/check.js shot NAME "?view=wall&t=33" [phone|side]`
-Address endings: `?t=33`, `?view=hero|wall|fences|south|farm|top`, `?stress=1` (or a number), `?fixed` (no quality steps), `?plain`.
+## Checks (`map`, `rules`, `picture` can run together; the timing ones must run alone)
+`node tools/check.js map` · `rules` · `picture` · `table` · `time` · `stress`; one picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
+Address endings: `?proof=1` (the 45 s at the Angle), `?t=33` with it, `?view=` (names in story.js `VIEWS`), `?stress=1`, `?fixed` (no quality steps), `?plain`.
 
 ## State
-Milestone 1 (proof at the Angle, 45 s) is built: Webb's brigade, two of Cushing's guns, Garnett's brigade. Local git only; ask before any GitHub repo or publishing.
-Not yet: sound, Garnett on horseback, limbers, horses (poses are in Vladimir's figures.js lines 80-101).
+Milestones 1 and 2 are built. The page opens on the still table without armies or clock; the Angle action runs with `?proof=1`.
+Local git only; ask before any GitHub repo or publishing.
+Not yet: sound, horses (poses are in Vladimir's figures.js lines 80-101), limbers, Garnett on horseback, breastworks on Culp's Hill.
 Known simplification: the 71st Pennsylvania holds; in fact part of it was driven back from the wall. Fix in milestone 5.
 
 ## Next
-Milestone 2: the whole table (terrain, ridges, town, roads, farms, woods, fences), no armies. Grow `TABLE` in plan.js; use `markXZ()` for places.
-`fieldPicture`, `PROFILE`, the city shadow size in sky.js and the tap search in controls.js are sized for the small piece.
+Milestone 3: all regiments as data, formations, artillery, cavalry, smoke.
+Men may not walk through `PANELS`, `BUILT`, `WOODTREES` or streams: either route along lanes that miss them, climb fences as at the Angle, or add clearings to the tables.
+Seminary Ridge to the Angle is 240 units, about 85 s at quick time: plan scene 6 around that.

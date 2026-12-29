@@ -39,7 +39,26 @@ const LIGHT = {
 };
 // camera positions: wide screens and tall (phone) screens
 const VIEWS = {
-  hero: { name: 'The attack', wide: { pos: [44, 34, 62], tgt: [-17, -3, 12] }, tall: { pos: [56, 62, 60], tgt: [-15, -3, 12] } },
+  table: { name: 'The whole battlefield', wide: { pos: [560, 760, 1330], tgt: [-70, 0, -40] }, tall: { pos: [620, 1500, 1900], tgt: [-70, 0, -60] } },
+  town: { name: 'The town', wide: { pos: [250, 95, -190], tgt: [92, 0, -385] }, tall: { pos: [290, 160, -150], tgt: [88, 0, -385] } },
+  west: {
+    name: 'Seminary and McPherson Ridge',
+    wide: { pos: [-70, 70, -270], tgt: [-230, -4, -500] },
+    tall: { pos: [-40, 120, -230], tgt: [-215, -4, -490] },
+  },
+  hills: { name: 'Cemetery Hill and Culp’s Hill', wide: { pos: [30, 70, 10], tgt: [200, 0, -190] }, tall: { pos: [0, 120, 60], tgt: [190, 0, -190] } },
+  tops: {
+    name: 'Little Round Top and Devil’s Den',
+    wide: { pos: [-215, 62, 385], tgt: [-25, 2, 515] },
+    tall: { pos: [-260, 110, 350], tgt: [-25, 2, 515] },
+  },
+  wheat: {
+    name: 'The Peach Orchard and the Wheatfield',
+    wide: { pos: [-330, 80, 190], tgt: [-150, -4, 345] },
+    tall: { pos: [-370, 140, 150], tgt: [-150, -4, 345] },
+  },
+
+  hero: { name: 'The Angle', wide: { pos: [44, 34, 62], tgt: [-17, -3, 12] }, tall: { pos: [56, 62, 60], tgt: [-15, -3, 12] } },
   wall: { name: 'At the wall', wide: { pos: [17, 8, 36], tgt: [-1, 0.5, 14] }, tall: { pos: [23, 13, 40], tgt: [-1, 0, 15] } },
   fences: { name: 'The road and its fences', wide: { pos: [-24, 9, 34], tgt: [-54, -1, 14] }, tall: { pos: [-20, 16, 36], tgt: [-52, -1, 16] } },
   south: { name: 'From the Virginians’ side', wide: { pos: [-94, 13, 6], tgt: [-24, -3, 15] }, tall: { pos: [-98, 24, 4], tgt: [-28, -3, 15] } },

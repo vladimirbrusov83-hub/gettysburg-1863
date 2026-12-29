@@ -1,5 +1,7 @@
 // node tools/check.js rules      errors and automatic checks on every figure (these three are independent)
 // node tools/check.js picture    same picture by playing, jumping and going back; nothing drawn while paused
+// node tools/check.js map        the still table: buildings, trees, fences, heights, names
+// node tools/check.js table      frame times of the still table (run alone)
 // node tools/check.js time       frame times, laptop size (run this one alone, or the numbers mean nothing)
 // node tools/check.js stress     3,000 moving figures at laptop and phone size
 // node tools/check.js shot NAME "?view=hero&t=33" [phone|side]   one picture into tools/shots/
@@ -11,7 +13,7 @@ const { spawn } = require('child_process'),
 const root = path.resolve(__dirname, '..'),
   CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-'));
-const SIZE = { laptop: [1440, 900, 1.5, false], phone: [390, 844, 3, true], side: [844, 390, 3, true], shot: [900, 600, 1, false] };
+const SIZE = { laptop: [1440, 900, 1.5, false], phone: [375, 812, 3, true], side: [844, 390, 3, true], shot: [900, 600, 1, false] };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function main() {
   const [mode = 'all', a, b, c] = process.argv.slice(2),
@@ -57,8 +59,7 @@ async function main() {
         open.get(m.id)(m.result || m.error);
         return;
       }
-      if (m.method === 'Runtime.exceptionThrown')
-        errs.push((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text);
+      if (m.method === 'Runtime.exceptionThrown') errs.push((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text);
       if (m.method === 'Runtime.consoleAPICalled' && /error|warning/.test(m.params.type))
         errs.push(m.params.args.map(q => q.value || q.description).join(' '));
       if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errs.push(m.params.entry.text);
@@ -114,7 +115,49 @@ async function main() {
         for (const v of ['top', 'hero', 'wall']) console.log(size, n, await run(`timeFrames('${v}', 60)`));
       }
     } else {
-      await load('laptop', '?fixed');
+      if (mode === 'map' || mode === 'all') {
+        // the still table
+        await load('laptop', '?fixed');
+        report();
+        await run(checks);
+        const r = await run('runMap()');
+        if (r) {
+          console.log(r.info);
+          r.fails.forEach(f => {
+            bad++;
+            console.log('FAIL ' + f);
+          });
+        }
+        for (const [size, q] of [
+          ['phone', '?fixed'],
+          ['side', '?fixed'],
+          ['phone', '?fixed&proof'],
+          ['side', '?fixed&proof'],
+        ]) {
+          await load(size, q);
+          await run(checks);
+          ((await run('layout()')) || ['layout: no answer']).forEach(f => {
+            bad++;
+            console.log('FAIL ' + f);
+          });
+        }
+        if (mode === 'map') {
+          report();
+          console.log(bad ? bad + ' problem(s)' : 'all clear');
+          return;
+        }
+      }
+      if (mode === 'table') {
+        // frame times of the still table, run alone
+        for (const size of ['laptop', 'phone']) {
+          await load(size, '?fixed');
+          report();
+          await run(checks + ';window.__hold = true');
+          for (const v of ['table', 'town', 'tops', 'hero']) console.log(size, await run(`timeFrames('${v}', 30)`));
+        }
+        return;
+      }
+      await load('laptop', '?fixed&proof');
       report();
       await run(checks + ';window.__hold = true');
       if (mode === 'rules' || mode === 'all') {
@@ -137,7 +180,10 @@ async function main() {
           console.log('FAIL ' + f);
         });
         const at = await run('__g.goTo("hero"); __g.set(33); __g.draw(0); __g.tap(innerWidth / 2, innerHeight * .45)');
-        if (!at) { bad++; console.log('FAIL tap: nothing found under a tap'); } else console.log('tap names: ' + at);
+        if (!at) {
+          bad++;
+          console.log('FAIL tap: nothing found under a tap');
+        } else console.log('tap names: ' + at);
         await run('__g.pause(); window.__hold = false');
         await wait(2500);
         const f0 = await run('window.__frames');
@@ -148,10 +194,16 @@ async function main() {
         }
       }
       if (mode === 'picture' || mode === 'all')
-        for (const size of ['laptop', 'phone']) {   // the page as a visitor opens it, pushed through every quality step
+        for (const size of ['laptop', 'phone']) {
+          // the page as a visitor opens it, pushed through every quality step
           await load(size, '?');
-          const q = await run('__hold = true; for (let i = 0; i < 200; i++) { __g.quality.watch(0.1, 0.1, true); __g.draw(0); } [__g.level(), __g.quality.steps]');
-          if (!q || q[0] !== q[1]) { bad++; console.log(`FAIL quality steps on ${size}: ${q}`); } else console.log(`${size}: all ${q[1]} quality steps work`);
+          const q = await run(
+            '__hold = true; for (let i = 0; i < 200; i++) { __g.quality.watch(0.1, 0.1, true); __g.draw(0); } [__g.level(), __g.quality.steps]',
+          );
+          if (!q || q[0] !== q[1]) {
+            bad++;
+            console.log(`FAIL quality steps on ${size}: ${q}`);
+          } else console.log(`${size}: all ${q[1]} quality steps work`);
         }
       if (mode === 'time' || mode === 'all') console.log(await run("timeFrames('hero', 40)"));
     }

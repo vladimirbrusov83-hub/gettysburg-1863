@@ -37,28 +37,41 @@ function makeTap(o) {
   addEventListener('pointerup', e => {
     if (down.delete(e.pointerId) && !moved && !e.button) tap(e.clientX, e.clientY);
   });
-  const onTable = p => p.x > TABLE.x0 && p.x < TABLE.x1 && p.z > TABLE.z0 && p.z < TABLE.z1;
   function groundAt(cx, cy) {
     const b = el.getBoundingClientRect(),
       p = new THREE.Vector3();
     ray.setFromCamera({ x: ((cx - b.left) / b.width) * 2 - 1, y: 1 - ((cy - b.top) / b.height) * 2 }, camera);
-    for (let d = 2; d < 700; d += 0.5) {
+    for (let d = 2; d < 4500; d += 0.4 + d * 0.002) {
       ray.ray.at(d, p);
-      if (onTable(p) && p.y <= groundY(p.x, p.z)) return p;
+      if (onTable(p.x, p.z, 0) && p.y <= groundY(p.x, p.z)) return p;
     }
     return null;
   }
   function nameAt(x, z) {
+    const b = BUILT.find(q => insideBox(x, z, q, 1.2));
+    if (b) return b.name;
     let best = null,
-      s = 1;
-    for (const [a, b, R, n] of PLACES) {
-      const d = Math.hypot(a - x, b - z) / R;
+      s = 0.5;
+    const near = (n, d) => {
       if (d < s) {
         s = d;
         best = n;
       }
-    }
-    return best || (roadDist(x, z) < 5.5 ? 'Emmitsburg Road' : null);
+    }; // the closest named thing wins; small things beat the hill they stand on
+    for (const [a, c, R, n] of PLACES) if (R < 12) near(n, Math.hypot(a - x, c - z) / R / 2);
+    if (best) return best;
+    const w = onRoad(x, z, 1.5),
+      f = FARMS.find(q => Math.hypot(q[2] - x, q[3] - z) < 13),
+      o = ORCHARDS.find(q => Math.abs(x - q[1]) < q[3] + 2 && Math.abs(z - q[2]) < q[4] + 2),
+      t = STREAMS.find(q => lineDist(x, z, q.pts) < 3.5);
+    if (w || o || t || f) return (w || {}).name || (o || t || {})[o ? 0 : 'name'] || f[0];
+    if (lineDist(x, z, RAILBED.pts) < 4) return RAILBED.name;
+    const g = FIELDS.find(q => q[2] && Math.hypot(x - (q[1][0][0] + q[1][2][0]) / 2, z - (q[1][0][1] + q[1][2][1]) / 2) < 24),
+      wood = inWood(x, z);
+    if (g || wood) return g ? g[2] : wood[0];
+    s = 1;
+    for (const [a, c, R, n] of PLACES) near(n, Math.hypot(a - x, c - z) / R);
+    return best;
   }
   function unitAt(x, z) {
     const q = {};
@@ -102,7 +115,7 @@ function makeTap(o) {
     const w = tag.offsetWidth;
     tag.style.transform = `translate(${clamp(((tp.x + 1) / 2) * innerWidth - w / 2, 8, innerWidth - w - 8)}px,${clamp(((1 - tp.y) / 2) * innerHeight - 40, 70, innerHeight - 60)}px)`;
   }
-  return { tap, placeTag };
+  return { tap, placeTag, nameAt };
 }
 function makeQuality(o) {
   const { renderer, L, look, smoke } = o,
@@ -177,7 +190,9 @@ function makeQuality(o) {
       save();
     }
   }
-  return { steps: STEPS.length, watch,
+  return {
+    steps: STEPS.length,
+    watch,
     pause: () => {
       rest = 1;
     },

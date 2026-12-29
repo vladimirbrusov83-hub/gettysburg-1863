@@ -24,7 +24,7 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     stage.appendChild(renderer.domElement);
     const scene = new THREE.Scene(),
-      camera = new THREE.PerspectiveCamera(34, 1, 0.5, 1600);
+      camera = new THREE.PerspectiveCamera(34, 1, 0.5, 5000);
     scene.fog = new THREE.Fog(0xa9b2b6, 160, 900);
     const env = makeEnv(renderer, LIGHT);
     scene.environment = env;
@@ -44,13 +44,19 @@
     buildFarm(kit);
     kit.build(scene, '');
     buildWalls(scene);
+    buildTown(scene);
+    buildWoods(scene, small);
+    buildFieldFences(scene);
+    buildBoulders(scene);
     buildTrees(scene);
     buildGrass(scene, small);
-    const guns = buildGuns(scene);
     const test = arg('stress'),
-      units = test ? stressUnits(+test > 1 ? +test : 3000) : allUnits(),
-      army = buildArmy(scene, units),
-      smoke = makeSmoke(scene, test ? [] : shotsOf(units), small);
+      proof = test || arg('proof'), // ?proof=1: the 45 seconds at the Angle from milestone 1
+      guns = proof ? buildGuns(scene) : { update() {} };
+    const units = test ? stressUnits(+test > 1 ? +test : 3000) : proof ? allUnits() : [],
+      army = units.length ? buildArmy(scene, units) : { update() {}, men: [], units, stats: {} },
+      smoke = proof ? makeSmoke(scene, test ? [] : shotsOf(units), small) : { update() {}, thin() {} };
+    document.body.classList.toggle('still', !proof);
     scene.traverse(o => {
       const m = o.material;
       if (m && m.envMapIntensity !== undefined) m.envMapIntensity = LIGHT.env;
@@ -96,7 +102,7 @@
       dampingFactor: 0.08,
       screenSpacePanning: false,
       minDistance: 6,
-      maxDistance: 420,
+      maxDistance: 2600,
       maxPolarAngle: 1.5,
     });
     const tall = () => innerWidth < innerHeight,
@@ -107,12 +113,12 @@
     let fly = null,
       spin = false,
       speed = 1,
-      playing = !calm && !arg('t'),
+      playing = !!proof && !calm && !arg('t'),
       clock = arg('t') ? +arg('t') : calm ? 33 : 0,
       dirty = true,
       drawn = '',
       lost = false;
-    const start = V(VIEWS[arg('view')] ? arg('view') : 'hero');
+    const start = V(VIEWS[arg('view')] ? arg('view') : proof ? 'hero' : 'table');
     camera.position.copy(start.pos);
     controls.target.copy(start.tgt);
     controls.update();
@@ -144,7 +150,7 @@
       bRot = $('bRot'),
       bSpeed = $('bSpeed');
     bar.max = END;
-    $('date').textContent = SCENES[0].date;
+    $('date').textContent = proof ? SCENES[0].date : 'The battlefield, 1 to 3 July';
     let beat = -1;
     const setPlay = v => {
       playing = v;
@@ -167,7 +173,8 @@
     chips.innerHTML =
       Object.entries(VIEWS)
         .map(([k, v]) => `<button data-v="${k}">${v.name}</button>`)
-        .join('') + `<p class="about">Figures are representative: each soldier here stands for roughly ten to fifteen. Distances are shortened.</p>`;
+        .join('') +
+      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more.</p>`;
     const menu = open => {
       chips.hidden = !open;
       burger.setAttribute('aria-expanded', open);
@@ -216,11 +223,23 @@
         $('why').textContent = BEATS[b][2];
       }
     }
+    let farOff = false,
+      drew = false; // only frames that follow a drawn one say anything about speed
     function draw(dt) {
       const dist = camera.position.distanceTo(controls.target);
-      L.follow(controls.target, dist);
-      scene.fog.near = 160 + Math.max(0, dist - 135);
-      scene.fog.far = scene.fog.near + 700;
+      const wide = dist > 500; // seen from far off, the shadows drawn once are sharp enough
+      L.sun.shadow.autoUpdate = !wide;
+      if (!wide) L.follow(controls.target, dist);
+      else if (!farOff) {
+        L.follow(new THREE.Vector3(), 200);
+        L.sun.shadow.needsUpdate = true;
+      }
+      farOff = wide;
+      landDetail(camera.position, quality.reach() * 1.35);
+      camera.near = clamp(dist * 0.012, 0.5, 14);
+      camera.updateProjectionMatrix();
+      scene.fog.near = Math.max(160, dist * 1.3);
+      scene.fog.far = scene.fog.near + 900 + dist;
       army.update(clock, camera, quality.reach() * (camera.fov < 40 ? 1 : 0.65));
       guns.update(clock);
       smoke.update(clock);
@@ -245,7 +264,8 @@
         dt = Math.min(0.1, raw);
       last = now;
       if (document.hidden || lost || window.__hold) return;
-      quality.watch(raw, dt, playing);
+      quality.watch(raw, dt, drew);
+      drew = false;
       if (playing) {
         set(clock + dt * speed);
         if (clock >= END) setPlay(false);
@@ -273,6 +293,7 @@
       drawn = key;
       dirty = false;
       draw(dt);
+      drew = true;
       window.__frames = (window.__frames || 0) + 1;
     }
     el.addEventListener('webglcontextlost', e => {
@@ -303,7 +324,9 @@
       look,
       smoke,
       tap: touchy.tap,
-      level: quality.level, quality,
+      nameAt: touchy.nameAt,
+      level: quality.level,
+      quality,
       pause: () => setPlay(false),
       clock: () => clock,
       playing: () => playing,

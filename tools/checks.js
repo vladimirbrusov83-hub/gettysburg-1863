@@ -208,5 +208,115 @@ window.timeFrames = function (view, n) {
   }
   A.sort((a, b) => a - b);
   const s = army.stats;
-  return `${view}: ${A[n >> 1].toFixed(1)} ms typical, ${A[Math.floor(n * 0.95)].toFixed(1)} ms slow; drawn ${s.near} near + ${s.far} far, ${Math.round(s.tris / 1000)}k triangles, ${renderer.info.render.calls} calls`;
+  return `${view}: ${A[n >> 1].toFixed(1)} ms typical, ${A[Math.floor(n * 0.95)].toFixed(1)} ms slow; figures ${s.near || 0} near + ${s.far || 0} far, ${Math.round(renderer.info.render.triangles / 1000)}k triangles with shadows, ${renderer.info.render.calls} calls`;
+};
+
+window.runMap = function () {
+  // the table itself: is everything on the ground it should be on, and nothing in anything else
+  const out = [],
+    count = {},
+    fail = (k, s) => {
+      count[k] = (count[k] || 0) + 1;
+      if (count[k] < 6) out.push(k + ': ' + s);
+    },
+    at = b => `${b.name} (${b.x.toFixed(0)}, ${b.z.toFixed(0)})`;
+  BUILT.forEach((b, i) => {
+    BUILT.slice(i + 1).forEach(o => {
+      if (boxesTouch(b, o, 0)) fail('building', `${at(b)} runs into ${at(o)}`);
+    });
+    const c = boxCorners(b, 0),
+      ys = c.map(p => groundY(p[0], p[1])),
+      y = groundY(b.x, b.z);
+    c.forEach((p, j) => {
+      for (const u of [0, 0.5]) {
+        const q = c[(j + 1) % 4],
+          w = onRoad(lerp(p[0], q[0], u), lerp(p[1], q[1], u), 0);
+        if (w) fail('building', `${at(b)} stands on ${w.name}`);
+      }
+    });
+    if (Math.min(...ys) < y - 2.2) fail('building', `${at(b)} hangs over the slope`);
+    if (Math.max(...ys) > y + 1.6) fail('building', `${at(b)} is dug in`);
+    if (b.style && c.some(p => nearStream(p[0], p[1], 0))) fail('building', `${at(b)} stands in a stream`);
+  });
+  const seen = {};
+  for (const [x, z, h] of WOODTREES.concat(TREES)) {
+    if (nearHouse(x, z, 0.4)) fail('tree', `in a building at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+    if (onRoad(x, z, 0.3)) fail('tree', `on a road at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+    if (!onTable(x, z, 0)) fail('tree', 'off the table');
+  }
+  for (const [a, b, c, d] of PANELS)
+    for (const u of [0, 0.5, 1]) {
+      const x = lerp(a, c, u),
+        z = lerp(b, d, u);
+      if (nearHouse(x, z, 0)) fail('fence', `through a building at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+      if (onRoad(x, z, 0)) fail('fence', `across a road at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+    }
+  const peak = (x, z, R) => {
+      let m = -99;
+      for (let i = -R; i <= R; i += 4) for (let j = -R; j <= R; j += 4) m = Math.max(m, groundY(x + i, z + j));
+      return m;
+    },
+    P = k => markXZ(k),
+    H = [
+      ['bigTop', 40],
+      ['littleTop', 40],
+      ['culps', 40],
+      ['angle', 12],
+    ].map(([k, R]) => [k, peak(...P(k), R)]);
+  for (let i = 0; i < H.length - 1; i++)
+    if (H[i][1] <= H[i + 1][1]) fail('height', `${H[i][0]} ${H[i][1].toFixed(1)} should be above ${H[i + 1][0]} ${H[i + 1][1].toFixed(1)}`);
+  if (groundY(...P('den')) > H[1][1] - 6) fail('height', "Devil's Den should lie well below Little Round Top");
+  let mid = 99;
+  for (let x = -225; x < -10; x += 5) mid = Math.min(mid, groundY(x, 0));
+  if (peak(-238, 0, 12) < mid + 0.8 || peak(20, 0, 12) < mid + 3) fail('height', 'the fields should dip between the two ridges');
+  const want = {
+    angle: /Angle/,
+    copse: /copse/,
+    codori: /Codori/,
+    square: /square|Street|Pike/,
+    seminary: /Seminary/,
+    mcpherson: /McPherson/,
+    oakHill: /Oak Hill/,
+    herr: /Herr/,
+    gatehouse: /gatehouse|Baltimore Pike/,
+    culps: /Culp/,
+    littleTop: /Little Round/,
+    bigTop: /Big Round/,
+    den: /Den/,
+    orchard: /Orchard/,
+    leeLine: /Seminary Ridge/,
+  };
+  for (const k in want) {
+    const n = __g.nameAt(...(k === 'codori' ? [FARM.house.x, FARM.house.z] : P(k)));
+    if (!want[k].test(n)) fail('name', `${k} is called ${n}`);
+  }
+  return {
+    fails: out,
+    info: `buildings ${BUILT.length} (${BUILT.filter(b => /House in/.test(b.name)).length} in town), trees ${WOODTREES.length + TREES.length}, fence lengths ${PANELS.length}; heights ${H.map(h => h[0] + ' ' + h[1].toFixed(1)).join(', ')}`,
+  };
+};
+
+window.layout = function () {
+  // buttons and words inside the screen and clear of each other
+  const out = [],
+    E = ['.top', '#burger', '.clock', '.bar', '#hint']
+      .map(q => [q, document.querySelector(q)])
+      .filter(([, e]) => e && e.offsetWidth)
+      .map(([q, e]) => [q, e.getBoundingClientRect()]);
+  if (document.documentElement.scrollWidth > innerWidth) out.push('layout: the page scrolls sideways');
+  for (const [q, r] of E)
+    if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5)
+      out.push(`layout: ${q} leaves the screen at ${innerWidth} x ${innerHeight}`);
+  E.forEach(([q, a], i) =>
+    E.slice(i + 1).forEach(([p, b]) => {
+      if (q === '.top' && p === '#burger') return;
+      if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
+        out.push(`layout: ${q} covers ${p} at ${innerWidth} x ${innerHeight}`);
+    }),
+  );
+  document.querySelectorAll('button').forEach(b => {
+    const r = b.getBoundingClientRect();
+    if (r.width && r.height < 43.5 && !b.closest('.marks')) out.push(`layout: button ${b.id} is only ${r.height.toFixed(0)} high`);
+  });
+  return out;
 };

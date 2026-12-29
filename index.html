@@ -79,6 +79,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bar button{padding:0 11px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:44px}#bSpeed span{display:none}
 .hud:has(#chips:not([hidden])){z-index:7}.hint{bottom:90px}
 }
+/* until the armies arrive the table is still: no clock */
+.still .clock,.still #bPlay,.still #bSpeed{display:none}.still .hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}
 </style>
 </head>
 <body>
@@ -99,10 +101,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="js/core.js"></script>
 <script src="js/look.js"></script>
+<script src="js/heights.js"></script>
 <script src="js/plan.js"></script>
+<script src="js/map.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/units.js"></script>
 <script src="js/story.js"></script>
+<script src="js/paint.js"></script>
 <script src="js/terrain.js"></script>
 <script src="js/pose.js"></script>
 <script src="js/body.js"></script>
@@ -110,6 +115,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/orders.js"></script>
 <script src="js/army.js"></script>
 <script src="js/field.js"></script>
+<script src="js/town.js"></script>
+<script src="js/land.js"></script>
 <script src="js/smoke.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/main.js"></script>

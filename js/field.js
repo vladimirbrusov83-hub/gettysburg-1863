@@ -39,13 +39,13 @@ function buildFences(kit) {
   const r = rng(52);
   for (const side of [-1, 1]) {
     const at = z => [fenceX(z, side), z];
-    let z = TABLE.z0 + 1,
+    let z = PROOF.z0 + 1,
       broken = 0; // post and rail along both sides of the road
-    while (z < TABLE.z1 - 3) {
+    while (z < PROOF.z1 - 3) {
       const [x0] = at(z),
         z1 = z + 2.6,
         [x1] = at(z1);
-      if (x0 > TABLE.x1 || x0 < TABLE.x0 + 1 || x1 < TABLE.x0 + 1) {
+      if (x0 < PROOF.x0 + 1 || x1 < PROOF.x0 + 1) {
         z = z1;
         continue;
       }
@@ -90,7 +90,7 @@ function building(kit, o, W) {
     rise = d * 0.36,
     L = Math.hypot(d / 2 + 0.4, rise * (1 + 0.8 / d)),
     a = Math.atan2(rise, d / 2);
-  kit.put('box', W.base, 0, 0.35, 0, w + 0.16, 0.7, d + 0.16);
+  kit.put('box', W.base, 0, -0.65, 0, w + 0.16, 2.7, d + 0.16);
   kit.put('dry', W.wall, 0, 0.3 + h / 2, 0, w, h, d);
   for (let i = 0; i < 10; i++) {
     const u = (i + 0.5) / 10;
@@ -99,19 +99,7 @@ function building(kit, o, W) {
   for (const s of [-1, 1])
     for (let i = 0; i < 6; i++) {
       const u = (i + 0.5) / 6;
-      kit.put(
-        'dry',
-        W.roof[i % W.roof.length],
-        0,
-        h + 0.42 + rise * (1 - u) * 1.04,
-        ((s * d) / 2) * u * 1.06,
-        w + 0.7,
-        0.12,
-        L / 6 + 0.1,
-        s * a,
-        0,
-        0,
-      );
+      kit.put('dry', W.roof[i % W.roof.length], 0, h + 0.42 + rise * (1 - u) * 1.04, ((s * d) / 2) * u * 1.06, w + 0.7, 0.12, L / 6 + 0.1, s * a, 0, 0);
     }
   const hole = (x, yy, s, ww, hh, c) => {
     kit.put('dry', 0xe8e2d2, x, yy, s * (d / 2 + 0.02), ww + 0.22, hh + 0.22, 0.1);
@@ -119,7 +107,7 @@ function building(kit, o, W) {
   };
   if (W.windows)
     for (const s of [-1, 1])
-      for (let f = 0; f < 2; f++)
+      for (let f = 0; f < (W.floors || 2); f++)
         for (let i = 0; i < 4; i++) {
           const x = ((i - 1.5) * w) / 4.3;
           if (f === 0 && i === 1) hole(x, 1.35, s, 0.8, 1.7, 0x3d2c20);
@@ -192,17 +180,8 @@ function buildTrees(scene) {
       z = r.r(C.z0, C.z1);
     if (TREES.every(t => Math.hypot(t[0] - x, t[1] - z) > 1.7)) TREES.push([x, z, r.r(2.7, 3.6), 0.2]);
   } // under ten feet, a touch over life size like everything else
-  for (let i = 0; i < 4; i++)
-    for (let j = 0; j < 3; j++) TREES.push([-38 + i * 5 + r.r(-0.6, 0.6), 58 + j * 5 + r.r(-0.6, 0.6), r.r(3.8, 4.8), 0.25]); // a small orchard behind the farm
-  TREES.push(
-    [-49, 58, 7.5, 0.4],
-    [-65, 57.5, 6.8, 0.4],
-    [40, 60, 8, 0.4],
-    [46, 66, 7, 0.4],
-    [50, -48, 8, 0.4],
-    [44, -53, 7, 0.4],
-    [54, -40, 6.5, 0.4],
-  );
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) TREES.push([-38 + i * 5 + r.r(-0.6, 0.6), 58 + j * 5 + r.r(-0.6, 0.6), r.r(3.8, 4.8), 0.25]); // a small orchard behind the farm
+  TREES.push([-49, 58, 7.5, 0.4], [-65, 57.5, 6.8, 0.4], [40, 60, 8, 0.4], [46, 66, 7, 0.4], [50, -48, 8, 0.4], [44, -53, 7, 0.4], [54, -40, 6.5, 0.4]);
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
     sets = [new Bucket(blobTree(0x3f5628, 3), mat), new Bucket(blobTree(0x4a602e, 8), mat)];
   TREES.forEach(([x, z, h], i) => sets[i % 2].add(mtx(x, groundY(x, z) - 0.05, z, 0, r() * TAU, 0, h * 1.15, h, h * 1.15), 0xffffff));
@@ -215,6 +194,21 @@ grassMat.onBeforeCompile = s => {
     '#include <normal_fragment_begin>',
     THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'),
   );
+};
+// tufts are spent where the camera goes close: x0, x1, z0, z1, share
+const PATCHES = [
+  [-100, 62, -62, 94, 0.45],
+  [-150, -60, 330, 520, 0.12],
+  [-40, 40, 440, 550, 0.08],
+  [-330, -200, -560, -440, 0.1],
+  [80, 200, -230, -110, 0.08],
+  [-504, 360, -848, 672, 0.17],
+];
+const pickPatch = r => {
+  let u = r(),
+    i = 0;
+  while (i < PATCHES.length - 1 && u > PATCHES[i][4]) u -= PATCHES[i++][4];
+  return PATCHES[i];
 };
 function buildGrass(scene, small) {
   const P = [],
@@ -243,13 +237,14 @@ function buildGrass(scene, small) {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   const r = rng(74),
     b = new Bucket(g, grassMat, { cast: false }),
-    n = small ? 5000 : 15000;
+    n = small ? 7000 : 26000;
   for (let i = 0; i < n; i++) {
-    const x = r.r(TABLE.x0 + 0.5, TABLE.x1 - 0.5),
-      z = r.r(TABLE.z0 + 0.5, TABLE.z1 - 0.5),
+    const q = pickPatch(r),
+      x = r.r(q[0], q[1]),
+      z = r.r(q[2], q[3]),
       rd = roadDist(x, z),
-      grain = x < roadX(z) - 6 && z < 20;
-    if (rd < 3.2 || Math.hypot(x - FARM.house.x, z - FARM.house.z) < 6 || Math.hypot(x - FARM.barn.x, z - FARM.barn.z) < 8) continue;
+      grain = x < roadX(z) - 6 && z < 20 && inProof(x, z);
+    if (rd < 3.2 || !onTable(x, z, 1) || nearHouse(x, z, 0.4) || onRoad(x, z, 0.3) || nearStream(x, z, 0)) continue;
     const h = grain ? r.r(0.5, 0.75) : rd < 5 ? r.r(0.4, 0.7) : r.r(0.2, 0.42),
       s = r.r(0.9, 1.5);
     b.add(
@@ -257,7 +252,7 @@ function buildGrass(scene, small) {
       r.pick(grain ? [0xa8934f, 0x988446, 0xb39f5e] : [0x65773a, 0x737f43, 0x84874c, 0x5b6f35]),
     );
   }
-  b.build(scene, 'grass');
+  chunked(b, scene, 'grass', 120, 'hide');
 }
 function gunShape() {
   // a 3-inch Ordnance rifle on its field carriage, pointing west, wheels on y = 0

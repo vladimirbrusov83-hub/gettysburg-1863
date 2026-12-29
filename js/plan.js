@@ -24,14 +24,19 @@ const LANDMARKS = {
 };
 const markXZ = k => geo(LANDMARKS[k][1], LANDMARKS[k][2]);
 
-// milestone 1 shows only this piece of the table
-const TABLE = { x0: -100, x1: 62, z0: -62, z1: 94, cx: -19, cz: 16, base: -9 };
+const TABLE = { x0: -504, x1: 360, z0: -848, z1: 672, cx: -72, cz: -88, base: -26 };
 const ROAD = {
   pts: [
-    [-108, 122],
-    [-66, 45.5],
+    [89, -236],
+    [63, -189],
+    [42, -151],
+    [14.7, -101],
     [-19.8, -38],
-    [2, -76],
+    [-66, 45.5],
+    [-176, 164],
+    [-232, 257],
+    [-356, 635],
+    [-392, 712],
   ],
   half: 2.6,
   fence: 4.3,
@@ -48,10 +53,12 @@ const ROAD_COS = 0.874; // the road runs north-east, so a crossing measured due 
 const fenceX = (z, side) => roadX(z) + (side * ROAD.fence) / ROAD_COS; // side -1 west fence, +1 east fence
 const WALL = {
   pts: [
+    [2, 118],
     [0, 62],
     [0, 0],
     [13, 0],
     [13, -62],
+    [15, -118],
   ],
   h: 0.95,
   w: 0.8,
@@ -72,6 +79,26 @@ const PLACES = [
   [13, -30, 24, 'Stone wall, set back north of the Angle'],
   [0, 40, 16, 'Stone wall'],
   [30, 0, 30, 'Cemetery Ridge'],
+  [18, 130, 60, 'Cemetery Ridge'],
+  [4, 494, 40, 'Little Round Top'],
+  [-106, 489, 26, 'Devil’s Den'],
+  [-52, 592, 95, 'Big Round Top'],
+  [271, -149, 60, 'Culp’s Hill'],
+  [135, -190, 42, 'Cemetery Hill'],
+  [111, -159, 9, 'Evergreen Cemetery gatehouse'],
+  [-132, -405, 14, 'Lutheran Seminary'],
+  [-195, -200, 80, 'Seminary Ridge'],
+  [-238, -17, 60, 'Seminary Ridge, the Confederate line'],
+  [-256, -522, 14, 'McPherson barn'],
+  [-262, -500, 60, 'McPherson Ridge'],
+  [-459, -560, 80, 'Herr Ridge'],
+  [-121, -778, 60, 'Oak Hill'],
+  [172, -712, 26, 'Blocher’s Knoll (now Barlow Knoll)'],
+  [90, -388, 11, 'The town square'],
+  [90, -380, 130, 'Gettysburg'],
+  [-110, 376, 34, 'The Wheatfield'],
+  [-238, 288, 24, 'The Peach Orchard'],
+  [-90, 535, 26, 'Plum Run valley'],
   [-28, 15, 24, 'Fields between the road and the wall'],
   [-88, 20, 34, 'Fields west of the road'],
 ];
