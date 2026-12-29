@@ -35,6 +35,7 @@ function buildWalls(scene) {
   b.build(scene, 'stone-wall').geometry.computeVertexNormals();
 }
 const RAILS = [0x8d8371, 0x9b907c, 0x7d7464, 0xa3957d];
+const WORMS = []; // the zigzag fences near the Angle, for the checks and for whoever looks for room
 function buildFences(kit) {
   const r = rng(52);
   for (const side of [-1, 1]) {
@@ -60,6 +61,7 @@ function buildFences(kit) {
     }
   }
   const worm = (x0, z0, x1, z1) => {
+    WORMS.push([x0, z0, x1, z1]);
     const L = Math.hypot(x1 - x0, z1 - z0),
       n = Math.floor(L / 2.6),
       nx = -(z1 - z0) / L,
@@ -78,8 +80,8 @@ function buildFences(kit) {
     }
   };
   worm(-99, 47, fenceX(47, -1) - 1, 47);
-  worm(-34, 76, -1, 76);
-  worm(3, 76, 60, 76);
+  worm(3, 76, 30, 76);
+  worm(43, 76, 60, 76);
   worm(20, -61, 20, -28);
   worm(-99, -30, fenceX(-30, -1) - 1, -30);
 }
@@ -181,7 +183,7 @@ function buildTrees(scene) {
       z = r.r(C.z0, C.z1);
     if (TREES.every(t => Math.hypot(t[0] - x, t[1] - z) > 1.7)) TREES.push([x, z, r.r(2.7, 3.6), 0.2]);
   } // under ten feet, a touch over life size like everything else
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) TREES.push([-38 + i * 5 + r.r(-0.6, 0.6), 58 + j * 5 + r.r(-0.6, 0.6), r.r(3.8, 4.8), 0.25]); // a small orchard behind the farm
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) TREES.push([-46 + i * 5 + r.r(-0.6, 0.6), 50 + j * 5 + r.r(-0.6, 0.6), r.r(3.8, 4.8), 0.25]); // a small orchard behind the farm
   TREES.push([-49, 58, 7.5, 0.4], [-65, 57.5, 6.8, 0.4], [40, 60, 8, 0.4], [46, 66, 7, 0.4], [50, -48, 8, 0.4], [44, -53, 7, 0.4], [54, -40, 6.5, 0.4]);
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
     sets = [new Bucket(blobTree(0x3f5628, 3), mat), new Bucket(blobTree(0x4a602e, 8), mat)];

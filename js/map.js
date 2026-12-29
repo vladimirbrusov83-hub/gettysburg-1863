@@ -428,6 +428,17 @@ const FARMS = [
   ['Bushman farm', 'stone', -246, 494, 0.2, [-15, 5]],
 ];
 const PROOF = { x0: -100, x1: 62, z0: -62, z1: 94 }; // the piece built in milestone 1: its fences and trees are placed by field.js
+// the two fences of the Emmitsburg Road, one rule for building, climbing and checking: below 0 = west of that fence, above 0 = east
+const fencePast = (x, z, side) => {
+  if (x > PROOF.x0 + 1 && x < PROOF.x1 && z > PROOF.z0 && z < PROOF.z1) return x - fenceX(z, side);
+  const P = ROAD.pts;
+  let i = 0;
+  while (i < P.length - 2 && z > P[i + 1][1]) i++;
+  const dx = P[i + 1][0] - P[i][0],
+    dz = P[i + 1][1] - P[i][1];
+  return ((x - P[i][0]) * dz - (z - P[i][1]) * dx) / Math.hypot(dx, dz) - side * 4.5;
+};
+const HELD = { z0: -175, z1: 122 }; // along here the road fences stay whole and everybody climbs them
 // log breastworks on Culp's Hill, built from 2 July on; `on` while the scene being laid out or shown has them
 const WORKS = {
   on: false,

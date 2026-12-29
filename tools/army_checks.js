@@ -86,9 +86,9 @@ window.runArmy = function (from, to) {
         for (let s = 1; s < 5; s++) {
           const x = lerp(q.p[0], o.x, s / 5),
             z = lerp(q.p[1], o.z, s / 5);
-          if (lineDist(x, z, WALL.pts) < WALL.w / 2) fail('through', id, `${q.n} through the wall at ${t}s`);
+          if (o.act !== 'climb' && q.was !== 'climb' && lineDist(x, z, WALL.pts) < WALL.w / 2) fail('through', id, `${q.n} through the wall at ${t}s`);
           if (nearHouse(x, z, 0)) fail('through', id, `${q.n} through a building at ${t}s`);
-          round(panels, x, z, w => seg(x, z, w) < 0.12 && o.act !== 'climb' && fail('through', id, `${q.n} through a fence at ${t}s`));
+          round(panels, x, z, w => seg(x, z, w) < 0.12 && o.act !== 'climb' && q.was !== 'climb' && fail('through', id, `${q.n} through a fence at ${t}s`));
         }
       }
       const moved = still || !q.p || Math.hypot(o.x - q.p[0], o.z - q.p[1]) > 1e-3;
@@ -98,18 +98,20 @@ window.runArmy = function (from, to) {
         if (v > LIMIT[q.c]) fail('speed', id, `${q.n} ${v.toFixed(1)} m/s at ${t}s`);
       }
       q.p = [o.x, o.z];
+      q.was = o.act;
       if (moved)
         for (const [x, z] of q.pts) {
           const wide = box ? 0.95 : 0.3,
             say = (k, w) => fail(k, id, `${q.n} ${w} at ${t}s (${x.toFixed(0)}, ${z.toFixed(0)})`);
           if (!onTable(x, z, 1)) say('edge', 'off the table');
           if (nearHouse(x, z, wide)) say('building', 'in a building');
-          if (lineDist(x, z, WALL.pts) < WALL.w / 2 + 0.25) say('wall', 'in the wall');
+          if (o.act !== 'climb' && lineDist(x, z, WALL.pts) < WALL.w / 2 + 0.25) say('wall', 'in the wall');
           if (nearStream(x, z, 0) && !onRoad(x, z, 0.5) && (still || lying)) say('stream', 'standing or lying in a stream'); // shallow: they wade across
           if (STORY && __g.works.visible && lineDist(x, z, WORKS.pts) < 0.35 + wide) say('works', 'in the breastworks');
           round(trees, x, z, w => Math.hypot(w[0] - x, w[1] - z) < w[2] + wide && say('tree', 'in a tree'));
-          round(panels, x, z, w => seg(x, z, w) < 0.15 + wide && say('fence', 'in a fence'));
-          if (inProof(x, z) && [-1, 1].some(s => Math.abs(x - fenceX(z, s)) < wide)) say('fence', 'in the road fence');
+          round(panels, x, z, w => seg(x, z, w) < 0.15 + wide && o.act !== 'climb' && say('fence', 'in a fence'));
+          if (WORMS.some(w => seg(x, z, w) < 0.6 + wide)) say('fence', 'in a zigzag fence');
+          if (o.act !== 'climb' && inProof(x, z) && [-1, 1].some(s => Math.abs(x - fenceX(z, s)) < wide)) say('fence', 'in the road fence');
         }
       q.pts.forEach(p => put(grid, p[0], p[1], [id, p[0], p[1]]));
     });

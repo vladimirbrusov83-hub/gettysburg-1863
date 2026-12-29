@@ -86,7 +86,7 @@ async function main() {
     const report = () => {
         errs.splice(0).forEach(e => {
           bad++;
-          console.log('ERROR ' + String(e).slice(0, 600));
+          console.log('ERROR ' + String(e).slice(0, 220));
         });
       },
       checks = ['checks.js', 'army_checks.js', 'story_checks.js', 'story_events.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
@@ -202,12 +202,18 @@ async function main() {
       await load('laptop', '?fixed&t=0');
       report();
       console.log(JSON.stringify(await run(`whyMoved('${a}', '${b}'.split(','))`), null, 0));
+    } else if (mode === 'ask') {
+      // node tools/check.js ask "EXPRESSION": anything the page can answer, for finding faults
+      await load('laptop', '?fixed&t=0');
+      report();
+      console.log(JSON.stringify(await run(a)));
     } else if (mode === 'pace') {
       // node tools/check.js pace [phone]: frame times in every scene, run alone
       await load(a || 'laptop', '?fixed&t=0');
       report();
       await run(checks + ';window.__hold = true');
-      for (let i = 0; i < 8; i++) console.log(a || 'laptop', await run(`scenePace(${i})`));
+      const SCENE_COUNT = await run('SCENES.length');
+      for (let i = 0; i < SCENE_COUNT; i++) console.log(a || 'laptop', await run(`scenePace(${i})`));
     } else if (mode === 'stress') {
       for (const [size, n] of [
         ['laptop', 3000],

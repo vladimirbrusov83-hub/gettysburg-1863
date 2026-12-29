@@ -10,6 +10,8 @@ const HAZE = { zen: [0.1, 0.19, 0.36], mid: [[0.26, 0.36, 0.48], [0.42, 0.44, 0.
   CLEAR = { zen: [0.08, 0.2, 0.44], mid: [[0.2, 0.38, 0.6], [0.4, 0.5, 0.58]], low: [[0.5, 0.6, 0.66], [0.78, 0.72, 0.6]] }, // prettier-ignore
   LOW = { zen: [0.09, 0.14, 0.29], mid: [[0.25, 0.29, 0.4], [0.5, 0.4, 0.34]], low: [[0.5, 0.42, 0.38], [0.95, 0.58, 0.3]] }, // prettier-ignore
   DUSK = { zen: [0.05, 0.08, 0.19], mid: [[0.14, 0.18, 0.31], [0.42, 0.28, 0.28]], low: [[0.32, 0.28, 0.33], [0.9, 0.42, 0.2]] }; // prettier-ignore
+const DRIZZLE = { sun: 0.55, sunC: 0xcfd6dc, hemi: 0.95, sky: 0xb6c0c8, fill: 0.3, fog: 0x98a2a8 };
+const OVERCAST = { zen: [0.2, 0.23, 0.26], mid: [[0.29, 0.32, 0.35], [0.35, 0.38, 0.4]], low: [[0.38, 0.41, 0.43], [0.44, 0.46, 0.47]] }; // prettier-ignore
 const NIGHTFALL = { sun: 1.25, sunC: 0xff9058, hemi: 0.72, sky: 0xa4aed0, fill: 0.42, fog: 0x80757c };
 const EVENING = { sun: 2.0, sunC: 0xffb678, hemi: 0.42, sky: 0xaebbdc, fill: 0.26, fog: 0xb0a090 };
 const MORNING = { sun: 2.1, sunC: 0xffe9cc, hemi: 0.42, sky: 0xb4ceef, fill: 0.2, fog: 0xb2bfc6 };
@@ -91,6 +93,43 @@ const SCENES = [
     says: [
       [0, 'The fight for Culp’s Hill starts again before sunrise', 'Union troops fight to take back the lower trenches lost in the night.'],
       [9, 'By about 11 it is over', 'A last charge across Spangler’s meadow fails, but the hill is held. Both ends of the Union line have held. Lee now turns to its centre.'],
+    ],
+  },
+  {
+    id: 'cannonade', no: 6, name: 'The bombardment, 3 July', date: 'Friday 3 July 1863, about 1 in the afternoon', len: 20, works: true, burned: true, far: true,
+    light: sky(236, 63, Object.assign({}, AFTERNOON, HAZE)),
+    shots: [[[0, -262, 19, 292, -216, 0, 236], [8, -254, 22, 280, -210, 0, 214]], [[8, 58, 27, 96, 4, 0, 44], [20, 56, 24, 84, 2, 0, 30]]],
+    says: [
+      [0, 'Two shots give the signal', 'Then about 150 Confederate guns open on Cemetery Ridge, where Lee means to break the Union line.'],
+      [8.5, 'The Union infantry lies down and waits', 'About 80 guns answer. The firing is heard many miles away.'],
+    ],
+  },
+  {
+    id: 'charge', no: 6, name: 'Pickett’s Charge', date: 'Friday 3 July 1863, about 3 in the afternoon', len: 98, works: true, burned: true,
+    light: sky(261, 45, Object.assign({}, AFTERNOON, HAZE)),
+    shots: [
+      [[0, -226, 27, 104, -158, 0, 20], [22, -176, 25, 88, -104, 0, 0]],
+      [[22, -30, 26, -88, -84, 0, -40], [38, -2, 25, -84, -52, 0, -40]],
+      [[38, -8, 15, 6, -58, 0, 20], [54, -2, 15, 0, -44, 0, 18]],
+      [[54, -4, 19, 140, -26, 0, 90], [64, -6, 18, 136, -26, 0, 88]],
+      [[64, 27, 17, 42, -6, 0, 14], [79, 22, 13, 31, -1, 0, 8], [98, 46, 29, 60, -28, 0, 8]],
+    ],
+    says: [
+      [0, 'About 12,500 men step out from the woods', 'Pickett’s Virginians are on the right, Pettigrew’s and Trimble’s men on the left.'],
+      [22, 'Three quarters of a mile of open ground', 'Union guns strike them from the front and from both flanks.'],
+      [38, 'The fences of the Emmitsburg Road break up the ranks', 'The men must climb them under fire.'],
+      [54, 'Vermont regiments wheel onto the flank', 'Stannard’s men fire into Kemper’s brigade from the side.'],
+      [66, 'A few hundred men cross the wall at the Angle', 'Part of the 71st Pennsylvania falls back. General Armistead is shot beside Cushing’s guns.'],
+      [78, 'They are driven back', 'About half of those who set out are killed, wounded or captured.'],
+    ],
+  },
+  {
+    id: 'rain', no: 7, name: 'The rain, 4 July', date: 'Saturday 4 July 1863', len: 26, works: true, burned: true, rain: true,
+    light: sky(250, 58, Object.assign({}, DRIZZLE, OVERCAST)),
+    shots: [[[0, -150, 26, -268, -236, 0, -326], [10, -128, 40, -236, -230, 0, -312], [26, 70, 118, 110, -120, 0, -130]]],
+    says: [
+      [0, 'Lee’s army leaves in the rain', 'Wagons of wounded men stretch for miles on the road to Virginia. Meade does not attack.'],
+      [12, 'The cost', 'About 46,000 to 51,000 men of both armies were killed, wounded, captured or missing.'],
     ],
   },
 ]; // prettier-ignore

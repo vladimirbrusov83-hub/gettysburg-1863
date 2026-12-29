@@ -63,7 +63,7 @@ window.runChecks = function () {
       }
       prev[i] = o;
       for (let j = 0; j < WALL.pts.length - 1; j++)
-        if (seg(o.x, o.z, WALL.pts[j], WALL.pts[j + 1]) < WALL.w / 2 + 0.3) once('wall', i, `${name(m)} in the wall at ${t}s`);
+        if (o.act !== 'climb' && seg(o.x, o.z, WALL.pts[j], WALL.pts[j + 1]) < WALL.w / 2 + 0.3) once('wall', i, `${name(m)} in the wall at ${t}s`);
       for (const k in FARM) if (inBox(o.x, o.z, FARM[k], 0.4)) once('building', i, `${name(m)} in the ${k} at ${t}s`);
       TREES.forEach(q => {
         if (Math.hypot(q[0] - o.x, q[1] - o.z) < q[3] + 0.35) once('tree', i, `${name(m)} in a tree at ${t}s`);
@@ -75,7 +75,7 @@ window.runChecks = function () {
         });
         if (o.x > g.x - 0.9 && o.x < g.x + 1.3 + back && Math.abs(o.z - g.z) < 1.0 + 0.3) once('gun', i, `${name(m)} in a gun at ${t}s`);
       });
-      if (o.lift > 0.1 && Math.min(Math.abs(o.x - fenceX(o.z, -1)), Math.abs(o.x - fenceX(o.z, 1))) > 0.6)
+      if (o.lift > 0.1 && Math.min(Math.abs(o.x - fenceX(o.z, -1)), Math.abs(o.x - fenceX(o.z, 1)), Math.abs(o.x)) > 0.9)
         once('floating', i, `${name(m)} off the ground away from a fence at ${t}s`);
       if (o.act !== 'climb' && !lying)
         for (const side of [-1, 1]) if (Math.abs(o.x - fenceX(o.z, side)) < 0.3) once('fence', i, `${name(m)} inside a fence at ${t}s ${o.act}`);

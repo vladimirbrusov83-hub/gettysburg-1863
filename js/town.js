@@ -187,14 +187,9 @@ function planBuildings() {
     ['church', 'St. James Lutheran Church', 139, -379, PI / 2],
   ].forEach(b => place(...b, true));
   for (const [n, style, x, z, yaw, barn, bs] of FARMS) {
-    if (n === 'Bliss farm' && (MODE === 'field' || MODE === 'proof')) {
-      // Union troops burned it on the morning of 3 July
-      place('ruinHouse', 'Ruins of the Bliss farmhouse, burned that morning', x, z, yaw, true);
-      place('ruinBarn', 'Ruins of the Bliss barn, burned that morning', x + barn[0], z + barn[1], yaw, true);
-      continue;
-    }
     place(style, n, x, z, yaw, true);
     if (barn) place(bs || 'barn', n + ', barn', x + barn[0], z + barn[1], yaw, true);
+    if (n === 'Bliss farm') BUILT.slice(-2).forEach((b, i) => (b.bliss = [b.name, b.style, i ? 'ruinBarn' : 'ruinHouse']));
   }
   for (const s of STREETS)
     for (let i = 0; i < s.pts.length - 1; i++) {
@@ -226,7 +221,7 @@ function buildTown(scene) {
     mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }),
     r = rng(8);
   BUILT.forEach(b => {
-    if (b.style) (by[b.style] = by[b.style] || []).push(b);
+    if (b.style && !b.bliss) (by[b.style] = by[b.style] || []).push(b);
   });
   for (const k in by) {
     const q = new Bucket(mould(k), mat);
@@ -236,4 +231,20 @@ function buildTown(scene) {
     });
     q.build(scene, 'buildings-' + k);
   }
+  const farm = BUILT.filter(b => b.bliss).map(b =>
+    b.bliss.slice(1).map(k => {
+      const q = new Bucket(mould(k), mat);
+      q.add(mtx(b.x, groundY(b.x, b.z) - 0.25, b.z, 0, b.yaw, 0), 0xf0f0f0);
+      return q.build(scene, 'bliss-' + k);
+    }),
+  );
+  BLISS.burn = burned =>
+    BUILT.filter(b => b.bliss).forEach((b, i) => {
+      farm[i][0].visible = !burned;
+      farm[i][1].visible = burned;
+      b.style = b.bliss[burned ? 2 : 1];
+      b.name = burned ? `Ruins of the ${b.bliss[0]}, burned that morning` : b.bliss[0];
+    });
+  BLISS.burn(MODE === 'field' || MODE === 'proof');
 }
+const BLISS = { burn() {} }; // the Bliss farm stood on 1 and 2 July; Union troops burned it on the morning of 3 July

@@ -11,7 +11,7 @@ function castUnit(line, len) {
     has = k => o.includes(k),
     num = k => +((o.find(q => new RegExp(`^${k}[\\d.]+$`).test(q)) || '').slice(1) || 0),
     U = side === 'U',
-    u = { id, name, about, side, x, z, yaw: heading(+h), files: +files, orders, len, gap: num('g'), pace: num('p'), low: has('low'), road: has('road') };
+    u = { id, name, about, side, x, z, yaw: heading(+h), files: +files, orders, len, gap: num('g'), pace: num('p'), low: has('low'), road: has('road'), climb: has('climb') };
   if (has('officer')) return Object.assign(u, { files: 1, ranks: 1, kinds: [U ? 'usOff' : 'csOff'] });
   u.kinds = has('iron') ? ['usIron'] : has('foot') ? ['onFoot'] : U ? ['us'] : ['csHat', 'csHat', 'csCap'];
   if (has('one')) u.ranks = 1;
@@ -40,7 +40,7 @@ function castOf(s, seed) {
   WORKS.on = !!s.works;
   // whoever has a road or a path to keep to goes first; then the guns; then the infantry finds room beside them
   if (C.first) C.first(r, s.len).forEach(u => out.push(reserve(u)));
-  rows(C.guns || '').forEach((_, i) => put(castGun(C.guns.trim().split('\n')[i], i % 2 === 0), q => batteryOf(q, r), 30));
+  if (C.guns) C.guns.trim().split('\n').forEach((l, i) => put(castGun(l, i % 2 === 0), q => batteryOf(q, r), 30)); // prettier-ignore
   const lines = (C.units + (C.back || '')).trim().split('\n');
   lines.forEach(l => put(castUnit(l, s.len), q => underOrders(q, r), 42));
   applyFalls(out);
@@ -48,12 +48,12 @@ function castOf(s, seed) {
   for (let i = lost; i < NOROOM.length; i++) NOROOM[i] = s.id + ' ' + NOROOM[i];
   return out;
 }
-function storyCasts() {
+function storyCasts(field) {
   // every scene's people, worked out on every page, so that trees and fences leave the same room everywhere
   for (const p of WORKS.pts) mark(p[0], p[1], 'works');
   for (let i = 0; i < WORKS.pts.length - 1; i++)
     for (let k = 0; k <= 16; k++) mark(lerp(WORKS.pts[i][0], WORKS.pts[i + 1][0], k / 16), lerp(WORKS.pts[i][1], WORKS.pts[i + 1][1], k / 16), 'works');
-  const all = SCENES.map((s, i) => castOf(s, i));
+  const all = SCENES.map((s, i) => (CASTS[s.id].ready ? field : castOf(s, i)));
   USED.clear();
   return all;
 }
@@ -75,9 +75,10 @@ function whyMoved(id, ids) {
         if (nearHouse(x, z, 0.9)) add('building at ' + Math.round(x) + ',' + Math.round(z));
         else if (!passing && onRoad(x, z, 0.6)) add('standing on ' + onRoad(x, z, 0.6).name);
         else if (blocked(x, z, passing)) add('ground');
-        for (const u of others)
-          for (const o of u.men.concat(u.wheels || []))
-            for (const p of trail(o)) if (p[2] <= t1 && p[3] >= t0 && Math.hypot(p[0] - x, p[1] - z) < 1.35) add(u.id);
+        for (const d of [-1, 0, 1])
+          for (const e of [-1, 0, 1])
+            for (const p of USED.get(usedKey(Math.floor(x / 2) + d, Math.floor(z / 2) + e)) || [])
+              if (p[2] <= t1 && p[3] >= t0 && Math.hypot(p[0] - x, p[1] - z) < 1.35) add(p[5]);
       }
   }
   return out;

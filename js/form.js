@@ -188,7 +188,8 @@ const blocked = (x, z, passing) =>
   (WORKS.on && lineDist(x, z, WORKS.pts) < 1) ||
   lineDist(x, z, WALL.pts) < 0.95 ||
   TREES.some(q => Math.hypot(q[0] - x, q[1] - z) < q[3] + 0.7) ||
-  (inProof(x, z) && [-1, 1].some(s => Math.abs(x - fenceX(z, s)) < 1.1));
+  WORMS.some(q => lineDist(x, z, [[q[0], q[1]], [q[2], q[3]]]) < 1.2) ||
+  (!passing && inProof(x, z) && [-1, 1].some(s => Math.abs(x - fenceX(z, s)) < 1.1));
 const NOROOM = [];
 function overWall(ax, az, bx, bz) {
   // does the straight way from a to b cross the stone wall?
@@ -209,6 +210,12 @@ function settle(row, make, far = 44) {
         dz = Math.cos((a / n) * TAU) * R;
       if (R && overWall(X, Z, X + dx, Z + dz)) continue; // nobody is pushed to the wrong side of it
       if (P.some(p => blocked(p[0] + dx, p[1] + dz, p[4] || row.road) || busy(p[0] + dx, p[1] + dz, 1.35, p[2], p[3]))) continue;
+      if (R && row.climb && !row.shift) {
+        // the road fences do not move with the unit: work its march out again from the new place
+        const v = make(Object.assign(row, { x: X + dx, z: Z + dz, shift: [dx, dz] }));
+        v.moved = R;
+        return reserve(v);
+      }
       const moved = new Map();
       for (const m of all)
         for (const k of m.k) {

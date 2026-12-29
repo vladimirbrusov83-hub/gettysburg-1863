@@ -49,7 +49,8 @@ const flagged = (a, kind) =>
 function attacker(kind, z, rank, o, r) {
   // one man of Garnett's brigade
   const A = ATTACK,
-    m = new Man(kind, A.start - rank * RANK, z, EAST, r()),
+    at = A.at,
+    m = new Man(kind, A.start - 2.8 * at - (o.behind || 0) - rank * RANK, z, EAST, r()),
     f = a => flagged(a, kind),
     back = rank * RANK,
     plain = kind.startsWith('csH') || kind.startsWith('csC');
@@ -58,7 +59,8 @@ function attacker(kind, z, rank, o, r) {
     C = 0.62,
     north = z < 0,
     stop = (north ? A.wallNorth : A.wall) - back,
-    line = A.line - back;
+    line = (o.line || A.line) - back,
+    hold = o.stop === undefined ? stop : o.stop - back;
   const cross = (x, dir) => m.fence(x + dir * C, o.climb);
   m.until(f('rest'), 0.3 + o.lag);
   m.go(f('march'), w - C, A.walk);
@@ -70,19 +72,35 @@ function attacker(kind, z, rank, o, r) {
     return m.fall(o.how);
   }
   m.go(f('march'), Math.max(line, m.x + 0.1), A.walk);
-  if (plain && m.t < A.charge - 1) m.until('fire', A.charge + o.lag, 0.93 - r() * 0.25);
-  else m.until(f('port'), A.charge + o.lag);
+  if (plain && !o.behind && m.t < A.charge + at - 1) m.until('fire', A.charge + at + o.lag, 0.93 - r() * 0.25);
+  else m.until(f('port'), A.charge + at + o.lag + (o.behind ? 0.8 : 0));
   if (o.fallX !== undefined) {
     m.go(f('charge'), Math.min(o.fallX, stop), A.run);
     return m.fall(o.how);
   }
-  m.go(f('charge'), stop, A.run);
-  if (o.fallT) {
-    m.until(plain ? 'stab' : f('port'), o.fallT);
+  if (o.turn !== undefined) {
+    // over the wall in file, one after another; whoever went in last comes out first
+    const k = o.turn,
+      back2 = A.back + at + 1 + (3 - k) * 1.6;
+    m.go(f('charge'), A.wall - k * RANK, A.run);
+    m.until(f('port'), 31.2 + at + k * 1.5);
+    m.go(f('charge'), -1, A.run);
+    m.go('climb', 1, 1.5);
+    m.go(f('charge'), A.over[k], A.run);
+    if (o.fallT) {
+      m.until(plain && !k ? 'stab' : f('port'), o.fallT + at);
+      return m.fall(o.how);
+    }
+    m.until(plain && k < 2 ? (k ? 'fire' : 'stab') : f('port'), back2, r());
+    m.go(f('flee'), 1, A.run);
+    m.go('climb', -1, 1.5);
+  } else m.go(f('charge'), hold, A.run);
+  if (o.fallT && o.turn === undefined) {
+    m.until(plain ? 'stab' : f('port'), o.fallT + at);
     return m.fall(o.how);
   }
-  const leave = A.back + o.lag + (rank ? 0 : 0.75);
-  m.until(plain ? (rank || north ? 'fire' : 'stab') : f('port'), leave, r());
+  const leave = A.back + at - (o.behind ? 3 : 0) + o.lag + (rank ? 0 : 0.75);
+  if (o.turn === undefined) m.until(plain ? (o.behind ? 'port' : rank || north ? 'fire' : 'stab') : f('port'), leave, r());
   if (o.fallBack !== undefined) {
     m.go(f('flee'), o.fallBack, A.run);
     return m.fall('dieF');
@@ -91,7 +109,7 @@ function attacker(kind, z, rank, o, r) {
   cross(e, -1);
   m.go(f('flee'), w + C, A.run * 0.8);
   cross(w, -1);
-  m.go(f('march'), A.start - back, A.walk);
+  m.go(f('march'), A.start - (o.behind || 0) - back, A.walk);
   return m.until(f('rest'), 1e9);
 }
 function southern(u, r) {
@@ -104,9 +122,16 @@ function southern(u, r) {
     whole = new Set(),
     wall = new Set(),
     home = new Set();
-  for (let i = 0; i < A.whole; i++) whole.add(take());
+  const lane = FOLLOWERS.find(q => q.of === u.id);
+  // the files that fall on the way up leave the other lanes free for the brigade behind
+  const free = lane ? ids.filter(i => !lane.lanes.includes(i) && i !== mid) : pool.slice();
+  for (let i = 0; i < Math.min(A.whole, free.length); i++) {
+    const f = free.splice(Math.floor(r() * free.length), 1)[0];
+    whole.add(f);
+    pool.splice(pool.indexOf(f), 1);
+  }
   for (let i = 0; i < A.atWall; i++) wall.add(take());
-  for (let i = 0; i < A.inRetreat; i++) home.add(take());
+  if (!u.over) for (let i = 0; i < A.inRetreat; i++) home.add(take());
   ids.forEach(i => {
     const z = u.z0 + i * FILE + r.r(-0.05, 0.05),
       o = { lag: r.r(0, 0.35), climb: r.r(1.35, 1.7) },
@@ -128,15 +153,55 @@ function southern(u, r) {
       front.fallT = r.r(32.6, 35.2);
       front.how = 'dieB';
     } else if (home.has(i)) front.fallBack = r.r(e + 8, -6);
+    if (u.over && !whole.has(i)) {
+      front.turn = 0;
+      rear.turn = 1;
+      if (front.fallT) front.fallT = r.r(36.5, 39);
+    }
     units.men.push(attacker(i === mid ? 'csFlag' : hat(), z, 0, front, r), attacker(hat(), z, 1, rear, r));
   });
-  units.men.push(attacker('csOff', u.z0 + (u.files - 0.1) * FILE, 0.4, { lag: 0, climb: 1.6 }, r));
+  if (!u.over) units.men.push(attacker('csOff', u.z0 + (u.files - 0.1) * FILE, 0.4, { lag: 0, climb: 1.6 }, r));
   return units;
+}
+function follower(u, r) {
+  // a regiment of Armistead's brigade, in lanes nobody has fallen in
+  const g = SOUTHERN.find(q => q.id === u.of),
+    out = { id: u.id, name: u.name, about: 'Armistead’s brigade, Pickett’s division', side: 'C', men: [] };
+  u.lanes.forEach((i, n) => {
+    const z = g.z0 + i * FILE,
+      lag = r.r(0, 0.3);
+    for (const q of [0, 1]) {
+      const o = { behind: 14, line: -33.5, stop: -9, lag, climb: 1.5 };
+      if (u.over) o.turn = 2 + q;
+      out.men.push(attacker(n === 3 && q ? 'csFlag' : r() < 0.6 ? 'csHat' : 'csCap', z, q, o, r));
+    }
+  });
+  return out;
+}
+function armistead(r) {
+  // his hat on the point of his sword, he led the way to Cushing's guns and was shot there
+  const o = { behind: 12, line: -33.5, turn: 2, lag: 0, climb: 1.5, fallT: 39.4, how: 'sink' };
+  return {
+    id: 'armistead',
+    name: 'General Lewis Armistead',
+    about: 'Led his brigade over the wall; mortally wounded beside the guns',
+    side: 'C',
+    men: [attacker('csOff', 10.25, 0, o, r)],
+  };
 }
 function northern(u, r) {
   const men = [],
     n = u.files,
+    at = ATTACK.at,
     mid = n >> 1,
+    quit = (m, a, how, d) => {
+      // the left wing of the 71st gives up the wall and re-forms further back
+      if (!u.leaves) return false;
+      m.until(a, u.leaves + at + d, r.r(0.8, 1));
+      m.go(how, m.x + u.by, 4.2).face(WEST);
+      m.until(a === 'fireK' ? 'fire' : a, 1e9, r());
+      return true;
+    },
     lost = new Set();
   while (lost.size < u.lose) {
     const i = Math.floor(r() * n);
@@ -147,22 +212,30 @@ function northern(u, r) {
       const z = u.z0 + i * FILE + r.r(-0.05, 0.05),
         m = new Man('us', u.x + rank * RANK, z, WEST, r());
       if (u.reserve) {
-        m.until('port', u.moves + r.r(0, 0.3));
+        m.until('port', u.moves + at + r.r(0, 0.3));
         m.x0 = m.x;
         m.go('march', u.to + rank * RANK, 2.2);
         m.until('port', 1e9);
       } else if (rank === 0) {
-        m.until('portK', u.open + r.r(0, 1));
+        m.until('portK', u.open + at + r.r(0, 1));
+        if (quit(m, 'fireK', 'flee', 0.7 + r.r(0, 0.1))) {
+          men.push(m);
+          continue;
+        }
         const near = u.x < 5;
-        m.until('fireK', near ? 31 + r.r(0, 0.8) : 1e9, r.r(0.8, 1));
+        m.until('fireK', near ? 31 + at + r.r(0, 0.8) : 1e9, r.r(0.8, 1));
         if (near) {
-          m.until('stab', 36 + r.r(0, 0.8), r());
+          m.until('stab', 36 + at + r.r(0, 0.8), r());
           m.until('fire', 1e9, r.r(0.6, 1));
         }
       } else {
-        m.until('port', u.open + r.r(0.4, 1.6));
+        m.until('port', u.open + at + r.r(0.4, 1.6));
+        if (quit(m, 'fire', 'flee', 0.35 + r.r(0, 0.1))) {
+          men.push(m);
+          continue;
+        }
         if (lost.has(i)) {
-          m.until('fire', r.r(23, 35), r.r(0.75, 1));
+          m.until('fire', r.r(23, 35) + at, r.r(0.75, 1));
           m.fall('dieB');
         } else m.until('fire', 1e9, r.r(0.75, 1));
       }
@@ -172,22 +245,22 @@ function northern(u, r) {
   if (u.flag) {
     const m = new Man(u.flag, back, u.z0 + mid * FILE, WEST, r());
     if (u.reserve) {
-      m.until('color', u.moves + 0.3);
+      m.until('color', u.moves + at + 0.3);
       m.go('colorwalk', u.to + 2 * RANK + 0.7, 2.2);
     }
-    m.until('color', 1e9);
+    if (!quit(m, 'color', 'colorrun', 0)) m.until('color', 1e9);
     men.push(m);
   }
   const off = new Man('usOff', back, u.z0 + (mid + 3) * FILE, WEST, r());
   if (u.reserve) {
-    off.until('sword', u.moves + 0.3);
+    off.until('sword', u.moves + at + 0.3);
     off.go('swordwalk', u.to + 2 * RANK + 0.7, 2.2);
   }
-  off.until('sword', 1e9);
+  if (!quit(off, 'sword', 'swordup', 0)) off.until('sword', 1e9);
   men.push(off);
   if (u.reserve) {
     const d = new Man('drummer', back, u.z0 + (mid - 3) * FILE, WEST, 0);
-    d.until('drum', u.moves + 0.3);
+    d.until('drum', u.moves + at + 0.3);
     d.go('march', u.to + 2 * RANK + 0.7, 2.2);
     d.until('drum', 1e9);
     men.push(d);
@@ -209,8 +282,13 @@ function crew(g, i, r) {
     name: g.name || "Cushing's battery, 4th U.S. Artillery",
     side: 'U',
     men: S.map(([k, x, z, a, yaw]) => {
-      const m = new Man(k, g.x + x, g.z + z, yaw, p);
-      return m.until(a, g.last + 0.6, p).until(a === 'sword' ? a : 'rest', 1e9);
+      const m = new Man(k, g.x + x, g.z + z, yaw, p),
+        end = g.last + ATTACK.at;
+      m.until(a, (i ? end : Math.min(end, r.r(25, 28) + ATTACK.at)) + 0.6, p);
+      // the northern gun loses its whole crew; the men of the other get away
+      if (!i || x < 0) return m.fall(r.pick(['dieB', 'sink']));
+      m.go(a === 'sword' ? 'swordup' : 'flee', m.x + 15, 4.2 + x * 0.04).face(WEST);
+      return m.until(a === 'sword' ? a : 'rest', 1e9);
     }),
   };
 }
@@ -236,8 +314,23 @@ function allUnits() {
   const r = rng(1863);
   return UNION.map(u => northern(u, r)).concat(
     SOUTHERN.map(u => southern(u, r)),
+    FOLLOWERS.map(u => follower(u, r)),
+    [armistead(r)],
     GUNS.map((g, i) => crew(g, i, r)),
   );
+}
+function angleUnits(at) {
+  // the scene at the Angle inside the whole attack: everything there happens `at` seconds later, after a longer march
+  ATTACK.at = at;
+  const list = allUnits();
+  GUNS.forEach((g, i) => {
+    const q = Object.assign({ yaw: WEST }, g, { first: g.first, last: g.last + at }),
+      w = Object.assign(new Man('gun', g.x, g.z, WEST, 0).until('rest', FOREVER), { shots: gunShots(q), core: true });
+    list.push({ id: 'cushing' + i, name: 'Cushing’s battery, 4th U.S. Artillery, A', side: 'U', men: [], wheels: [w], gun: q });
+  });
+  list.forEach(u => u.men.forEach((m, i) => (m.core = m.kind.length > 5 || i % 5 !== 4)));
+  ATTACK.at = 0;
+  return list;
 }
 function shotsOf(units, len = END) {
   // every musket shot, found from the firing drill: [t, x, z, direction, kneeling]

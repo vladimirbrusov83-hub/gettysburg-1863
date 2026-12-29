@@ -186,16 +186,16 @@ function panel(kind) {
 function buildFieldFences(scene) {
   const r = rng(99),
     SETS = { worm: new Bucket(panel('worm'), null), post: new Bucket(panel('post'), null) };
-  const ok = (x, z) =>
+  const ok = (x, z, whole) =>
     !inProof(x, z) &&
-    !trod(x, z, 1.15) &&
+    (whole || !trod(x, z, 1.15)) &&
     lineDist(x, z, WALL.pts) > 1 &&
     onTable(x, z, 1.5) &&
     !onRoad(x, z, 0.9) &&
     !nearHouse(x, z, 0.8) &&
     !nearStream(x, z, 0.8) &&
     lineDist(x, z, RAILBED.pts) > 2.4;
-  const run = (ax, az, bx, bz, kind, far) => {
+  const run = (ax, az, bx, bz, kind, far, road) => {
     const L = Math.hypot(bx - ax, bz - az),
       n = Math.max(1, Math.round(L / 2.7)),
       nx = -(bz - az) / L,
@@ -212,7 +212,8 @@ function buildFieldFences(scene) {
         mx = (a[0] + b[0]) / 2,
         mz = (a[1] + b[1]) / 2;
       if (gap ? gap-- : r() < 0.012 && (gap = 2)) continue;
-      if (!ok(...a) || !ok(...b) || !ok(mx, mz) || !far(mx, mz)) continue; // a few openings
+      const whole = road && mz > HELD.z0 && mz < HELD.z1;
+      if (!ok(...a, whole) || !ok(...b, whole) || !ok(mx, mz, whole) || !far(mx, mz)) continue; // a few openings
       PANELS.push([a[0], a[1], b[0], b[1], kind]);
     }
   };
@@ -226,7 +227,7 @@ function buildFieldFences(scene) {
             k = (side * (o.w / 2 + 1.9)) / L,
             dx = -(bz - az) * k,
             dz = (bx - ax) * k;
-          run(ax + dx, az + dz, bx + dx, bz + dz, o.fence, (x, z) => !inTown(x, z));
+          run(ax + dx, az + dz, bx + dx, bz + dz, o.fence, (x, z) => !inTown(x, z), o.name === 'Emmitsburg Road');
         }
   const field = (x, z) =>
     !inTown(x, z) &&

@@ -55,13 +55,14 @@
     buildTown(scene);
     buildTrees(scene);
     performance.mark('p0');
-    const story = storyCasts(), // worked out on every page, so the trees and fences leave the same room everywhere
-      field = fieldUnits(), // likewise
+    const field = fieldUnits(), // everybody is worked out on every page, so the trees and fences leave the same room everywhere
+      story = storyCasts(field),
       drill = MODE === 'drill' ? drillUnits() : null;
     performance.measure('placed', 'p0');
     buildWoods(scene, small);
     buildFieldFences(scene);
-    const works = buildWorks(scene);
+    const works = buildWorks(scene),
+      rain = makeRain(scene, small);
     buildBoulders(scene);
     buildGrass(scene, small);
     const units =
@@ -81,6 +82,17 @@
       const wheels = GUNS.map(g => Object.assign(new Man('gun', g.x, g.z, WEST, 0).until('rest', FOREVER), { shots: gunShots(g) }));
       units.push({ id: 'guns', name: 'Cushing’s battery, 4th U.S. Artillery', side: 'U', men: [], wheels });
     }
+    const fewer = list => {
+      // the bombardment shows both whole armies: leave out a few brigades far to the south, and on phones the waiting teams
+      const some = list.filter(u => !/^(VI-1-3|VI-2-2|CS-Anderson|V-3-3|VI-2-3)$/.test(u.id));
+      if (small)
+        some.forEach(u => {
+          if (!u.gun || u.id === 'cowan') return;
+          u.men = u.men.filter(m => m.kind !== 'team' && !(m.mount && m.mount.kind === 'team'));
+          u.wheels = u.wheels.filter(w => w.kind !== 'limber');
+        });
+      return some;
+    };
     const thin = list => {
         // phones draw part of every unit, on the same tracks
         if (small && !ACTION && !(STORY && list.reduce((n, u) => n + u.men.length, 0) < 1200))
@@ -96,7 +108,7 @@
     function castNo(i) {
       // the people, wheels and smoke of one scene, made the first time it is shown
       if (made[i]) return made[i];
-      const list = thin(STORY ? story[i] : units),
+      const list = thin(STORY ? (SCENES[i].far ? fewer(story[i]) : story[i]) : units),
         w = list.flatMap(u => u.wheels || []),
         firing = ACTION ? GUNS.map(g => Object.assign({ yaw: WEST }, g)) : list.filter(u => u.gun).map(u => u.gun),
         len = STORY ? SCENES[i].len : END;
@@ -105,7 +117,7 @@
         wheels: w,
         army: list.length ? buildArmy(scene, list) : nobody,
         guns: buildWheeled(scene, w),
-        smoke: still ? quiet : makeSmoke(scene, test ? [] : shotsOf(list, len), firing, ACTION || MODE === 'drill' || STORY),
+        smoke: still ? quiet : makeSmoke(scene, test ? [] : shotsOf(list, len), firing, ACTION || MODE === 'drill' || (STORY && !SCENES[i].far)),
       });
       if (thinned < 1) c.smoke.thin(thinned);
       return c;
@@ -168,7 +180,9 @@
       if (now) [now.army, now.guns, now.smoke].forEach(q => q.hide());
       now = castNo(i);
       act = i;
-      works.visible = STORY && !!SCENES[i].works;
+      works.visible = STORY ? !!SCENES[i].works : MODE === 'field';
+      if (STORY) BLISS.burn(!!SCENES[i].burned);
+      rain.o.visible = STORY && !!SCENES[i].rain;
       relight(STORY ? SCENES[i].light : LIGHT);
       landDetail(new THREE.Vector3(), 1e5); // shadows are always drawn from the same trees
       bake();
@@ -371,6 +385,7 @@
       now.army.update(t, camera, quality.reach() * (camera.fov < 40 ? 1 : 0.65), wide);
       now.guns.update(t, camera, quality.reach() * 0.8, wide);
       now.smoke.update(t);
+      if (rain.o.visible) rain.update(t, camera);
       if (look) look.render(dt || 0);
       else renderer.render(scene, camera);
     }

@@ -37,10 +37,41 @@ window.storyEvents = function () {
   U = cast('culps');
   const z = t => mid(U('2ma'), t)[1];
   say(z(9.2) - z(13.5) > 12 && z(17.5) - z(14.5) > 8, '2nd Massachusetts charges and is driven back while in view');
+  // Pickett's Charge
+  U = cast('charge');
+  const LEN = S('charge').len,
+    grey = __g.units.filter(u => u.side === 'C').flatMap(u => u.men),
+    over = m => t => (m.dead === null || t < m.dead) && ((o => o.z > 0 && o.z < 12 && o.x > 0.9 && o.x < 12)(manAt(m, t, {}))),
+    first = grey.reduce((b, m) => { for (let t = 60; t < b; t += 0.25) if (over(m)(t)) return t; return b; }, 99), // prettier-ignore
+    most = Math.max(...[70, 72, 74, 76, 78].map(t => grey.filter(m => over(m)(t)).length)),
+    quit = mid(U('pa71l'), first)[0],
+    arm = manAt(U('armistead').men[0], LEN - 1, {}),
+    gun = __g.units.filter(u => u.gun && /Cushing/.test(u.name)).map(u => Math.hypot(u.gun.x - arm.x, u.gun.z - arm.z));
+  say(first > 64 && first < 74 && most >= 15, `the wall is crossed at ${first} s, up to ${most} men inside`);
+  say(quit > 3, `the 71st Pennsylvania's left wing is ${quit.toFixed(1)} m behind the wall by then`);
+  say(arm.x > 1 && Math.min(...gun) < 4, `Armistead lies ${Math.min(...gun).toFixed(1)} m from Cushing's gun, shot at ${U('armistead').men[0].dead.toFixed(1)} s`);
+  const left = grey.filter(m => m.dead === null && over(m)(LEN - 1)).length;
+  say(!left, `${left} attackers still standing inside the wall at the end`);
+  for (const k of ['13vt', '16vt']) {
+    const o = manAt(U(k).men[4], 66, {}),
+      foe = Math.min(...['kem4', 'kem5'].map(q => Math.hypot(mid(U(q), 66)[0] - mid(U(k), 66)[0], mid(U(q), 66)[1] - mid(U(k), 66)[1])));
+    say(Math.cos(o.yaw) < -0.9 && foe < 34, `${k} faces north, ${foe.toFixed(0)} m from Kemper's nearest regiment`);
+  }
+  const ohio = mid(U('8oh'), 60),
+    nf = Math.min(...['dav1', 'dav2', 'bro1', 'bro2'].map(q => Math.hypot(mid(U(q), 60)[0] - ohio[0], mid(U(q), 60)[1] - ohio[1])));
+  say(nf < 45, `8th Ohio fires from ${nf.toFixed(0)} m into the northern flank`);
+  const climbs = new Set();
+  for (let t = 20; t < 56; t += 0.5) grey.forEach((m, i) => manAt(m, t, {}).act === 'climb' && climbs.add(i));
+  say(climbs.size > 200, `${climbs.size} of ${grey.length} attackers climb the road fences`);
+  const blissAt = id => (cast(id), BUILT.filter(b => /Bliss/.test(b.name)).map(b => b.name).join(', '));
+  say(!/Ruins/.test(blissAt('hills')) && /Ruins.*Ruins/.test(blissAt('cannonade')), 'the Bliss farm stands on 2 July and is burned on 3 July');
+  U = cast('rain');
+  const w = __g.units.filter(u => /^wag|^gone/.test(u.id)).map(u => [u.id, ...[1, 25].map(t => { const m = (u.wheels && u.wheels[0]) || u.men[0]; const o = manAt(m, t, {}); return o.x; })]); // prettier-ignore
+  say(w.length > 10 && w.every(q => q[2] < q[1] - 5), `${w.length} columns and wagons move west in the rain`);
   SCENES.forEach((s, i) => {
     cast(s.id);
     __g.units
-      .filter(u => u.moved > 6 && /^(gil1|hay|ave|carr|2ma|27in|2ms|6wi|20me|15al|140ny|1[378]ms|21ms)/.test(u.id))
+      .filter(u => u.moved > 6 && /^(gil1|hay|ave|carr|2ma|27in|2ms|6wi|20me|15al|140ny|1[378]ms|21ms)/.test(u.id) || (s.id === 'charge' && u.moved > 12.1))
       .forEach(u => say(false, `${s.id} ${u.id} was moved ${u.moved} m`));
   });
   return out;
@@ -59,6 +90,10 @@ window.storyTaps = function () {
     ['roundtop', 'vinc', 8],
     ['hills', 'hanc', 20],
     ['culps', '2ma', 5],
+    ['charge', 'armistead', 76],
+    ['charge', 'hanc', 20],
+    ['charge', '8oh', 60],
+    ['rain', 'gone1', 12],
   ]) {
     __g.set(SCENES.find(q => q.id === s).from + a);
     const u = __g.units.find(q => q.id === id),
@@ -85,7 +120,7 @@ window.storyTaps = function () {
   if (__g.following() || b.hidden) out.push('FAIL story: a drag does not let go of the story');
   marks[2].click();
   if (!__g.following() || sceneAt(__g.clock()) !== 4) out.push('FAIL story: scene number 3 does not lead to scene 3');
-  if (marks.length !== 5) out.push('FAIL story: ' + marks.length + ' scene numbers');
+  if (marks.length !== 7) out.push('FAIL story: ' + marks.length + ' scene numbers');
   if (!out.length) out.push('taps, dragging and scene numbers work');
   return out;
 };

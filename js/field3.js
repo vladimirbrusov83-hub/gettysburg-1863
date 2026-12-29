@@ -105,6 +105,7 @@ function rideOf(id, name, about, side, kinds, path, gait, v, r) {
   return { id, name, about, side, men };
 }
 function fieldUnits() {
+  WORKS.on = true;
   const r = rng(363),
     out = [],
     keep = u => {
@@ -197,5 +198,6 @@ function fieldUnits() {
     horsemen(q, r),
   );
   put({ id: 'lee', name: 'General Lee and staff', side: 'C', x: -214, z: 4, yaw: EAST, files: 2, kinds: ['csOff', 'csOff'] }, q => horsemen(q, r));
+  WORKS.on = false;
   return out;
 }

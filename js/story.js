@@ -16,8 +16,8 @@ const PROOF_BEATS = [
   [6, 'Fences line both sides of the Emmitsburg Road', 'Climbing them slows the men and breaks up the ranks.'],
   [21, 'They halt, close up and fire', 'Union infantry and guns answer from the low stone wall.'],
   [25.5, 'The rush for the wall', "Webb's Philadelphia Brigade holds the ground by the copse."],
-  [31.5, 'Fighting across the wall', 'The 72nd Pennsylvania comes up from reserve.'],
-  [36, 'The attack is driven back', 'Garnett is shot from his horse near the wall. About 300 of his men came off, one of his officers wrote.'],
+  [31, 'A few hundred men cross the wall', 'Part of the 71st Pennsylvania falls back. General Armistead is shot beside Cushing’s guns.'],
+  [39.5, 'The attack is driven back', 'Garnett is killed near the wall. About 300 of his men came off, one of his officers wrote.'],
 ];
 const FIELD_BEATS = [
   [0, 'Two shots give the signal', 'They come from the Washington Artillery of New Orleans, near the Peach Orchard.'],
