@@ -318,7 +318,7 @@ window.runMap = function () {
 window.layout = function () {
   // buttons and words inside the screen and clear of each other
   const out = [],
-    E = ['.top', '#burger', '.clock', '.bar', '#hint', '.cap']
+    E = ['.top', '#burger', '.clock', '.bar', '#hint', '.cap', '#bSound']
       .map(q => [q, document.querySelector(q)])
       .filter(([, e]) => e && e.offsetWidth)
       .map(([q, e]) => [q, e.getBoundingClientRect()]);
@@ -338,6 +338,15 @@ window.layout = function () {
     const r = b.getBoundingClientRect();
     if (r.width && r.height < 43.5 && !b.closest('.marks')) out.push(`layout: button ${b.id} is only ${r.height.toFixed(0)} high`);
   });
+  const M = [...document.querySelectorAll('.marks button')].map(b => b.getBoundingClientRect());
+  M.forEach((r, i) => {
+    if (r.width && ((i && r.left < M[i - 1].right - 0.5) || r.right > innerWidth)) out.push(`layout: scene number ${i + 1} touches its neighbour or the edge`);
+  });
+  const text = document.querySelector('.top>div').lastElementChild,
+    range = document.createRange();
+  range.selectNodeContents(text);
+  const r0 = document.querySelector('#bSound').getBoundingClientRect();
+  if (range.getBoundingClientRect().right > document.querySelector('#bSound').getBoundingClientRect().left && r0.width) out.push('layout: the date runs under the sound button');
   return out;
 };
 
@@ -348,6 +357,20 @@ window.layoutAll = function () {
   for (const b of BEATS) {
     __g.set(b[0] + 1);
     layout().forEach(s => out.add(s + ` (“${b[1]}”)`));
+  }
+  const burger = document.getElementById('burger'),
+    chips = document.getElementById('chips');
+  burger.click();
+  const r = chips.getBoundingClientRect();
+  if (r.left < 0 || r.right > innerWidth || r.bottom > innerHeight) out.add('layout: the open menu leaves the screen');
+  burger.click();
+  if (STORY) {
+    // and while the viewer holds the camera
+    document.getElementById('bTour').hidden = false;
+    for (const b of BEATS) {
+      __g.set(b[0] + 1);
+      layout().forEach(s => out.add(s + ` (“${b[1]}”, own camera)`));
+    }
   }
   return [...out].slice(0, 8);
 };

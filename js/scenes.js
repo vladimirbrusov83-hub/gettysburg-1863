@@ -34,7 +34,7 @@ const SCENES = [
     shots: [[[0, -208, 17, -430, -262, 1, -477], [11, -218, 14, -437, -266, 1, -480]], [[12, -160, 25, -490, -218, -1, -545], [35, -170, 19, -506, -222, -2, -556]]],
     says: [
       [0, 'The Union First Corps comes up at a run', 'The Iron Brigade, in black hats, goes straight into Herbst Woods.'],
-      [8.8, 'General Reynolds is killed at the edge of the woods', 'He led the Union left wing. Doubleday takes over the First Corps on the field.'],
+      [8.8, 'General Reynolds is killed', 'He led the Union left wing.'],
       [12, 'The fight for the unfinished railroad', 'The 6th Wisconsin and two New York regiments trap men of Davis’s brigade in the deep cut.'],
     ],
   },
@@ -101,7 +101,7 @@ const SCENES = [
     shots: [[[0, -236, 17, 204, -198, 0, 124], [8, -230, 20, 190, -194, 0, 96]], [[8, 58, 27, 96, 4, 0, 44], [20, 56, 24, 84, 2, 0, 30]]],
     says: [
       [0, 'Two shots give the signal', 'Then about 150 Confederate guns open on Cemetery Ridge, where Lee means to break the Union line.'],
-      [8.5, 'The Union infantry lies down and waits', 'About 80 guns answer. The firing is heard many miles away.'],
+      [8.5, 'The Union infantry lies down and waits', 'About 80 guns answer.'],
     ],
   },
   {
@@ -124,17 +124,18 @@ const SCENES = [
     ],
   },
   {
-    id: 'rain', no: 7, name: 'The rain, 4 July', date: 'Saturday 4 July 1863', len: 30, works: true, burned: true, rain: true, wide: 15,
+    id: 'rain', no: 7, name: 'The rain, 4 July', date: 'Saturday 4 July 1863', len: 34, works: true, burned: true, rain: true, wide: 15,
     light: sky(250, 58, Object.assign({}, DRIZZLE, OVERCAST)),
     shots: [
       [[0, -206, 17, -444, -160, 0, -480], [7, -212, 19, -448, -176, 0, -488]],
       [[7, -150, 26, -264, -236, 0, -322], [15, -140, 32, -254, -236, 0, -320]],
-      [[15, 82, 46, 74, -20, 0, -14], [30, 112, 84, 104, -66, 0, -44]],
+      [[15, 82, 46, 74, -20, 0, -14], [34, 112, 84, 104, -66, 0, -44]],
     ],
     says: [
       [0, 'The wounded leave in the rain', 'Miles of wagons carry them west by the Chambersburg Pike.'],
       [7, 'Lee’s army follows', 'The infantry marches off by the Hagerstown Road. Meade does not attack.'],
       [15.5, 'The cost', 'About 46,000 to 51,000 men of both armies were killed, wounded, captured or missing.'],
+      [22.5, 'What they fought for', 'Slavery was the central cause of the war. The Confederacy fought for independence, to keep slavery; the Union to restore the country and, from 1863, to end slavery too.'],
     ],
   },
 ]; // prettier-ignore

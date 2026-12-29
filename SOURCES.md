@@ -74,7 +74,7 @@ Backed by summaries of the sources looked up (Park Service pages and handbook, A
 - Total losses about 46,000 to 51,000. Union 23,049; Confederate reports give 20,451, estimates 23,000 to 28,000.
 - 4 July: rain on and off from early morning, 1.39 inches by Professor Jacobs's measurements. Imboden's wagons left by the Chambersburg Pike in the afternoon, the infantry by the Hagerstown (Fairfield) Road from evening.
 From general knowledge, not looked up again:
-- Order of regiments and brigades in the attack; Brockenbrough's brigade giving way first; Wilcox and Lang going forward late; about half of the attackers lost.
+- Order of regiments and brigades in the attack; Brockenbrough's brigade giving way first; Wilcox and Lang going forward late.
 Disputed:
 - Length of the bombardment, numbers of guns and of attackers (12,000 to 13,000 and more), how many crossed the wall. Sources differ on what the 14th Vermont did against Wilcox and Lang.
 - The hours of the heaviest rain on 4 July.
@@ -82,3 +82,12 @@ Artistic choices:
 - The advance takes a minute; the wall is climbed in single file by about 25 figures. A few brigades far to the south are left out of the bombardment.
 - Lowrance and Lane stand behind Fry and Marshall only. The orchard at the Codori farm stands out of the attackers' way.
 - Hancock was on horseback when hit; here he is on foot. Garnett and Kemper are not shown as persons. Where each shell strikes is invented.
+
+## Milestone 6: captions and sound
+Backed by summaries of the sources looked up:
+- About half of the attackers were lost on 3 July: "over 50 percent" ([American Battlefield Trust](https://www.battlefields.org/learn/articles/picketts-charge)); for Pickett's division alone estimates run from about 42 to 50 percent.
+- Slavery as the central cause: [National Park Service, Confronting Slavery](https://www.nps.gov/features/waso/cw150th/reflections/confronting-slavery/index.html), with the states' own declarations of secession. Most of the North did not go to war in 1861 to end slavery; that aim came with the Emancipation Proclamation of 1863.
+- The Bliss farm was burned on the morning of 3 July, about 10 by one account ([Emerging Civil War](https://emergingcivilwar.com/2020/07/02/gettysburg-off-the-beaten-path-the-bliss-farm/)). Who gave the order is disputed.
+- 24th Michigan: 363 of 496 lost. 26th North Carolina: 588 of about 800 on 1 July in one count, 687 of 843 for the battle in another. Both are more than two in three.
+Left out: that the guns were heard many miles away, for want of a source.
+Artistic choices: all sounds are invented, among them the drums during the marches. There are no voices.

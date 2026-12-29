@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gettysburg, July 1863</title>
-<meta name="description" content="A tabletop model of the Battle of Gettysburg, 1 to 3 July 1863.">
+<meta name="description" content="A tabletop model of the Battle of Gettysburg that you can turn while the three days, 1 to 3 July 1863, and the rain of 4 July play out.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gettysburg, July 1863">
+<meta property="og:description" content="A tabletop model of the Battle of Gettysburg that you can turn while the three days, 1 to 3 July 1863, and the rain of 4 July play out.">
 <meta name="theme-color" content="#0c0f16">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +26,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 .top{display:flex;align-items:center;gap:12px;text-shadow:0 1px 10px #000c}
 h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
 .top p{margin:3px 0 0;color:#e9e6de;font-size:15px;text-shadow:0 0 3px #000c,0 1px 8px #000c}
-.top>div{padding-right:60px}
+.top{margin-right:56px}
 .burger{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-content:center;gap:4px;cursor:pointer;padding:0}
 .burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}
 .chips{pointer-events:auto;display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:6px;width:270px;max-height:calc(100dvh - 90px);overflow-y:auto;border-radius:12px;background:#1a202d;border:1px solid var(--line);box-shadow:0 10px 30px #0008}
@@ -42,7 +45,6 @@ h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
 #why{font-size:16px}
 .sound{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;z-index:5}
 .sound[hidden]{display:none}
-.lang{top:calc(max(14px,env(safe-area-inset-top)) + 52px);font:700 16px/1 "Alegreya Sans",system-ui,sans-serif}
 .sound .waves,.sound[aria-pressed=true] .cross{display:none}
 .sound[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
 .sound[aria-pressed=true] .waves{display:inline}
@@ -67,13 +69,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .hint.gone{opacity:0}
 @media (max-width:480px){.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 238px)}.cap{min-height:80px;display:grid;align-content:center}#beat,#why{font-size:15.5px}#bSpeed span{display:none}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:48px}}
 @media (max-width:480px) and (orientation:portrait){.bar{flex-wrap:wrap;width:calc(100% - 24px)}#bTour{flex:1 0 100%;font-size:17px;font-weight:700}.bar button:not(#bTour){flex:1 1 auto}.clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 242px)}body:has(#bTour:not([hidden])) .clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 108px)}body:has(#bTour:not([hidden])) .hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 294px)}}
-@media (max-width:360px){h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
+@media (max-width:360px){.hint.hint{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 72px)}h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
 /* a phone on its side: caption at the top, time and buttons in one row, so the scene stays in view */
 @media (max-height:480px) and (orientation:landscape){
-.top p{font-size:13px}h1{font-size:18px;white-space:nowrap}.top{max-width:236px}.top p{line-height:1.2}.top>div{padding:0}.top{gap:10px}
-.lang{top:max(14px,env(safe-area-inset-top));right:calc(max(16px,env(safe-area-inset-right)) + 52px)}
-.cap{position:fixed;top:max(8px,env(safe-area-inset-top));left:calc(max(16px,env(safe-area-inset-left)) + 252px);right:calc(max(16px,env(safe-area-inset-right)) + 112px);margin:0;padding:6px 12px;min-height:0;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.top p{font-size:13px}h1{font-size:18px;white-space:nowrap}.top{max-width:236px}.top p{line-height:1.2}.top{margin:0}.top{gap:10px}
+.cap{position:fixed;top:max(8px,env(safe-area-inset-top));left:calc(max(16px,env(safe-area-inset-left)) + 252px);right:calc(max(16px,env(safe-area-inset-right)) + 60px);margin:0;padding:6px 12px;min-height:0;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
 #beat{font-size:15px}#why{font-size:14px}
 .clock{z-index:6;left:max(12px,env(safe-area-inset-left));transform:none;bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 388px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:0 12px 2px;border-radius:14px}
 .marks{height:34px}.marks button{height:34px;width:34px;margin-left:-17px;font-size:16px}#time{height:24px}
@@ -97,6 +98,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <nav id="chips" class="chips" aria-label="Views" hidden></nav>
 </div>
 <p id="hint" class="hint">Tap a place to go there. Drag to turn, pinch or scroll to zoom</p>
+<button id="bSound" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 <div id="tag" class="tag" role="status" hidden></div>
 <div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><div id="marks" class="marks" hidden></div><input id="time" type="range" min="0" max="45" step="0.05" value="0" aria-label="Time"></div>
 <div class="bar"><button id="bTour" hidden>Follow the story</button><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button></div>
@@ -139,6 +141,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/land.js"></script>
 <script src="js/smoke.js"></script>
 <script src="js/rain.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/main.js"></script>
 </body>

@@ -73,7 +73,7 @@ CASTS.rain = {
       out.push(Object.assign(w, { id: 'wag' + i, name: 'Wagons of the wounded', about: 'A train many miles long left for Virginia in the rain', side }));
     }
     for (let i = 0; i < 5; i++)
-      out.push(columnOn({ id: 'gone' + i, name: 'Lee’s army on the way home', about: 'By the Hagerstown Road, through Fairfield', side, path: fair, s0: 286 - i * 52, rows: 26, pace: 2, flag: 'csFlag', kinds: ['csHat', 'csHat', 'csCap'], len }, r)); // prettier-ignore
+      out.push(columnOn({ id: 'gone' + i, name: 'Lee’s army on the way home', about: 'By the Hagerstown Road, through Fairfield', side, path: fair, s0: 278 - i * 52, rows: 26, pace: 2, flag: 'csFlag', kinds: ['csHat', 'csHat', 'csCap'], len }, r)); // prettier-ignore
     return out;
   },
   units: `

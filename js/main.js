@@ -111,13 +111,17 @@
       const list = thin(STORY ? (SCENES[i].far ? fewer(story[i]) : story[i]) : units),
         w = list.flatMap(u => u.wheels || []),
         firing = ACTION ? GUNS.map(g => Object.assign({ yaw: WEST }, g)) : list.filter(u => u.gun).map(u => u.gun),
-        len = STORY ? SCENES[i].len : END;
+        len = STORY ? SCENES[i].len : END,
+        shots = test || still ? [] : shotsOf(list, len),
+        hits = test ? [] : list.flatMap(u => u.hits || []);
+      let heard = null; // the list of sounds, made when somebody turns the sound on
       const c = (made[i] = {
         units: list,
         wheels: w,
         army: list.length ? buildArmy(scene, list) : nobody,
         guns: buildWheeled(scene, w),
-        smoke: still ? quiet : makeSmoke(scene, test ? [] : shotsOf(list, len), firing, ACTION || MODE === 'drill' || (STORY && !SCENES[i].far), test ? [] : list.flatMap(u => u.hits || [])),
+        smoke: still ? quiet : makeSmoke(scene, shots, firing, ACTION || MODE === 'drill' || (STORY && !SCENES[i].far), hits),
+        noise: () => (heard = heard || noiseList(shots, firing, hits, STORY && (AIR[SCENES[i].id] || {}).drums)),
       });
       if (thinned < 1) c.smoke.thin(thinned);
       return c;
@@ -199,7 +203,7 @@
       spin = false,
       speed = 1,
       playing = !still && !calm && !arg('t'),
-      clock = arg('t') ? +arg('t') : calm ? 33 : 0,
+      clock = arg('t') ? +arg('t') : calm && !STORY ? 33 : 0,
       dirty = true,
       drawn = '',
       lost = false;
@@ -231,6 +235,16 @@
         }
         fly = { u: 0, p0: camera.position.clone(), t0: controls.target.clone(), v };
       };
+    function placeMarks() {
+      // each number stands where its scene starts; only where two would touch do they make room for each other
+      if (!marks.length) return;
+      const W = $('marks').clientWidth,
+        gap = marks[0].offsetWidth + 1,
+        X = marks.map((b, k) => (SCENES.find(s => s.no === k + 1).from / END) * W);
+      for (let k = 1; k < X.length; k++) X[k] = Math.max(X[k], X[k - 1] + gap);
+      for (let k = X.length - 1, max = W; k > 0; k--, max -= gap) X[k] = Math.min(X[k], max);
+      marks.forEach((b, k) => (b.style.left = X[k].toFixed(1) + 'px'));
+    }
     function fit() {
       const w = stage.clientWidth || innerWidth,
         h = stage.clientHeight || innerHeight;
@@ -239,6 +253,7 @@
       camera.fov = w < h ? 53 : 34;
       camera.setViewOffset(w, h, 0, h * (h < 480 ? 0.03 : 0.1), w, h);
       if (look) look.setSize();
+      placeMarks();
       dirty = true;
     }
     fit();
@@ -259,8 +274,6 @@
         if (marks.length >= s.no) return;
         const b = document.createElement('button');
         b.textContent = s.no;
-        const at = Math.max((s.from / END) * 100, marks.length ? parseFloat(marks[marks.length - 1].style.left) + 10.9 : 0); // never on top of each other on a phone
-        b.style.left = at + '%';
         b.title = s.name;
         b.setAttribute('aria-label', `Scene ${s.no}: ${s.name}`);
         b.onclick = () => {
@@ -271,9 +284,12 @@
         row.appendChild(b);
         marks.push(b);
       });
+      placeMarks();
       $('bTour').hidden = follow;
       $('bTour').onclick = () => setFollow(true);
     }
+    const sound = soundButton($('bSound'), camera);
+    if (still) $('bSound').hidden = true;
     let beat = -1;
     const setPlay = v => {
       playing = v;
@@ -298,7 +314,7 @@
       Object.entries(VIEWS)
         .map(([k, v]) => `<button data-v="${k}">${v.name}</button>`)
         .join('') +
-      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more. The figures are representative: one stands for a dozen men or more in the fighting and for sixty or more elsewhere, one gun for a battery, and most lines for a whole brigade. Phones draw fewer.</p>`;
+      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more. The figures are representative: one stands for a dozen men or more in the fighting and for sixty or more elsewhere, one gun for a battery, and most lines for a whole brigade. Phones draw fewer. The sounds are made by the computer.</p><p class="about">Roads, streams and landmarks: © OpenStreetMap contributors. Ground heights: Mapzen terrain tiles.</p>`;
     const menu = open => {
       chips.hidden = !open;
       burger.setAttribute('aria-expanded', open);
@@ -414,6 +430,7 @@
         set(clock + dt * speed);
         if (clock >= END) setPlay(false);
       } else if (dirty) set(clock);
+      sound.tick(STORY ? SCENES[act].id : MODE, made[Math.max(0, act)].noise, local(), playing, STORY ? 1 - darkAt(clock, true) : 1);
       if (follow) {
         cameraAt(clock, tall(), camera.position, controls.target);
         if (home) {
@@ -465,6 +482,8 @@
     frame();
     performance.mark('ready');
     window.__g = {
+      sound,
+      noise: () => made[Math.max(0, act)].noise(),
       get army() {
         return now.army;
       },

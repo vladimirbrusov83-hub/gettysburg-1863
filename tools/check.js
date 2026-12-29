@@ -13,7 +13,8 @@ const { spawn } = require('child_process'),
 const root = path.resolve(__dirname, '..'),
   CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-'));
-const SIZE = { laptop: [1440, 900, 1.5, false], phone: [375, 812, 3, true], side: [844, 390, 3, true], shot: [900, 600, 1, false] };
+const SIZE = { laptop: [1440, 900, 1.5, false], phone: [375, 812, 3, true], side: [844, 390, 3, true], shot: [900, 600, 1, false],
+  tiny: [320, 640, 2, true], wide: [390, 844, 3, true], low: [667, 375, 2, true], share: [1200, 630, 1, false] }; // prettier-ignore
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function main() {
   const [mode = 'all', a, b, c] = process.argv.slice(2),
@@ -202,6 +203,23 @@ async function main() {
       await load('laptop', '?fixed&t=0');
       report();
       console.log(JSON.stringify(await run(`whyMoved('${a}', '${b}'.split(','))`), null, 0));
+    } else if (mode === 'sound') {
+      // node tools/check.js sound: loudness of parts of the story, the sound button, time to read each caption
+      await load('laptop', '?fixed&t=0');
+      report();
+      await run(checks);
+      for (const l of (await run('soundChecks()')) || ['FAIL no answer']) {
+        if (l.startsWith('FAIL')) bad++;
+        console.log(l);
+      }
+      report();
+    } else if (mode === 'share') {
+      // node tools/check.js share 297: the picture shown when the page is shared, without buttons
+      await load('share', '?fixed&t=' + a);
+      await run("document.head.insertAdjacentHTML('beforeend', '<style>body>*:not(#stage):not(script){display:none!important}</style>')");
+      await wait(1200);
+      const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 86 });
+      fs.writeFileSync(path.join(root, 'share.jpg'), Buffer.from(r.data, 'base64'));
     } else if (mode === 'ask') {
       // node tools/check.js ask "EXPRESSION": anything the page can answer, for finding faults
       await load('laptop', '?fixed&t=0');
@@ -250,6 +268,9 @@ async function main() {
           ['phone', '?fixed&still'],
           ['side', '?fixed&still'],
           ['phone', '?fixed'],
+          ['tiny', '?fixed'],
+          ['wide', '?fixed'],
+          ['low', '?fixed'],
           ['side', '?fixed'],
           ['phone', '?fixed&view=table'],
           ['side', '?fixed&view=table'],

@@ -1,0 +1,40 @@
+# Gettysburg, July 1863
+
+![The Union line on Cemetery Ridge during the bombardment of 3 July](share.jpg)
+
+A tabletop model of the Battle of Gettysburg that you can turn while three days of fighting, and the rain of 4 July, play out in about seven minutes. Viewers only watch; it is not a game. Built with three.js 0.128.0; no build step.
+
+## Open it
+Double-click `index.html`. It needs an internet connection for three.js and the fonts.
+
+## Controls
+- Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide.
+- The camera follows the story until you take hold of it. "Follow the story" gives it back.
+- Tap any place, regiment or officer to go there and see the name.
+- Drag the time bar to any moment, or tap a number from 1 to 7 to jump to a scene.
+- Buttons: Play or Pause, Rotate, Speed. Sound is at top right and is off until pressed. The menu at top left jumps between places.
+
+## Scenes
+| | |
+|---|---|
+| 1 | Morning, 1 July: Buford's cavalry, Reynolds, the unfinished railroad |
+| 2 | Afternoon, 1 July: Oak Ridge, the Eleventh Corps, Herbst Woods; the retreat through the town |
+| 3 | 2 July: Devil's Den, the Wheatfield, the Peach Orchard |
+| 4 | 2 July: Little Round Top |
+| 5 | Evening of 2 July to the morning of 3 July: Culp's Hill and Cemetery Hill |
+| 6 | 3 July: the bombardment and Pickett's Charge |
+| 7 | 4 July: the rain, and the cost |
+
+## What is simplified
+- The figures are representative: one stands for a dozen men or more, one gun for a battery, most lines for a whole brigade. Phones draw fewer.
+- Ground distances are one fifth of the real ones; hills are two and a half times as steep. Houses and trees are larger than the ground they stand on.
+- Hours are pressed into seconds. Who falls and where is invented. Sounds are made by the computer, not recorded.
+- `SOURCES.md` says what is documented, what is disputed and what is a guess.
+
+## Address endings
+`?t=330` starts at a moment (0 to 432 seconds), `?view=town` opens on a place, `?still` shows the field without armies, `?field` both armies on 3 July about 1 pm, `?proof` only the Angle, `?plain` turns the film look off, `?fixed` stops the picture quality from stepping down.
+
+## Credits
+- Roads, streams, landmarks and marker positions: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License.
+- Ground heights: [Mapzen terrain tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) (public elevation data).
+- Orders of battle and events: see `SOURCES.md`.

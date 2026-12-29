@@ -24,7 +24,7 @@ const FIELD_BEATS = [
   [5, 'About 150 Confederate guns open fire', 'They aim at Cemetery Ridge, where Lee means to break the Union line.'],
   [16, 'Union batteries answer', 'The infantry on both sides lies down and waits.'],
   [32, 'Fresh batteries come up', 'Cowan’s New York guns take the place of a wrecked Rhode Island battery beside the copse.'],
-  [47, 'The guns were heard many miles away', 'Behind the Confederate guns, roughly 12,500 men wait for the order to advance.'],
+  [47, 'The guns fire for an hour or more', 'Behind the Confederate guns, roughly 12,500 men wait for the order to advance.'],
 ];
 const DRILL_BEATS = [
   [0, 'From column into line', 'A regiment marches four abreast, halts, and faces its front in two ranks.'],

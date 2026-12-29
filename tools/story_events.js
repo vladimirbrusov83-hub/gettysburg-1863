@@ -141,9 +141,57 @@ window.storyTaps = function () {
   if (__g.following() || b.hidden) out.push('FAIL story: a drag does not let go of the story');
   marks[2].click();
   if (!__g.following() || sceneAt(__g.clock()) !== 4) out.push('FAIL story: scene number 3 does not lead to scene 3');
-  const at = [...marks].map(m => parseFloat(m.style.left));
-  if (at.some((x, i) => i && x - at[i - 1] < 10.5) || at[at.length - 1] > 100) out.push('FAIL story: scene numbers touch on a phone');
   if (marks.length !== 7) out.push('FAIL story: ' + marks.length + ' scene numbers');
   if (!out.length) out.push('taps, dragging and scene numbers work');
+  return out;
+};
+
+window.soundChecks = async function () {
+  // the sound of parts of the story, worked out without loudspeakers
+  const out = [],
+    say = (ok, s) => out.push((ok ? '' : 'FAIL sound: ') + s),
+    b = document.getElementById('bSound');
+  __g.pause();
+  say(!__g.sound.state().made, 'nothing is made before the button is pressed');
+  for (const [id, a, len] of [['buford', 10, 6], ['cannonade', 0, 14], ['left', 40, 8], ['charge', 24, 8], ['charge', 64, 12], ['rain', 1, 5]]) {
+    const s = SCENES.find(q => q.id === id),
+      R = 22050,
+      ac = new OfflineAudioContext(2, R * len, R),
+      S = makeSound(ac, ac.destination);
+    __g.set(s.from + a);
+    const list = __g.noise(),
+      eye = new THREE.Vector3(),
+      tgt = new THREE.Vector3();
+    S.volume(1, 0);
+    for (let t = 0; t < len - 1.05; t += 1 / 30) {
+      cameraAt(s.from + a + t, false, eye, tgt);
+      const q = Math.hypot(tgt.x - eye.x, tgt.z - eye.z);
+      S.step(id, list, a + t, a + t + 1 / 30, { x: eye.x, y: eye.y, z: eye.z, rx: -(tgt.z - eye.z) / q, rz: (tgt.x - eye.x) / q }, t);
+    }
+    S.volume(0, len - 1);
+    const d = (await ac.startRendering()).getChannelData(0);
+    let peak = 0,
+      sum = 0,
+      tail = 0;
+    d.forEach((v, i) => {
+      peak = Math.max(peak, Math.abs(v));
+      sum += v * v;
+      if (i > d.length - R * 0.3) tail = Math.max(tail, Math.abs(v));
+    });
+    const rms = Math.sqrt(sum / d.length);
+    say(rms > 0.004 && peak < 0.99 && tail < 0.004 && S.most() <= VOICES, `${id} ${a} s: loudness ${rms.toFixed(3)}, peak ${peak.toFixed(2)}, after pause ${tail.toFixed(4)}, ${S.most()} at once`); // prettier-ignore
+    if (id === 'cannonade') say(list.filter(e => e[1] === 'cannon' && e[0] < 3.9).length === 2, 'two signal shots, then the general fire');
+  }
+  b.click();
+  const st = __g.sound.state();
+  say(st.made && st.on, 'the button turns the sound on');
+  b.click();
+  say(!__g.sound.state().on, 'and off');
+  // enough time to read each caption, at up to four words a second
+  BEATS.forEach((q, i) => {
+    const secs = (i + 1 < BEATS.length ? BEATS[i + 1][0] : 1e9) - q[0],
+      n = (q[1] + ' ' + q[2]).split(/\s+/).length;
+    if (n / secs > 4) out.push(`FAIL caption: ${n} words in ${secs.toFixed(1)} s: ${q[1]}`);
+  });
   return out;
 };
