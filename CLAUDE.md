@@ -46,7 +46,7 @@ Timing: `pace` · `pace phone` · `start` · `load` · `load phone` · `table` �
 Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State
-All six milestones are built: seven scenes as eleven parts, 432 s, with sound. Local git only; ask before any GitHub repo or publishing.
+All six milestones are built: seven scenes as eleven parts, 432 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
 Each scene has its own men, drawn, tapped and checked alone. The change happens while the picture is fully dark; the big shadow map is redrawn then.
 Scenery is cleared for everybody of every scene (`tread`), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
 `THINNED` in map.js thins woods where the fighting must be seen. Scene switches: `works` (breastworks), `burned` (Bliss farm), `rain`, `far` (lighter smoke, fewer units).
@@ -54,4 +54,4 @@ Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the opt
 `?proof=1` and the charge share the same men at the Angle; `ATTACK.at` shifts all times. `CASTS.charge.fire` = files struck by shells on the way (`underFire`). `wide` in a scene: from then on the view may be empty. `ask "EXPRESSION"` in check.js questions the page.
 
 ## Next
-Waiting for the owner: GitHub repo and publishing. When there is an address, add `og:image` (share.jpg, 1200x630, `node tools/check.js share 365`) and `og:url` to index.html and the link to README.md.
+Nothing planned; feedback only. Share image: `node tools/check.js share 365` writes share.jpg.

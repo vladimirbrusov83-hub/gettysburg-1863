@@ -5,7 +5,9 @@
 A tabletop model of the Battle of Gettysburg that you can turn while three days of fighting, and the rain of 4 July, play out in about seven minutes. Viewers only watch; it is not a game. Built with three.js 0.128.0; no build step.
 
 ## Open it
-Double-click `index.html`. It needs an internet connection for three.js and the fonts.
+Live: https://gettysburg-1863.vercel.app/
+
+Or double-click `index.html`. It needs an internet connection for three.js and the fonts.
 
 ## Controls
 - Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide.
