@@ -1,9 +1,35 @@
 // What stands on the ground: the stone wall, rail fences, the Codori farm, trees, grass and the two guns.
 'use strict';
+function stoneShape(fine, seed) {
+  // a rough lump about 1 across, its corners knocked off
+  const g = new THREE.IcosahedronGeometry(0.5, fine),
+    p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const h = (a, b) => hash2(Math.round(a * 50) + seed, Math.round(b * 50)),
+      k = fine ? 0.8 + 0.34 * h(p.getX(i) + p.getZ(i) * 3, p.getY(i) + p.getZ(i)) : 1;
+    p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+function clump(size, fine, seed, squash) {
+  // a ball of leaves with a ragged outline; light rolls round it instead of catching on facets
+  const g = new THREE.IcosahedronGeometry(size, fine),
+    p = g.attributes.position,
+    N = [];
+  for (let i = 0; i < p.count; i++) {
+    const [x, y, z] = [p.getX(i), p.getY(i), p.getZ(i)],
+      k = 0.84 + 0.34 * hash2(Math.round((x / size) * 40) + seed * 7, Math.round((y / size) * 40 + (z / size) * 97));
+    N.push(x / size, y / size / squash, z / size);
+    p.setXYZ(i, x * k, y * k * squash, z * k);
+  }
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  return g;
+}
 function buildWalls(scene) {
   const r = rng(41),
-    g = new THREE.IcosahedronGeometry(0.5, 0),
-    b = new Bucket(g, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 })),
+    g = stoneShape(0, 5),
+    b = new Bucket(g, photoMat('rock')),
     T = [0x9a978d, 0x87857c, 0xa9a598, 0x787870, 0x8f8a7a];
   for (let i = 0; i < WALL.pts.length - 1; i++) {
     const [x0, z0] = WALL.pts[i],
@@ -32,7 +58,7 @@ function buildWalls(scene) {
           );
         }
   }
-  b.build(scene, 'stone-wall').geometry.computeVertexNormals();
+  b.build(scene, 'stone-wall');
 }
 const RAILS = [0x8d8371, 0x9b907c, 0x7d7464, 0xa3957d];
 const WORMS = []; // the zigzag fences near the Angle, for the checks and for whoever looks for room
@@ -144,7 +170,6 @@ function blobTree(leaf, seed) {
     add = (g, m, col, shade) => {
       g = g.index ? g.toNonIndexed() : g;
       g.applyMatrix4(m);
-      g.computeVertexNormals();
       c.setHex(col);
       const p = g.attributes.position,
         n = g.attributes.normal;
@@ -160,13 +185,7 @@ function blobTree(leaf, seed) {
     const a = i * 2.4,
       q = i ? r.r(0.12, 0.27) : 0,
       h = i ? r.r(0.42, 0.84) : 0.72;
-    const g = new THREE.IcosahedronGeometry(r.r(0.17, 0.25), 1),
-      p = g.attributes.position;
-    for (let j = 0; j < p.count; j++) {
-      const k = 0.82 + 0.36 * hash2(Math.round(p.getX(j) * 90) + i * 7, Math.round(p.getY(j) * 90 + p.getZ(j) * 130));
-      p.setXYZ(j, p.getX(j) * k, p.getY(j) * k * 0.85, p.getZ(j) * k);
-    }
-    add(g, mtx(Math.cos(a) * q, h, Math.sin(a) * q), leaf, true);
+    add(clump(r.r(0.17, 0.25), 2, i, 0.85), mtx(Math.cos(a) * q, h, Math.sin(a) * q), leaf, true);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
@@ -185,7 +204,7 @@ function buildTrees(scene) {
   } // under ten feet, a touch over life size like everything else
   for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) TREES.push([-46 + i * 5 + r.r(-0.6, 0.6), 50 + j * 5 + r.r(-0.6, 0.6), r.r(3.8, 4.8), 0.25]); // a small orchard behind the farm
   TREES.push([-49, 58, 7.5, 0.4], [-65, 57.5, 6.8, 0.4], [40, 60, 8, 0.4], [46, 66, 7, 0.4], [50, -48, 8, 0.4], [44, -53, 7, 0.4], [54, -40, 6.5, 0.4]);
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
+  const mat = photoMat('leaf', { vertexColors: true }),
     sets = [new Bucket(blobTree(0x3f5628, 3), mat), new Bucket(blobTree(0x4a602e, 8), mat)];
   TREES.forEach(([x, z, h], i) => sets[i % 2].add(mtx(x, groundY(x, z) - 0.05, z, 0, r() * TAU, 0, h * 1.15, h, h * 1.15), 0xffffff));
   sets.forEach((s, i) => s.build(scene, 'trees-' + i));

@@ -91,3 +91,9 @@ Backed by summaries of the sources looked up:
 - 24th Michigan: 363 of 496 lost. 26th North Carolina: 588 of about 800 on 1 July in one count, 687 of 843 for the battle in another. Both are more than two in three.
 Left out: that the guns were heard many miles away, for want of a source.
 Artistic choices: all sounds are invented, among them the drums during the marches. There are no voices.
+
+## Surface photos (29 December 2026)
+All CC0, from Poly Haven; they add grain to the colours, they do not show the real ground of Gettysburg.
+- Grass: [Leafy Grass](https://polyhaven.com/a/leafy_grass) · Earth and roads: [Dirt Floor](https://polyhaven.com/a/dirt_floor)
+- Tree crowns and forest floor: [Forest Leaves 03](https://polyhaven.com/a/forest_leaves_03) · Brick: [Brick Wall 001](https://polyhaven.com/a/brick_wall_001)
+- Timber: [Rough Wood](https://polyhaven.com/a/rough_wood) · Rock: [Rock 08](https://polyhaven.com/a/rock_08)

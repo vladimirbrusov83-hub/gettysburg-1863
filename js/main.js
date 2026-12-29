@@ -46,6 +46,8 @@
         if (m && m.envMapIntensity !== undefined) m.envMapIntensity = l.env;
       });
     }
+    if (small) LITE.on = true;
+    loadPhotos(renderer, small, () => (dirty = true));
     buildTerrain(scene, small);
     const kit = new Kit(true);
     buildFences(kit);

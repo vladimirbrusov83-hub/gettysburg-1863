@@ -56,24 +56,13 @@ function groundY(x, z) {
   return a + b < 1 ? GRID[n] + (p - GRID[n]) * a + (q - GRID[n]) * b : s + (q - s) * (1 - a) + (p - s) * (1 - b);
 }
 function buildTerrain(scene, small) {
-  const m = new THREE.MeshStandardMaterial({ map: fieldPicture(small), roughness: 0.96 }),
+  const soft = `{ vec2 p = vWP.xz, w = vec2(vn(p * .9), vn(p * .9 + 40.)) - .5;
+      diffuseColor.rgb *= mapTexelToLinear(texture2D(map, vUv + w * vec2(${(1.1 / (TABLE.x1 - TABLE.x0)).toFixed(6)}, ${(1.1 / (TABLE.z1 - TABLE.z0)).toFixed(6)}))).rgb;
+      float f = length(fwidth(p)), a = vn(p * .55) * .5 + mix(.5, vn(p * 2.3), clamp(1.4 - f * 2., 0., 1.)) * .5 + .1; diffuseColor.rgb *= .62 + .42 * a; }`, // the edges of the painted fields wander a little
+    m = photoMat('ground', { map: fieldPicture(small), roughness: 0.96 }, sh => (sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', soft))),
     CX = 45,
     CZ = 48,
     n = new THREE.Vector3();
-  m.customProgramCacheKey = () => 'field';
-  m.onBeforeCompile = s => {
-    s.vertexShader = 'varying vec3 vWP;\n' + s.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvWP = position;');
-    s.fragmentShader =
-      'varying vec3 vWP;\n' +
-      NOISE_GLSL +
-      s.fragmentShader.replace(
-        '#include <map_fragment>',
-        `{ vec2 p = vWP.xz, w = vec2(vn(p * .9), vn(p * .9 + 40.)) - .5;
-      diffuseColor.rgb *= mapTexelToLinear(texture2D(map, vUv + w * vec2(${(1.1 / (TABLE.x1 - TABLE.x0)).toFixed(6)}, ${(1.1 / (TABLE.z1 - TABLE.z0)).toFixed(6)}))).rgb;
-      float f = length(fwidth(p)), a = vn(p * .55) * .5 + mix(.5, vn(p * 2.3), clamp(1.4 - f * 2., 0., 1.)) * .3 + mix(.5, vn(p * vec2(9., 11.)), clamp(1. - f * 6., 0., 1.)) * .2 + .1;
-      diffuseColor.rgb *= .46 + .62 * a; }`,
-      );
-  };
   const h = (i, j) => GRID[clamp(j, 0, NZ) * (NX + 1) + clamp(i, 0, NX)];
   for (let cj = 0; cj < NZ; cj += CZ)
     for (let ci = 0; ci < NX; ci += CX) {

@@ -80,7 +80,7 @@ async function main() {
       await send('Page.navigate', { url: 'file://' + root + '/index.html' + q });
       for (let i = 0; i < 100; i++) {
         await wait(200);
-        if ((await run('!!window.__g')) || errs.length) break;
+        if ((await run('!!window.__g && PHOTOS.ready')) || errs.length) break;
       }
       await wait(600);
     };

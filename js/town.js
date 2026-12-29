@@ -1,11 +1,20 @@
 // The town, farms and landmark buildings. Each style is modelled once from boxes, then copied; houses are set out along the streets by rule.
 'use strict';
+const SURF = new Map(); // which photographed surface a colour stands for, see `town` in photo.js
+[
+  [0x8a4a38, 0x93513d, 0x84422f, 0x92503c, 0x8e4c3a, 0x9a5a44, 0x8c4b3a, 0x8f4e3a, 0x96543f, 0x7d4634], // brick
+  [0xd9d2c2, 0xcfc7b4, 0x7d5a44, 0xdcd6c8, 0xb5a485, 0x7a6a56, 0xe0dacb], // boards
+  [0x9a9384, 0x9d9686, 0x8b887e, 0x6e5a50, 0x5a4c46], // stone
+  [0x5b4c40, 0x665648, 0x6a5a4a, 0x5d4f42], // shingles
+  [0x6d6a66, 0x77736d, 0x5f5a54], // tin
+].forEach((a, i) => a.forEach(c => SURF.set(c, i + 1)));
 class Mould {
   // collects boxes into one coloured shape
   constructor() {
     this.P = [];
     this.N = [];
     this.C = [];
+    this.S = [];
   }
   put(kind, c, x, y, z, sx, sy, sz, rx, ry, rz) {
     const g = new THREE.BoxGeometry(1, 1, 1).toNonIndexed().applyMatrix4(mtx(x, y, z, rx, ry, rz, sx, sy, sz)),
@@ -16,6 +25,7 @@ class Mould {
       this.P.push(p[i], p[i + 1], p[i + 2]);
       this.N.push(n[i], n[i + 1], n[i + 2]);
       this.C.push(q.r, q.g, q.b);
+      this.S.push(SURF.get(c) || 0);
     }
   }
   geo() {
@@ -25,6 +35,7 @@ class Mould {
       ['normal', this.N],
       ['color', this.C],
     ].forEach(([k, a]) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)));
+    g.setAttribute('surf', new THREE.Float32BufferAttribute(this.S, 1));
     return g;
   }
 }
@@ -218,7 +229,7 @@ function planBuildings() {
 function buildTown(scene) {
   planBuildings();
   const by = {},
-    mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }),
+    mat = photoMat('town', { vertexColors: true, roughness: 0.9 }),
     r = rng(8);
   BUILT.forEach(b => {
     if (b.style && !b.bliss) (by[b.style] = by[b.style] || []).push(b);

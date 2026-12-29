@@ -26,7 +26,7 @@ const NOISE_GLSL = `
 `;
 // Photographed surfaces. Each picture holds two slopes and a brightness relative to its own average, so it adds real grain without changing the
 // colours chosen here. Until they arrive (or if they never do) a flat 1x1 stand-in is used.
-const PHOTOS = {ready:false, n:0}; ['snow', 'wood', 'stone', 'ice'].forEach(k => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; PHOTOS[k] = {value:t}; });
+const PHOTOS = {ready:false, n:0}; ['snow', 'ice'].forEach(k => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true; PHOTOS[k] = {value:t}; });
 const PHOTO_GLSL = `
   vec3 ph(sampler2D s, vec2 uv){ vec3 p = texture2D(s, uv).xyz; return vec3(p.xy * 2. - 1.004, p.z * 2.); }   // slope along u, slope along v, brightness (1 = average)
 `;

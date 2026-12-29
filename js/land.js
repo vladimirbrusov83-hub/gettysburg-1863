@@ -50,8 +50,8 @@ const onTable = (x, z, pad) => x > TABLE.x0 + pad && x < TABLE.x1 - pad && z > T
 const inStream = lineFinder(STREAMS),
   nearStream = (x, z, pad) => !!inStream(x, z, pad),
   nearHouse = (x, z, pad) => !!houseAt(x, z, pad);
-function woodTree(leaf, seed) {
-  // a light tree for woods: a trunk and four rough clumps
+function woodTree(leaf, seed, fine) {
+  // a light tree for woods: a trunk and a few clumps; the plain one stands far from the camera
   const r = rng(seed),
     P = [],
     N = [],
@@ -59,7 +59,6 @@ function woodTree(leaf, seed) {
     c = new THREE.Color(),
     add = (g, m, col, leafy) => {
       g = (g.index ? g.toNonIndexed() : g).applyMatrix4(m);
-      g.computeVertexNormals();
       c.setHex(col);
       const p = g.attributes.position,
         n = g.attributes.normal;
@@ -76,7 +75,8 @@ function woodTree(leaf, seed) {
     [0.17, 0.56, 0.05, 0.24],
     [-0.12, 0.55, 0.14, 0.23],
     [-0.04, 0.52, -0.17, 0.24],
-  ].forEach(([x, y, z, s]) => add(new THREE.IcosahedronGeometry(s, 0), mtx(x, y, z, r() * 3, r() * 3, 0, 1, r.r(0.85, 1.1), 1), leaf, true));
+    ...(fine ? [[0.12, 0.74, -0.12, 0.17], [-0.15, 0.71, -0.03, 0.18], [0.03, 0.68, 0.17, 0.18], [0.2, 0.44, -0.1, 0.15], [-0.2, 0.43, 0.02, 0.15]] : []),
+  ].forEach(([x, y, z, s], i) => add(clump(s, fine ? 2 : 1, i + seed, r.r(0.85, 1.05)), mtx(x, y, z, 0, r() * 3), leaf, true)); // prettier-ignore
   const g = new THREE.BufferGeometry();
   [
     ['position', P],
@@ -161,13 +161,14 @@ function buildWoods(scene, small) {
         if (r() < 0.6 && !trod(x, z, 1.3) && !inProof(x, z) && onTable(x, z, 3) && !onRoad(x, z, 1.6) && !nearHouse(x, z, 1.6) && !nearStream(x, z, 0.6))
           put(x, z, r.r(4, 7));
       }
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
-    sets = [0x3a5228, 0x46602d, 0x334a2a].map((c, i) => new Bucket(woodTree(c, 5 + i), mat));
+  const mat = photoMat('leaf', { vertexColors: true }),
+    LEAF = [0x3a5228, 0x46602d, 0x334a2a],
+    sets = LEAF.map((c, i) => new Bucket(woodTree(c, 5 + i, !small), mat));
   WOODTREES.forEach(([x, z, h], i) => {
     const v = Math.round(r.r(215, 255));
     sets[i % 3].add(mtx(x, groundY(x, z) - 0.1, z, 0, r() * TAU, 0, h * 1.05, h, h * 1.05), v * 65793);
   });
-  sets.forEach((s, i) => chunked(s, scene, 'woods-' + i, 140));
+  sets.forEach((s, i) => chunked(s, scene, 'woods-' + i, small ? 140 : 70, small ? null : woodTree(LEAF[i], 5 + i)));
 }
 function farPanel() {
   const m = new Mould();
@@ -259,7 +260,7 @@ function buildFieldFences(scene) {
     m.set(bx - ax, 0, -(bz - az) / L, ax, y2 - y, 1, 0, y, bz - az, 0, (bx - ax) / L, az, 0, 0, 0, 1);
     SETS[kind].add(m, Math.round(r.r(215, 255)) * 65793);
   });
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 });
+  const mat = photoMat('timber', { vertexColors: true });
   for (const k in SETS) {
     SETS[k].mat = mat;
     chunked(SETS[k], scene, 'fence-' + k, 140, farPanel());
@@ -267,7 +268,7 @@ function buildFieldFences(scene) {
 }
 function buildBoulders(scene) {
   const r = rng(490),
-    b = new Bucket(new THREE.IcosahedronGeometry(0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true })),
+    b = new Bucket(stoneShape(1, 3), photoMat('rock')),
     G = [0x8e8b82, 0x7c7a72, 0x9b978b, 0x87837a];
   const spread = (n, x, z, a, d, s0, s1) => {
     for (let i = 0; i < n; i++) {
@@ -306,7 +307,7 @@ function buildWorks(scene) {
       m.put('', 0x6b5c42, x + Math.sin(-yaw) * -0.45, groundY(x, z) + 0.15, z - Math.cos(yaw) * 0.45, 2 * w, 0.6, 0.7, 0.5, yaw, tilt);
     }
   }
-  const im = new THREE.Mesh(m.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+  const im = new THREE.Mesh(m.geo(), photoMat('timber', { vertexColors: true }));
   im.castShadow = im.receiveShadow = true;
   im.name = 'works';
   scene.add(im);
