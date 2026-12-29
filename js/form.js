@@ -110,35 +110,82 @@ function horsemen(u, r) {
   return { id: u.id, name: u.name, about: u.about, side: u.side, men };
 }
 // ---------- finding room, and keeping scenery out of the way ----------
-const USED = new Map(); // every place somebody stands or passes, in squares of 2 m
-const usedKey = (x, z) => Math.floor(x / 2) + '|' + Math.floor(z / 2);
-function mark(x, z, id) {
-  const k = usedKey(x, z);
-  (USED.get(k) || USED.set(k, []).get(k)).push([x, z, id]);
+// USED: who is where and when, for the scene being laid out. TROD: ground anybody ever stands on, in any scene; no tree or fence there.
+const USED = new Map(),
+  FINE = 2, // squares to a metre
+  TW = Math.ceil((TABLE.x1 - TABLE.x0) * FINE),
+  TH = Math.ceil((TABLE.z1 - TABLE.z0) * FINE),
+  TROD = new Uint8Array(TW * TH);
+const usedKey = (i, j) => i * 8192 + j;
+function mark(x, z, id, t0 = 0, t1 = FOREVER, m) {
+  const k = usedKey(Math.floor(x / 2), Math.floor(z / 2)),
+    e = [x, z, t0, t1, m, id],
+    a = USED.get(k);
+  if (a) a.push(e);
+  else USED.set(k, [e]);
+  tread(x, z);
 }
-function trod(x, z, pad, not) {
+function tread(x, z) {
+  const i = Math.floor((x - TABLE.x0) * FINE),
+    j = Math.floor((z - TABLE.z0) * FINE);
+  if (i >= 0 && j >= 0 && i < TW && j < TH) TROD[j * TW + i] = 1;
+}
+function busy(x, z, pad, t0, t1, me) {
+  // is anybody else within pad of this spot at any time between t0 and t1?
   for (let i = Math.floor((x - pad) / 2); i <= Math.floor((x + pad) / 2); i++)
-    for (let j = Math.floor((z - pad) / 2); j <= Math.floor((z + pad) / 2); j++)
-      for (const p of USED.get(i + '|' + j) || []) if (p[2] !== not && Math.hypot(p[0] - x, p[1] - z) < pad) return true;
+    for (let j = Math.floor((z - pad) / 2); j <= Math.floor((z + pad) / 2); j++) {
+      const L = USED.get(usedKey(i, j));
+      if (L)
+        for (const p of L) {
+          if (p[2] > t1 || p[3] < t0) continue;
+          const dx = p[0] - x,
+            dz = p[1] - z;
+          if (dx * dx + dz * dz < pad * pad && !(me && (p[4] === me || (p[4] && p[4].dead !== null && p[4].dead < p[2])))) return true;
+        }
+    }
   return false;
 }
-function trail(m, step) {
-  // the places a track covers, and the length of a horse, a gun or a man lying down
+function trod(x, z, pad) {
+  const a = Math.max(0, Math.floor((x - pad - TABLE.x0) * FINE)),
+    b = Math.min(TW - 1, Math.floor((x + pad - TABLE.x0) * FINE)),
+    c = Math.max(0, Math.floor((z - pad - TABLE.z0) * FINE)),
+    d = Math.min(TH - 1, Math.floor((z + pad - TABLE.z0) * FINE));
+  for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) if (TROD[j * TW + i]) return true;
+  return false;
+}
+function trail(m) {
+  // the places a track covers, with the time there and whether it is only passing; plus the length of a horse, a gun or a man lying down
   const out = [],
     o = {},
-    half = m.kind === 'wagon' ? 2.2 : WHEELED[m.kind] ? 1.9 : KIND[m.kind].beast ? 1.2 : m.k.some(k => ACT[k.a].snap === false) ? 1 : 0;
-  for (const k of m.k)
-    for (let i = 0, n = Math.max(1, Math.ceil(k.L / (step || 0.7))); i <= n; i++) {
-      legPos(k, i / n, o);
-      for (const f of half ? [0, half, -half] : [0]) out.push([o.x + Math.sin(o.yaw) * f, o.z + Math.cos(o.yaw) * f]);
+    half = m.kind === 'wagon' ? 2.2 : WHEELED[m.kind] ? 1.9 : KIND[m.kind].beast ? 1.2 : 0;
+  for (const k of m.k) {
+    const n = k.L > 0.01 ? Math.max(1, Math.ceil(k.L / 1.1)) : 0,
+      lie = half || (ACT[k.a].snap === false ? 1 : 0),
+      dt = n ? (k.t1 - k.t) / n : 0;
+    for (let i = 0; i <= n; i++) {
+      legPos(k, n ? i / n : 0, o);
+      const t = k.t + i * dt;
+      for (const f of lie ? [0, lie, -lie] : [0])
+        out.push([o.x + Math.sin(o.yaw) * f, o.z + Math.cos(o.yaw) * f, n ? t - 0.35 : k.t, n ? t + 0.35 : k.t1, !!n]);
     }
+  }
   return out;
 }
-const blocked = (x, z, road) =>
+function reserve(u) {
+  u.men.concat(u.wheels || []).forEach(m => {
+    const wide = WHEELED[m.kind] ? [-1.1, 1.1] : [];
+    trail(m).forEach(p => {
+      mark(p[0], p[1], u.id, p[2], p[3], m);
+      for (const a of wide) for (const b of wide) tread(p[0] + a, p[1] + b); // room for the wheels too
+    });
+  });
+  return u;
+}
+const blocked = (x, z, passing) =>
   !onTable(x, z, 3) ||
-  (!road && onRoad(x, z, 0.6)) ||
+  (!passing && (onRoad(x, z, 0.6) || nearStream(x, z, 0.6))) || // roads and shallow streams are crossed, not stood on
   nearHouse(x, z, 0.9) ||
-  nearStream(x, z, 0.6) ||
+  (WORKS.on && lineDist(x, z, WORKS.pts) < 1) ||
   lineDist(x, z, WALL.pts) < 0.95 ||
   TREES.some(q => Math.hypot(q[0] - x, q[1] - z) < q[3] + 0.7) ||
   (inProof(x, z) && [-1, 1].some(s => Math.abs(x - fenceX(z, s)) < 1.1));
@@ -150,29 +197,34 @@ function overWall(ax, az, bx, bz) {
   return false;
 }
 function settle(row, make, far = 44) {
-  // put a unit at its place on the map, or at the nearest place with room for all of it; then remember who stands there
+  // put a unit at its place on the map, or at the nearest place where its whole track is clear; then remember who stands there and when
   const u = make(row),
-    P = u.men.concat(u.wheels || []).flatMap(m => trail(m)),
+    all = u.men.concat(u.wheels || []),
     X = row.x,
-    Z = row.z;
+    Z = row.z,
+    P = all.flatMap(m => (m.mount ? [] : trail(m)));
   for (let R = 0; R <= far; R += 1.5)
     for (let a = 0, n = R ? 16 : 1; a < n; a++) {
       const dx = Math.sin((a / n) * TAU) * R,
         dz = Math.cos((a / n) * TAU) * R;
       if (R && overWall(X, Z, X + dx, Z + dz)) continue; // nobody is pushed to the wrong side of it
-      if (P.some(p => trod(p[0] + dx, p[1] + dz, 1.35) || blocked(p[0] + dx, p[1] + dz))) continue;
-      P.forEach(p => mark(p[0] + dx, p[1] + dz, row.id));
-      for (const m of u.men.concat(u.wheels || []))
+      if (P.some(p => blocked(p[0] + dx, p[1] + dz, p[4] || row.road) || busy(p[0] + dx, p[1] + dz, 1.35, p[2], p[3]))) continue;
+      const moved = new Map();
+      for (const m of all)
         for (const k of m.k) {
           k.x0 += dx;
           k.x1 += dx;
           k.z0 += dz;
           k.z1 += dz;
+          if (k.path && R) {
+            if (!moved.has(k.path)) moved.set(k.path, k.path.shifted(dx, dz));
+            k.path = moved.get(k.path);
+          }
         }
       row.x = X + dx;
       row.z = Z + dz;
       u.moved = R;
-      return u;
+      return reserve(u);
     }
   NOROOM.push(row.id);
   return null;

@@ -27,6 +27,8 @@ const ACT = {
   serve: { clip: 'serve', T: 7 },
   drum: { clip: 'drum', T: 2 },
   prone: { clip: 'prone', T: 5, snap: false },
+  rise: { clip: 'rise', dur: 1.3, free: true },
+  unhorsed: { clip: 'unhorsed', dur: 1.5, snap: false, free: true },
   // horses, and the people on them: level with the slope, whatever their gait
   hstand: { clip: 'h_stand', T: 5, tilt: true },
   hgraze: { clip: 'h_graze', T: 6, tilt: true },
@@ -37,9 +39,9 @@ const ACT = {
 for (const g of ['stand', 'walk', 'trot', 'canter'])
   for (const a in RIDER_ARMS) ACT[`r${g}_${a}`] = Object.assign({}, ACT['h' + g], { clip: `r_${g}_${a}` });
 const flagged = (a, kind) =>
-  kind === 'csFlag'
+  /Flag|Nat|Reg|Irish/.test(kind)
     ? { march: 'colorwalk', charge: 'colorrun', flee: 'colorrun' }[a] || 'color'
-    : kind === 'csOff'
+    : /Off$/.test(kind)
       ? { march: 'swordwalk', charge: 'swordup', flee: 'swordup' }[a] || 'sword'
       : a;
 
@@ -236,7 +238,7 @@ function allUnits() {
     GUNS.map((g, i) => crew(g, i, r)),
   );
 }
-function shotsOf(units) {
+function shotsOf(units, len = END) {
   // every musket shot, found from the firing drill: [t, x, z, direction, kneeling]
   const S = [];
   for (const u of units)
@@ -244,7 +246,7 @@ function shotsOf(units) {
       for (const k of m.k) {
         if (k.a !== 'fire' && k.a !== 'fireK') continue;
         const T = ACT[k.a].T,
-          end = Math.min(k.t1, END + 6);
+          end = Math.min(k.t1, len + 6);
         for (let n = Math.ceil(k.p - SHOT_AT); ; n++) {
           const t = k.t + (n + SHOT_AT - k.p) * T;
           if (t > end) break;

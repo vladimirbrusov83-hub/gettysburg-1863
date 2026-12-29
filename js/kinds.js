@@ -8,6 +8,11 @@ const musket = b =>
     .box('right', 0.13, 3.4, 0.16, 0, 1.2, 0, WOODM)
     .cyl('right', 0.06, 0.06, 3.7, 5, 0, 1.5, 0.1, STEEL, 0.8)
     .cyl('right', 0.012, 0.05, 1.2, 3, 0, 3.95, 0.12, 0xc3c8ce, 0.85);
+const shortGun = b =>
+  b
+    .box('right', 0.2, 1.2, 0.24, 0, -0.8, -0.05, WOODM)
+    .box('right', 0.13, 1.3, 0.16, 0, 0.4, 0, WOODM)
+    .cyl('right', 0.06, 0.06, 1.9, 5, 0, 0.75, 0.1, STEEL, 0.8);
 const cap = (b, visor) =>
   b
     .cyl('neck', 0.56, 0.6, 0.3, 9, 0, 1.1, 0, 'hat')
@@ -146,6 +151,7 @@ function farBody(k) {
     b.box(s + 'k', 0.54, 1.5, 0.6, 0, -0.7, 0.03, 'legs*.7');
   }
   if (cs) b.box('torso', 0.34, 1.8, 0.9, 0, 0.95, 0, 'shield', 0, 0, 0, -0.7);
+  if (k === 'onFoot') b.box('right', 0.16, 2.6, 0.18, 0, 0.2, 0, 0x6a5038);
   if (/^(us|csHat|csCap|usIron)$/.test(k)) b.box('right', 0.16, 5.6, 0.18, 0, 1.4, 0, 0x6a5038);
   if (k === 'usReg') cloth(pole(b, 9.6), 5.0, 4.6, 10, 8, 7.3, regimental);
   if (k === 'usNat') cloth(pole(b, 9.6), 5.4, 4.6, 24, 13, 7.3, stars);

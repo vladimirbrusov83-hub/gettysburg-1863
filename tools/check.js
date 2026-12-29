@@ -89,7 +89,7 @@ async function main() {
           console.log('ERROR ' + String(e).slice(0, 600));
         });
       },
-      checks = ['checks.js', 'army_checks.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+      checks = ['checks.js', 'army_checks.js', 'story_checks.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
     if (mode === 'shot') {
       await load(c || 'shot', b + (b.includes('?') ? '&' : '?') + 'fixed');
       await run('window.__g && document.getElementById("hint").classList.add("gone")');
@@ -97,6 +97,18 @@ async function main() {
       const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, captureBeyondViewport: false });
       fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
       fs.writeFileSync(path.join(__dirname, 'shots', a + '.jpg'), Buffer.from(r.data, 'base64'));
+    } else if (mode === 'sheet') {
+      // node tools/check.js sheet NAME 12,37,66,112 [phone|side]: several moments of the story side by side in one picture, 900 wide
+      await load(c || 'shot', '?fixed&t=0');
+      const url =
+        await run(`(() => { __hold = true; const T = [${b}], W = innerWidth, H = innerHeight, n = ${c === 'phone' ? 4 : 2}, w = 900 / n, h = Math.round(w * H / W),
+        c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 900; c.height = h * Math.ceil(T.length / n);
+        T.forEach((t, i) => { __g.set(t); cameraAt(t, W < H, __g.camera.position, __g.controls.target); __g.controls.update(); __g.draw(0); __g.draw(0);
+          x.drawImage(__g.renderer.domElement, (i % n) * w, Math.floor(i / n) * h, w, h); });
+        return c.toDataURL('image/jpeg', 0.82); })()`);
+      report();
+      fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
+      if (url) fs.writeFileSync(path.join(__dirname, 'shots', a + '.jpg'), Buffer.from(url.split(',')[1], 'base64'));
     } else if (mode === 'start') {
       // node tools/check.js start: seconds from opening the page to the first picture, phone size, processor slowed six times (run alone)
       for (const [rate, q] of [
@@ -114,7 +126,7 @@ async function main() {
       }
     } else if (mode === 'same') {
       // node tools/check.js same: the armies drawn alike whether played, jumped to or gone back to, near and far; and taps on them
-      await load('laptop', '?fixed');
+      await load('laptop', '?fixed&field');
       report();
       await run(checks + ';window.__hold = true');
       for (const v of ['field', 'table'])
@@ -136,13 +148,13 @@ async function main() {
     } else if (mode === 'load') {
       // node tools/check.js load [phone]: frame times with both armies, run alone
       const size = a || 'laptop';
-      await load(size, '?fixed');
+      await load(size, '?fixed&field');
       report();
       await run(checks + ';window.__hold = true');
       for (const v of ['table', 'field', 'hero', 'tops']) console.log(size, await run(`timeFrames('${v}', 40)`));
     } else if (mode === 'field' || mode === 'drill') {
       // node tools/check.js field [phone] [part]: part 1 or 2 of the minute; both when left out
-      await load(a === 'phone' ? 'phone' : 'laptop', mode === 'drill' ? '?fixed&drill' : '?fixed');
+      await load(a === 'phone' ? 'phone' : 'laptop', mode === 'drill' ? '?fixed&drill' : '?fixed&field');
       report();
       await run(checks + ';window.__hold = true');
       const r = await run(`runArmy(${b === '2' ? 30 : 0}, ${b === '1' ? 30 : 60})`),
@@ -157,6 +169,38 @@ async function main() {
         }
         for (const k in kinds) console.log(`${k}: ${kinds[k]} in all`);
       }
+    } else if (mode === 'scene') {
+      // node tools/check.js scene ID [phone]: everybody in one scene of the story, over its whole length
+      await load(b === 'phone' ? 'phone' : 'laptop', '?fixed&t=0');
+      report();
+      await run(checks + ';window.__hold = true');
+      const r = await run(`(() => { const s = SCENES.find(q => q.id === '${a}'); __g.set(s.from + 1); return runArmy(0, s.len); })()`),
+        kinds = {};
+      if (r) {
+        console.log(a, r.info);
+        for (const f of r.fails) {
+          bad++;
+          const k = f.split(':')[0];
+          kinds[k] = (kinds[k] || 0) + 1;
+          if (kinds[k] <= 5) console.log('FAIL ' + f);
+        }
+        for (const k in kinds) console.log(`${k}: ${kinds[k]} in all`);
+      }
+    } else if (mode === 'story') {
+      // node tools/check.js story: the same picture at a given second however one gets there, across every change of scene; trees left; phone numbers
+      await load('laptop', '?fixed&t=0');
+      report();
+      await run(checks + ';window.__hold = true');
+      for (const l of (await run('storyChecks()')) || ['FAIL no answer']) {
+        if (l.startsWith('FAIL')) bad++;
+        console.log(l);
+      }
+    } else if (mode === 'pace') {
+      // node tools/check.js pace [phone]: frame times in every scene, run alone
+      await load(a || 'laptop', '?fixed&t=0');
+      report();
+      await run(checks + ';window.__hold = true');
+      for (let i = 0; i < 8; i++) console.log(a || 'laptop', await run(`scenePace(${i})`));
     } else if (mode === 'stress') {
       for (const [size, n] of [
         ['laptop', 3000],

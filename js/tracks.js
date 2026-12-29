@@ -29,6 +29,13 @@ class Path {
     for (let i = 1; i < P.length; i++) this.s.push(this.s[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     this.L = this.s[P.length - 1];
   }
+  shifted(dx, dz) {
+    const q = Object.create(Path.prototype);
+    q.p = this.p.map(([x, z]) => [x + dx, z + dz]);
+    q.s = this.s;
+    q.L = this.L;
+    return q;
+  }
   spot(s, o) {
     const S = this.s;
     let a = 0,

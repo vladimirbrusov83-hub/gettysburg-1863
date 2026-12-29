@@ -17,6 +17,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 #stage{position:fixed;inset:0}
 #stage canvas{display:block;width:100%;height:100%;touch-action:none}
 #msg{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);pointer-events:none;padding:24px;text-align:center;z-index:9}
+.fade{position:fixed;inset:0;z-index:2;background:#0b0d13;opacity:0;pointer-events:none}.marks[hidden]{display:none}
 .hud{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:5;pointer-events:none;max-width:calc(100% - 32px)}
 .hud::before{content:'';position:fixed;left:0;right:0;top:0;height:96px;z-index:-1;background:linear-gradient(#0b101cb8,#0b101c66 55%,#0b101c00)}
 .top{display:flex;align-items:center;gap:12px;text-shadow:0 1px 10px #000c}
@@ -87,6 +88,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <body>
 <div id="msg">Setting out the field…</div>
 <div id="stage"></div>
+<div id="fade" class="fade"></div>
 <div class="hud">
   <div class="top">
     <button id="burger" class="burger" aria-label="Views and about" aria-expanded="false" aria-controls="chips"><span></span><span></span><span></span></button>
@@ -96,8 +98,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </div>
 <p id="hint" class="hint">Tap a place to go there. Drag to turn, pinch or scroll to zoom</p>
 <div id="tag" class="tag" role="status" hidden></div>
-<div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><input id="time" type="range" min="0" max="45" step="0.05" value="0" aria-label="Time"></div>
-<div class="bar"><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button></div>
+<div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><div id="marks" class="marks" hidden></div><input id="time" type="range" min="0" max="45" step="0.05" value="0" aria-label="Time"></div>
+<div class="bar"><button id="bTour" hidden>Follow the story</button><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="js/core.js"></script>
@@ -107,6 +109,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/map.js"></script>
 <script src="js/sky.js"></script>
 <script src="js/units.js"></script>
+<script src="js/scenes.js"></script>
 <script src="js/story.js"></script>
 <script src="js/roster.js"></script>
 <script src="js/paint.js"></script>
@@ -123,6 +126,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/july3.js"></script>
 <script src="js/field3.js"></script>
 <script src="js/drill.js"></script>
+<script src="js/march.js"></script>
+<script src="js/cast.js"></script>
+<script src="js/day1.js"></script>
+<script src="js/day2.js"></script>
 <script src="js/field.js"></script>
 <script src="js/near.js"></script>
 <script src="js/town.js"></script>

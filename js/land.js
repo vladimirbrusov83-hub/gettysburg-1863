@@ -85,12 +85,16 @@ function woodTree(leaf, seed) {
   ].forEach(([k, a]) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, 3)));
   return g;
 }
+const TREES_CUT = []; // [wood, trees it would have, trees left out because somebody passes there]
 function buildWoods(scene, small) {
   const r = rng(2024),
     gap = small ? 7.4 : 5.2,
     put = (x, z, h) => WOODTREES.push([x, z, h]);
+  TREES_CUT.length = 0;
   for (const w of WOODS) {
     const R = Math.max(w[3], w[4]) + 6;
+    let all = 0,
+      cut = 0;
     for (let x = w[1] - R; x < w[1] + R; x += gap)
       for (let z = w[2] - R; z < w[2] + R; z += gap) {
         const a = x + r.r(-0.42, 0.42) * gap,
@@ -99,15 +103,30 @@ function buildWoods(scene, small) {
         if (
           inWood(a, b) === w &&
           onTable(a, b, 2) &&
-          !trod(a, b, 1.6) &&
           !onRoad(a, b, 1.6) &&
           !nearStream(a, b, 1) &&
           lineDist(a, b, WALL.pts) > 1.2 &&
           !nearHouse(a, b, 2.4) &&
           lineDist(a, b, RAILBED.pts) > 3
-        )
-          put(a, b, h);
+        ) {
+          all++;
+          // in the way of soldiers? then a step or two aside, between their lanes, if there is room
+          const at = [
+            [0, 0],
+            [1, 0.3],
+            [-1, -0.3],
+            [0.3, -1],
+            [-0.3, 1],
+            [1.7, 1],
+            [-1.7, -1],
+            [1, -1.7],
+            [-1, 1.7],
+          ].find(([p, q]) => !trod(a + p, b + q, 0.72) && inWood(a + p, b + q) && !onRoad(a + p, b + q, 1.6) && !nearHouse(a + p, b + q, 2.4));
+          if (at) put(a + at[0], b + at[1], h);
+          else cut++;
+        }
       }
+    TREES_CUT.push([w[0], all, cut]);
   }
   for (const [, x, z, a, b] of ORCHARDS)
     for (let i = -a; i <= a; i += 4.4)
@@ -115,7 +134,7 @@ function buildWoods(scene, small) {
         const p = x + i + r.r(-0.4, 0.4),
           q = z + j + r.r(-0.4, 0.4);
         const h = r.r(3.4, 4.4);
-        if (!onRoad(p, q, 1.6) && !nearHouse(p, q, 1.6) && !trod(p, q, 1.6)) put(p, q, h);
+        if (!onRoad(p, q, 1.6) && !nearHouse(p, q, 1.6) && !trod(p, q, 1.3)) put(p, q, h);
       }
   for (let i = 0; i < 420; i++) {
     const town = i < 200,
@@ -124,7 +143,7 @@ function buildWoods(scene, small) {
     if (
       !inProof(x, z) &&
       onTable(x, z, 3) &&
-      !trod(x, z, 1.6) &&
+      !trod(x, z, 1.3) &&
       !onRoad(x, z, 1.4) &&
       !nearHouse(x, z, 1.6) &&
       !inWood(x, z, 4) &&
@@ -138,7 +157,7 @@ function buildWoods(scene, small) {
       for (let u = 0; u < 1; u += 0.34) {
         const x = lerp(s.pts[i][0], s.pts[i + 1][0], u) + r.r(3, 6) * (r() < 0.5 ? -1 : 1),
           z = lerp(s.pts[i][1], s.pts[i + 1][1], u) + r.r(-4, 4);
-        if (r() < 0.6 && !trod(x, z, 1.6) && !inProof(x, z) && onTable(x, z, 3) && !onRoad(x, z, 1.6) && !nearHouse(x, z, 1.6) && !nearStream(x, z, 0.6))
+        if (r() < 0.6 && !trod(x, z, 1.3) && !inProof(x, z) && onTable(x, z, 3) && !onRoad(x, z, 1.6) && !nearHouse(x, z, 1.6) && !nearStream(x, z, 0.6))
           put(x, z, r.r(4, 7));
       }
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }),
@@ -263,4 +282,31 @@ function buildBoulders(scene) {
   spread(90, 270, -146, 46, 70, 0.7, 2.4);
   spread(120, -40, 590, 60, 60, 0.7, 2.6);
   b.build(scene, 'boulders');
+}
+function buildWorks(scene) {
+  // logs laid lengthways, held by stakes, with earth thrown up in front
+  const m = new Mould(),
+    r = rng(8);
+  for (let i = 0; i < WORKS.pts.length - 1; i++) {
+    const [ax, az] = WORKS.pts[i],
+      [bx, bz] = WORKS.pts[i + 1],
+      L = Math.hypot(bx - ax, bz - az),
+      n = Math.ceil(L / 3),
+      yaw = -Math.atan2(bz - az, bx - ax);
+    for (let k = 0; k < n; k++) {
+      const u = (k + 0.5) / n,
+        x = lerp(ax, bx, u),
+        z = lerp(az, bz, u),
+        w = L / n / 2,
+        tilt = Math.atan2(groundY(x + Math.cos(yaw) * w, z - Math.sin(yaw) * w) - groundY(x - Math.cos(yaw) * w, z + Math.sin(yaw) * w), 2 * w);
+      for (let q = 0; q < 4; q++)
+        m.put('', r.pick([0x5c4630, 0x6a5238, 0x4f3c2a]), x, groundY(x, z) + 0.12 + q * 0.26, z, 2 * w + 0.3, 0.26, 0.28, 0, yaw, tilt);
+      m.put('', 0x6b5c42, x + Math.sin(-yaw) * -0.45, groundY(x, z) + 0.15, z - Math.cos(yaw) * 0.45, 2 * w, 0.6, 0.7, 0.5, yaw, tilt);
+    }
+  }
+  const im = new THREE.Mesh(m.geo(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
+  im.castShadow = im.receiveShadow = true;
+  im.name = 'works';
+  scene.add(im);
+  return im;
 }

@@ -1,6 +1,6 @@
 // Powder smoke, muzzle flashes and dust. Each puff knows when it was fired; the graphics card works out where it is now.
 'use strict';
-function makeSmoke(scene, shots, guns) {
+function makeSmoke(scene, shots, guns, close) {
   const E = [],
     r = rng(88),
     puff = (t, x, y, z, dx, dz, size, life, kind) => E.push([t, x, y, z, dx, dz, size, life, kind]); // kind 0 smoke, 1 flash, 2 dust
@@ -15,7 +15,7 @@ function makeSmoke(scene, shots, guns) {
       puff(t + i * 0.03, X, y, Z, dx * f - dz * a, dz * f + dx * a, r.r(0.55, 1.0), r.r(4, 7), 0);
     }
   });
-  const near = ACTION || MODE === 'drill'; // a whole army's guns get fewer, larger puffs each
+  const near = close; // a whole army's guns get fewer, larger puffs each
   guns.forEach(g => {
     const f = Math.sin(g.yaw),
       q = Math.cos(g.yaw); // f, q = the way the muzzle points
@@ -93,6 +93,9 @@ function makeSmoke(scene, shots, guns) {
   }
   return {
     count: E.length,
+    hide() {
+      for (const p of parts) p.o.visible = false;
+    },
     update(t) {
       u.uT.value = t;
       for (const p of parts) p.o.visible = t >= p.from && t <= p.end;

@@ -3,7 +3,7 @@
 const $id = id => document.getElementById(id);
 function makeTap(o) {
   const proof = o.proof;
-  const { el, camera, controls, army } = o,
+  const { el, camera, controls } = o,
     tag = $id('tag'),
     hint = $id('hint'),
     down = new Map(),
@@ -86,7 +86,7 @@ function makeTap(o) {
     const q = {};
     let best = null,
       s = 2.2 + camera.position.distanceTo(tp.set(x, 0, z)) * 0.012;
-    for (const u of army.units)
+    for (const u of o.army.units)
       for (const w of u.wheels || []) {
         const d = Math.hypot(wheelsAt(w, o.clock(), q).x - x, q.z - z) * 0.8;
         if (d < s) {
@@ -94,7 +94,7 @@ function makeTap(o) {
           best = u;
         }
       }
-    for (const m of army.men) {
+    for (const m of o.army.men) {
       manAt(m, o.clock(), q);
       const d = Math.hypot(q.x - x, q.z - z);
       if (d < s) {

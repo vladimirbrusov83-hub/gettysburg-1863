@@ -141,7 +141,7 @@ function drillUnits() {
       name: 'A battery comes into action',
     }),
     out = [drillRegiment(r), gun, ...drillHorse(r)];
-  out.forEach(u => u.men.concat(u.wheels || []).forEach(m => trail(m).forEach(p => mark(p[0], p[1], u.id))));
+  out.forEach(reserve);
   VIEWS.drill = {
     name: 'The drill ground',
     wide: { pos: [GROUND.x + 58, groundY(GROUND.x, GROUND.z) + 40, GROUND.z + 88], tgt: [GROUND.x - 6, groundY(GROUND.x, GROUND.z), GROUND.z + 16] },

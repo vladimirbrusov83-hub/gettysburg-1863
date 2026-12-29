@@ -34,6 +34,7 @@ window.runArmy = function (from, to) {
   PANELS.forEach(p => put(panels, (p[0] + p[2]) / 2, (p[1] + p[3]) / 2, p));
   WOODTREES.forEach(q => put(trees, q[0], q[1], [q[0], q[1], 0.3]));
   TREES.forEach(q => put(trees, q[0], q[1], [q[0], q[1], q[3]]));
+  const moving = (q, o) => q.p && Math.hypot(o.x - q.p[0], o.z - q.p[1]) > 0.6;
   let foot = 0,
     hoof = 0,
     wheel = 0,
@@ -46,7 +47,7 @@ window.runArmy = function (from, to) {
         f = Math.sin(o.yaw),
         g = Math.cos(o.yaw),
         at = d => [o.x + f * d, o.z + g * d],
-        lying = q.c === 'man' && ACT[o.act].snap === false,
+        lying = q.c === 'man' && (ACT[o.act].snap === false || ACT[o.act].free),
         box = q.c === 'wheel' ? BOX[q.m.kind] : null;
       if (![o.x, o.y === undefined ? 0 : o.y, o.z, o.yaw].every(Number.isFinite)) return fail('nan', id, q.n + ' at ' + t);
       q.lying = lying;
@@ -74,7 +75,19 @@ window.runArmy = function (from, to) {
         else foot = Math.max(foot, Math.abs(low));
         if (Math.abs(low) > (q.c === 'horse' ? 0.08 : 0.05)) fail('feet', id, `${q.n} ${low.toFixed(3)} m at ${t}s ${o.act}`);
       }
-      const moved = !q.p || Math.hypot(o.x - q.p[0], o.z - q.p[1]) > 1e-3;
+      const still = !!q.p && Math.hypot(o.x - q.p[0], o.z - q.p[1]) < 1e-3 && !q.stood;
+      q.stood = !!q.p && Math.hypot(o.x - q.p[0], o.z - q.p[1]) < 1e-3;
+      if (moving(q, o)) {
+        // the ground between this half second and the last: nobody may pass through a wall, a house or a fence in between
+        for (let s = 1; s < 5; s++) {
+          const x = lerp(q.p[0], o.x, s / 5),
+            z = lerp(q.p[1], o.z, s / 5);
+          if (lineDist(x, z, WALL.pts) < WALL.w / 2) fail('through', id, `${q.n} through the wall at ${t}s`);
+          if (nearHouse(x, z, 0)) fail('through', id, `${q.n} through a building at ${t}s`);
+          round(panels, x, z, w => seg(x, z, w) < 0.12 && o.act !== 'climb' && fail('through', id, `${q.n} through a fence at ${t}s`));
+        }
+      }
+      const moved = still || !q.p || Math.hypot(o.x - q.p[0], o.z - q.p[1]) > 1e-3;
       if (q.p) {
         const v = Math.hypot(o.x - q.p[0], o.z - q.p[1]) / 0.5;
         top = Math.max(top, v);
@@ -88,7 +101,8 @@ window.runArmy = function (from, to) {
           if (!onTable(x, z, 1)) say('edge', 'off the table');
           if (nearHouse(x, z, wide)) say('building', 'in a building');
           if (lineDist(x, z, WALL.pts) < WALL.w / 2 + 0.25) say('wall', 'in the wall');
-          if (nearStream(x, z, 0) && !onRoad(x, z, 0.5)) say('stream', 'in a stream');
+          if (nearStream(x, z, 0) && !onRoad(x, z, 0.5) && (still || lying)) say('stream', 'standing or lying in a stream'); // shallow: they wade across
+          if (STORY && __g.works.visible && lineDist(x, z, WORKS.pts) < 0.35 + wide) say('works', 'in the breastworks');
           round(trees, x, z, w => Math.hypot(w[0] - x, w[1] - z) < w[2] + wide && say('tree', 'in a tree'));
           round(panels, x, z, w => seg(x, z, w) < 0.15 + wide && say('fence', 'in a fence'));
           if (inProof(x, z) && [-1, 1].some(s => Math.abs(x - fenceX(z, s)) < wide)) say('fence', 'in the road fence');
@@ -134,7 +148,7 @@ window.runArmy = function (from, to) {
           if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 0.02)
             fail('saddle', u.id, `${u.id} rider off his horse at ${t}s by ${Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z).toFixed(2)}`);
         }
-  if (from === 0)
+  if (from === 0 && !STORY)
     for (const row of brigadeRows(BRIGADES_U, 'U').concat(brigadeRows(BRIGADES_C, 'C'))) {
       const u = __g.units.find(q => q.id === row.id);
       if (!u) continue;
@@ -155,7 +169,8 @@ window.runArmy = function (from, to) {
     if (shots.length !== 2) fail('signal', 's', shots.length + ' shots before the general fire, not 2');
     if (!BUILT.some(b => /Ruins of the Bliss/.test(b.name))) fail('bliss', 'b', 'the Bliss farm should be burned');
   }
-  if (from === 0) NOROOM.forEach(n => fail('room', n, n + ' found no place'));
+  const sc = STORY && SCENES[sceneAt(__g.clock())].id;
+  if (from === 0) NOROOM.filter(n => !STORY || n.startsWith(sc + ' ')).forEach(n => fail('room', n, n + ' found no place'));
   const n = c => all.filter(q => q.c === c).length,
     far = __g.units.filter(u => u.moved > 16).map(u => `${u.id} ${u.moved}`);
   return {

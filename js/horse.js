@@ -86,6 +86,13 @@ for (const g of ['stand', 'walk', 'trot', 'canter'])
         RIDE,
         RIDER_ARMS[a],
       );
+// shot in the saddle: he slides from it and lies beside the horse
+CLIP.unhorsed = keyed([
+  [0, Object.assign({ hy: SEAT }, RIDE, RIDER_ARMS.rein)],
+  [0.35, Object.assign({ hy: 4.3, tor: 0.5, head: 0.5 }, RIDE, RIDER_ARMS.rein)],
+  [0.8, DOWN_B],
+  [1, DOWN_B],
+]);
 // slots: coat = body, hat = mane, tail and lower legs, shield = saddle cloth
 function horseBody(harness) {
   const b = new Body(),
@@ -143,7 +150,8 @@ Object.assign(KIND, {
   trooper: () => slung(blade(cap(person({ skirt: 0.5, belt: 0x17130f, boot: 0x17130f })))),
   rider: () => cap(person({ skirt: 0.5, belt: 0x17130f, boot: 0x17130f, cuff: 0x8e2b2b })),
   usGen: () => slouch(blade(person({ skirt: 0.95, belt: 0xc79a40, boot: 0x17130f }))),
-  onFoot: () => carbine(cap(person({ skirt: 0.5, belt: 0x17130f, boot: 0x17130f }))),
+  onFoot: () => shortGun(cap(person({ skirt: 0.5, belt: 0x17130f, boot: 0x17130f }))),
+  onFoot: () => shortGun(cross(cap(person({ skirt: 0.5, belt: 0x17130f, boot: 0x17130f })))), // cavalry fighting on foot
   usIron: () => musket(belts(slouch(person({ skirt: 0.95, belt: 0x17130f, boot: 0x1d1814 })))),
   csGun: () => slouch(person({ skirt: 0.5, belt: 0x4a3018, boot: 0x4a3524, cuff: 0x8e2b2b })),
   csRam: () => KIND.csGun().cyl('right', 0.06, 0.06, 7, 5, 0, 0.8, 0, 0x7a5a3a).cyl('right', 0.2, 0.2, 0.5, 7, 0, 4.4, 0, 0x3a2c22),

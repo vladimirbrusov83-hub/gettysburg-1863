@@ -26,18 +26,26 @@
     const scene = new THREE.Scene(),
       camera = new THREE.PerspectiveCamera(34, 1, 0.5, 5000);
     scene.fog = new THREE.Fog(0xa9b2b6, 160, 900);
-    const env = makeEnv(renderer, LIGHT);
-    scene.environment = env;
     const sky = makeSky(scene),
-      L = makeLights(scene, small);
-    setSky(sky.material.uniforms, LIGHT);
-    scene.fog.color.setHex(LIGHT.fog);
-    L.sun.intensity = LIGHT.sun;
-    L.sun.color.setHex(LIGHT.sunC);
-    L.hemi.intensity = LIGHT.hemi;
-    L.hemi.color.setHex(LIGHT.sky);
-    L.hemi.groundColor.setHex(LIGHT.gnd);
-    L.fill.intensity = LIGHT.fill;
+      L = makeLights(scene, small),
+      envs = new Map();
+    function relight(l) {
+      if (!envs.has(l)) envs.set(l, makeEnv(renderer, l));
+      scene.environment = envs.get(l);
+      setSky(sky.material.uniforms, l);
+      scene.fog.color.setHex(l.fog);
+      L.sun.intensity = l.sun;
+      L.sun.color.setHex(l.sunC);
+      L.hemi.intensity = l.hemi;
+      L.hemi.color.setHex(l.sky);
+      L.hemi.groundColor.setHex(l.gnd);
+      L.fill.intensity = l.fill;
+      L.turn(l.dir);
+      scene.traverse(o => {
+        const m = o.material;
+        if (m && m.envMapIntensity !== undefined) m.envMapIntensity = l.env;
+      });
+    }
     buildTerrain(scene, small);
     const kit = new Kit(true);
     buildFences(kit);
@@ -47,11 +55,13 @@
     buildTown(scene);
     buildTrees(scene);
     performance.mark('p0');
-    const field = fieldUnits(), // worked out on every page, so the trees and fences leave the same room everywhere
+    const story = storyCasts(), // worked out on every page, so the trees and fences leave the same room everywhere
+      field = fieldUnits(), // likewise
       drill = MODE === 'drill' ? drillUnits() : null;
     performance.measure('placed', 'p0');
     buildWoods(scene, small);
     buildFieldFences(scene);
+    const works = buildWorks(scene);
     buildBoulders(scene);
     buildGrass(scene, small);
     const units =
@@ -70,33 +80,51 @@
     if (ACTION) {
       const wheels = GUNS.map(g => Object.assign(new Man('gun', g.x, g.z, WEST, 0).until('rest', FOREVER), { shots: gunShots(g) }));
       units.push({ id: 'guns', name: 'Cushing’s battery, 4th U.S. Artillery', side: 'U', men: [], wheels });
-    } else if (small)
-      units.forEach(u => {
+    }
+    const thin = list => {
         // phones draw part of every unit, on the same tracks
-        u.men = u.men.filter(m => m.core);
-        u.wheels = (u.wheels || []).filter(w => w.core);
+        if (small && !ACTION && !(STORY && list.reduce((n, u) => n + u.men.length, 0) < 1200))
+          list.forEach(u => {
+            u.men = u.men.filter(m => m.core);
+            u.wheels = (u.wheels || []).filter(w => w.core);
+          });
+        return list;
+      },
+      nobody = { update() {}, hide() {}, men: [], units: [], stats: {} },
+      quiet = { update() {}, hide() {}, thin() {} },
+      made = [];
+    function castNo(i) {
+      // the people, wheels and smoke of one scene, made the first time it is shown
+      if (made[i]) return made[i];
+      const list = thin(STORY ? story[i] : units),
+        w = list.flatMap(u => u.wheels || []),
+        firing = ACTION ? GUNS.map(g => Object.assign({ yaw: WEST }, g)) : list.filter(u => u.gun).map(u => u.gun),
+        len = STORY ? SCENES[i].len : END;
+      const c = (made[i] = {
+        units: list,
+        wheels: w,
+        army: list.length ? buildArmy(scene, list) : nobody,
+        guns: buildWheeled(scene, w),
+        smoke: still ? quiet : makeSmoke(scene, test ? [] : shotsOf(list, len), firing, ACTION || MODE === 'drill' || STORY),
       });
-    const wheels = units.flatMap(u => u.wheels || []),
-      army = units.length ? buildArmy(scene, units) : { update() {}, men: [], units, stats: {} },
-      guns = buildWheeled(scene, wheels),
-      firing = ACTION ? GUNS.map(g => Object.assign({ yaw: WEST }, g)) : units.filter(u => u.gun).map(u => u.gun),
-      smoke = still ? { update() {}, thin() {} } : makeSmoke(scene, test ? [] : shotsOf(units), firing);
+      if (thinned < 1) c.smoke.thin(thinned);
+      return c;
+    }
+    let now = null,
+      act = -1,
+      thinned = 1;
     document.body.classList.toggle('still', still);
-    scene.traverse(o => {
-      const m = o.material;
-      if (m && m.envMapIntensity !== undefined) m.envMapIntensity = LIGHT.env;
-    });
     // shadows of everything that stands still are drawn once; only soldiers and guns cast new ones
-    const movers = [];
-    scene.traverse(o => {
-      if (o.userData.casts) movers.push(o);
-    });
     L.city.shadow.autoUpdate = false;
     function bake() {
       const to = new THREE.WebGLRenderTarget(4, 4),
         c = new THREE.PerspectiveCamera(30, 1, 1, 10);
       c.position.set(0, 900, 0);
       c.updateMatrixWorld();
+      const movers = [];
+      scene.traverse(o => {
+        if (o.userData.casts) movers.push(o);
+      });
       movers.forEach(m => {
         m.castShadow = false;
       });
@@ -135,7 +163,25 @@
         const v = VIEWS[k][tall() ? 'tall' : 'wide'];
         return { pos: new THREE.Vector3(...v.pos), tgt: new THREE.Vector3(...v.tgt) };
       };
-    let fly = null,
+    function showScene(i) {
+      // change of scene, in the dark: other people, other light, other shadows
+      if (now) [now.army, now.guns, now.smoke].forEach(q => q.hide());
+      now = castNo(i);
+      act = i;
+      works.visible = STORY && !!SCENES[i].works;
+      relight(STORY ? SCENES[i].light : LIGHT);
+      landDetail(new THREE.Vector3(), 1e5); // shadows are always drawn from the same trees
+      bake();
+      farOff = false;
+      if (!STORY) return;
+      $('date').textContent = SCENES[i].date;
+      marks.forEach((b, k) => b.setAttribute('aria-pressed', k === SCENES[i].no - 1));
+    }
+    const local = () => (STORY ? clock - SCENES[act].from : clock);
+    let marks = [],
+      follow = STORY && !arg('view'),
+      home = null, // the way back to the story's own camera
+      fly = null,
       spin = false,
       speed = 1,
       playing = !still && !calm && !arg('t'),
@@ -144,17 +190,32 @@
       drawn = '',
       lost = false;
     const start = V(VIEWS[arg('view')] ? arg('view') : proof ? 'hero' : MODE === 'drill' ? 'drill' : MODE === 'field' ? 'field' : 'table');
-    camera.position.copy(start.pos);
-    controls.target.copy(start.tgt);
+    if (follow) cameraAt(clock, tall(), camera.position, controls.target);
+    else {
+      camera.position.copy(start.pos);
+      controls.target.copy(start.tgt);
+    }
     controls.update();
-    const goTo = v => {
-      if (calm) {
-        camera.position.copy(v.pos);
-        controls.target.copy(v.tgt);
-        return;
-      }
-      fly = { u: 0, p0: camera.position.clone(), t0: controls.target.clone(), v };
-    };
+    const setFollow = v => {
+        if (!STORY || v === follow) return;
+        follow = v;
+        fly = null;
+        home = v ? { u: calm ? 1 : 0, p: camera.position.clone(), t: controls.target.clone() } : null;
+        $('bTour').hidden = v;
+        if (v) {
+          spin = false;
+          $('bRot').setAttribute('aria-pressed', false);
+        }
+      },
+      goTo = v => {
+        setFollow(false);
+        if (calm) {
+          camera.position.copy(v.pos);
+          controls.target.copy(v.tgt);
+          return;
+        }
+        fly = { u: 0, p0: camera.position.clone(), t0: controls.target.clone(), v };
+      };
     function fit() {
       const w = stage.clientWidth || innerWidth,
         h = stage.clientHeight || innerHeight;
@@ -175,7 +236,28 @@
       bRot = $('bRot'),
       bSpeed = $('bSpeed');
     bar.max = END;
-    $('date').textContent = DATE;
+    if (!STORY) $('date').textContent = DATE;
+    else {
+      const row = $('marks');
+      row.hidden = false;
+      SCENES.forEach(s => {
+        if (marks.length >= s.no) return;
+        const b = document.createElement('button');
+        b.textContent = s.no;
+        b.style.left = (s.from / END) * 100 + '%';
+        b.title = s.name;
+        b.setAttribute('aria-label', `Scene ${s.no}: ${s.name}`);
+        b.onclick = () => {
+          clock = s.from + (s.from && 1);
+          setFollow(true);
+          dirty = true;
+        };
+        row.appendChild(b);
+        marks.push(b);
+      });
+      $('bTour').hidden = follow;
+      $('bTour').onclick = () => setFollow(true);
+    }
     let beat = -1;
     const setPlay = v => {
       playing = v;
@@ -188,6 +270,7 @@
     };
     bRot.onclick = () => {
       spin = !spin;
+      if (spin) setFollow(false);
       bRot.setAttribute('aria-pressed', spin);
     };
     bSpeed.onclick = () => {
@@ -199,7 +282,7 @@
       Object.entries(VIEWS)
         .map(([k, v]) => `<button data-v="${k}">${v.name}</button>`)
         .join('') +
-      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more. The figures are representative: one stands for about twenty-five men where the attack will strike and for sixty or more elsewhere, one gun for a battery, and most lines for a whole brigade. Phones draw fewer.</p>`;
+      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more. The figures are representative: one stands for a dozen men or more in the fighting and for sixty or more elsewhere, one gun for a battery, and most lines for a whole brigade. Phones draw fewer.</p>`;
     const menu = open => {
       chips.hidden = !open;
       burger.setAttribute('aria-expanded', open);
@@ -226,22 +309,39 @@
         el,
         camera,
         controls,
-        army,
+        get army() {
+          return now.army;
+        },
         goTo,
         tall,
         proof,
         menu,
         test,
-        clock: () => clock,
+        clock: local,
         take: () => {
           fly = null;
+          setFollow(false);
         },
       });
-    const quality = makeQuality({ renderer, L, look, smoke, small, fit, ratio, fixed: !!arg('fixed') });
+    const quality = makeQuality({
+      renderer,
+      L,
+      look,
+      smoke: { thin: v => (thinned = v) && made.forEach(m => m && m.smoke.thin(v)) },
+      small,
+      fit,
+      ratio,
+      fixed: !!arg('fixed'),
+    });
     function set(t) {
       clock = clamp(t, 0, END);
       bar.value = clock;
       bar.style.setProperty('--p', ((clock / END) * 100).toFixed(2) + '%');
+      if (STORY) {
+        const i = sceneAt(clock);
+        if (i !== act) showScene(i);
+        $('fade').style.opacity = darkAt(clock).toFixed(3);
+      }
       const b = beatAt(clock);
       if (b !== beat) {
         beat = b;
@@ -266,9 +366,10 @@
       camera.updateProjectionMatrix();
       scene.fog.near = Math.max(160, dist * 1.3);
       scene.fog.far = scene.fog.near + 900 + dist;
-      army.update(clock, camera, quality.reach() * (camera.fov < 40 ? 1 : 0.65), wide);
-      guns.update(clock, camera, quality.reach() * 0.8, wide);
-      smoke.update(clock);
+      const t = local();
+      now.army.update(t, camera, quality.reach() * (camera.fov < 40 ? 1 : 0.65), wide);
+      now.guns.update(t, camera, quality.reach() * 0.8, wide);
+      now.smoke.update(t);
       if (look) look.render(dt || 0);
       else renderer.render(scene, camera);
     }
@@ -296,7 +397,17 @@
         set(clock + dt * speed);
         if (clock >= END) setPlay(false);
       } else if (dirty) set(clock);
-      if (fly) {
+      if (follow) {
+        cameraAt(clock, tall(), camera.position, controls.target);
+        if (home) {
+          home.u = Math.min(1, home.u + dt / 1.8);
+          const k = smooth(home.u);
+          camera.position.lerpVectors(home.p, camera.position, k);
+          controls.target.lerpVectors(home.t, controls.target, k);
+          if (home.u >= 1) home = null;
+          dirty = true;
+        }
+      } else if (fly) {
         fly.u = Math.min(1, fly.u + dt / 1.6);
         const k = smooth(fly.u);
         camera.position.lerpVectors(fly.p0, fly.v.pos, k);
@@ -329,19 +440,25 @@
       msg.textContent = 'The 3D view stopped. Reload the page to bring it back.';
     });
     setPlay(playing);
+    if (!STORY) showScene(0);
     set(clock);
-    army.update(clock, camera, quality.reach());
-    guns.update(clock, camera, quality.reach());
-    bake();
     msg.textContent = '';
     msg.hidden = true;
     msg.style.display = 'none';
     frame();
     performance.mark('ready');
     window.__g = {
-      army,
-      units,
-      wheels,
+      get army() {
+        return now.army;
+      },
+      get units() {
+        return now.units;
+      },
+      get wheels() {
+        return now.wheels;
+      },
+      showScene,
+      works,
       renderer,
       scene,
       camera,
@@ -351,7 +468,9 @@
       V,
       L,
       look,
-      smoke,
+      get smoke() {
+        return now.smoke;
+      },
       tap: touchy.tap,
       nameAt: touchy.nameAt,
       level: quality.level,

@@ -8,11 +8,12 @@ const FIG_VS = `
     return mat4(a.x, b.x, c.x, 0., a.y, b.y, c.y, 0., a.z, b.z, c.z, 0., a.w, b.w, c.w, 1.); }
   mat4 figBone(){ return poseRow(aux.x, iAnim.x) * (1. - iAnim.z) + poseRow(aux.x, iAnim.y) * iAnim.z; }
   vec3 cloth(vec3 p){ if (aux.z < 1.5) return p; float k = min(1., -p.z * .3); p.x += sin(p.z * 1.7 + p.y * .5 + uT * 7. + iAnim.w) * .42 * k; p.y += p.z * .10 + sin(p.z * 1.3 + uT * 5.) * .12 * k; return p; }\n`;
-let _mat = null,
+const SHAPES = {}; // every kind's body is made once, whichever scene asks first
+let POSES = null,
   FTIME = { value: 0 };
 function figureMaterials(wear, n) {
-  const tex = poseTexture();
-  footTable();
+  const tex = POSES || (POSES = poseTexture());
+  if (!FEET) footTable();
   const u = {
     poses: { value: tex },
     poseSize: { value: new THREE.Vector2(...tex.size) },
@@ -131,6 +132,12 @@ function manAt(m, t, o) {
     o.y = g - low * s * Math.sqrt(1 + slope * slope);
     return o;
   }
+  if (a.free) {
+    // between lying and standing the pose itself knows how high he is
+    o.tip = a.snap === false ? -Math.atan(slope) * sstep(0.5, 1, w / a.dur) : -Math.atan(slope) * (1 - sstep(0.2, 0.9, w / a.dur));
+    o.y = g;
+    return o;
+  }
   let y = -1e9;
   const A = o.r0 * 8,
     C = o.r1 * 8;
@@ -177,8 +184,8 @@ function buildArmy(scene, units) {
   wear.needsUpdate = true;
   const { mat, depth } = figureMaterials(wear, N),
     sets = {};
-  const mesh = (b, n, name, cast) => {
-    b = share(b);
+  const mesh = (make, n, name, cast) => {
+    const b = SHAPES[name] || (SHAPES[name] = share(make()));
     const g = new THREE.BufferGeometry();
     g.setIndex(b.ix);
     [
@@ -203,7 +210,7 @@ function buildArmy(scene, units) {
     scene.add(im);
     return { im, anim, n: 0, tris: b.ix.length / 3 };
   };
-  for (const k in kinds) sets[k] = [mesh(KIND[k](), kinds[k], 'near-' + k, true), mesh(farBody(k), kinds[k], 'far-' + k, false)];
+  for (const k in kinds) sets[k] = [mesh(KIND[k], kinds[k], 'near-' + k, true), mesh(() => farBody(k), kinds[k], 'far-' + k, false)];
   const o = {},
     sph = new THREE.Sphere(),
     fr = new THREE.Frustum(),
@@ -289,5 +296,8 @@ function buildArmy(scene, units) {
         s.im.instanceMatrix.needsUpdate = s.anim.needsUpdate = true;
       }
   }
-  return { update, men, units, stats, sets, count: N };
+  const hide = () => {
+    for (const k in sets) sets[k].forEach(s => (s.im.visible = false));
+  };
+  return { update, hide, men, units, stats, sets, count: N };
 }

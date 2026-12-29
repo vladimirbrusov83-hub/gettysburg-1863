@@ -1,0 +1,59 @@
+// Turns the tables of day1.js and day2.js into men: each scene has its own cast, laid out against itself alone.
+'use strict';
+/* a unit:   id | name | about | side | x,z | compass heading | files | options | orders (see march.js)
+   options:  iron, foot (cavalry on foot), one (single rank), g2.8 (space between men, for woods), nat/irish (another flag), bare (no flag),
+             officer (one mounted-rank officer on foot), low (front rank kneels to fire), road (may stand on a road), p3.2 (marching pace)
+   a battery: id | name | side | x,z | heading | first shot | seconds between | last shot | options: nap, team */
+function castUnit(line, len) {
+  const [id, name, about, side, at, h, files, opts, orders] = line.split('|').map(s => s.trim()),
+    [x, z] = at.split(',').map(Number),
+    o = opts.split(/\s+/),
+    has = k => o.includes(k),
+    num = k => +((o.find(q => new RegExp(`^${k}[\\d.]+$`).test(q)) || '').slice(1) || 0),
+    U = side === 'U',
+    u = { id, name, about, side, x, z, yaw: heading(+h), files: +files, orders, len, gap: num('g'), pace: num('p'), low: has('low'), road: has('road') };
+  if (has('officer')) return Object.assign(u, { files: 1, ranks: 1, kinds: [U ? 'usOff' : 'csOff'] });
+  u.kinds = has('iron') ? ['usIron'] : has('foot') ? ['onFoot'] : U ? ['us'] : ['csHat', 'csHat', 'csCap'];
+  if (has('one')) u.ranks = 1;
+  else if (!has('bare')) {
+    u.flag = U ? (has('irish') ? 'usIrish' : 'usNat') : 'csFlag';
+    if (U && u.files > 7) u.colour = 'usReg';
+  }
+  if (u.files > 4) u.boss = U ? 'usOff' : 'csOff';
+  return u;
+}
+function castGun(line, core) {
+  const [id, name, side, at, h, first, every, last, opts = ''] = line.split('|').map(s => s.trim()),
+    [x, z] = at.split(',').map(Number);
+  return { id, name, side, x, z, yaw: heading(+h), first: +first, every: +every, last: +last, napoleon: /nap/.test(opts), team: /team/.test(opts), core };
+}
+function castOf(s, seed) {
+  const C = CASTS[s.id],
+    r = rng(1863 + seed * 17),
+    out = [],
+    put = (row, make, far) => {
+      const u = settle(row, make, far);
+      if (u) out.push(u);
+    };
+  USED.clear();
+  const lost = NOROOM.length;
+  WORKS.on = !!s.works;
+  // whoever has a road or a path to keep to goes first; then the guns; then the infantry finds room beside them
+  if (C.first) C.first(r, s.len).forEach(u => out.push(reserve(u)));
+  rows(C.guns || '').forEach((_, i) => put(castGun(C.guns.trim().split('\n')[i], i % 2 === 0), q => batteryOf(q, r), 30));
+  const lines = (C.units + (C.back || '')).trim().split('\n');
+  lines.forEach(l => put(castUnit(l, s.len), q => underOrders(q, r), 42));
+  applyFalls(out);
+  WORKS.on = false;
+  for (let i = lost; i < NOROOM.length; i++) NOROOM[i] = s.id + ' ' + NOROOM[i];
+  return out;
+}
+function storyCasts() {
+  // every scene's people, worked out on every page, so that trees and fences leave the same room everywhere
+  for (const p of WORKS.pts) mark(p[0], p[1], 'works');
+  for (let i = 0; i < WORKS.pts.length - 1; i++)
+    for (let k = 0; k <= 16; k++) mark(lerp(WORKS.pts[i][0], WORKS.pts[i + 1][0], k / 16), lerp(WORKS.pts[i][1], WORKS.pts[i + 1][1], k / 16), 'works');
+  const all = SCENES.map((s, i) => castOf(s, i));
+  USED.clear();
+  return all;
+}

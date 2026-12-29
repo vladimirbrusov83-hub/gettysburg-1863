@@ -1,5 +1,6 @@
 // The afternoon of 3 July before the great attack: both armies in place, the guns firing, a few riders and wheels on the move.
 'use strict';
+const NOON = 60; // seconds of this scene
 function teamOn(path, s0, legs, side, r, o) {
   // horses, limber and gun moving on one path, each part further back. legs: [gait, metres, seconds]; the gun may be left behind
   const men = [],
@@ -96,7 +97,7 @@ function rideOf(id, name, about, side, kinds, path, gait, v, r) {
       m = mounted(h, k);
     h.core = m.core = true;
     rideAlong(h, m, /Flag|Nat/.test(k) ? 'color' : 'rein', [
-      [gait, path, s, s + v * END, 0, END],
+      [gait, path, s, s + v * NOON, 0, NOON],
       ['stand', FOREVER],
     ]);
     men.push(h, m);
@@ -108,7 +109,7 @@ function fieldUnits() {
     out = [],
     keep = u => {
       out.push(u);
-      u.men.concat(u.wheels || []).forEach(m => trail(m).forEach(p => mark(p[0], p[1], u.id)));
+      reserve(u);
     };
   // whoever moves takes his road first; everybody else is placed clear of it
   keep(cowan(r));
@@ -126,7 +127,7 @@ function fieldUnits() {
   const pike = ROADS.find(o => o.name === 'Taneytown Road'),
     road = new Path(pike.pts.slice(1, 9), 10);
   for (let i = 0; i < 3; i++) {
-    const w = teamOn(road, 215 - i * 24, [['walk', 1.6 * END, END]], 'U', r, { wagon: true, pairs: 2 });
+    const w = teamOn(road, 215 - i * 24, [['walk', 1.6 * NOON, NOON]], 'U', r, { wagon: true, pairs: 2 });
     keep(Object.assign(w, { id: 'wagon' + i, name: 'Army wagon, Taneytown Road', about: 'Ammunition and supplies behind the Union line', side: 'U' }));
   }
   const put = (row, make) => {
@@ -148,7 +149,7 @@ function fieldUnits() {
         napoleon: nap === '1',
         first: signal ? 2 : from + r.r(0, 9),
         every: r.r(8.5, 13),
-        last: END - 1,
+        last: NOON - 1,
         team: true,
         core: i % 4 === 0,
         signal,
@@ -157,7 +158,7 @@ function fieldUnits() {
     });
   GUNS.forEach((g, i) => {
     const b = { id: 'cushing' + i, name: 'Cushing’s battery, 4th U.S. Artillery, A', side: 'U', x: g.x, z: g.z, yaw: WEST };
-    put(Object.assign(b, { first: 10 + i * 4, every: 11, last: END - 1 }), q => batteryOf(q, r));
+    put(Object.assign(b, { first: 10 + i * 4, every: 11, last: NOON - 1 }), q => batteryOf(q, r));
   });
   const brown = { id: 'brown', name: 'Brown’s battery, 1st Rhode Island, B', about: 'Badly damaged on 2 July and in the bombardment', side: 'U' };
   put(Object.assign(brown, { x: 19, z: 30, yaw: WEST, napoleon: true, first: 99, every: 9, last: 0 }), q => batteryOf(q, r)); // silent

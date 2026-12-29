@@ -59,10 +59,11 @@ Object.assign(CLIP, {
   lanyard: keyed([[0, {tor:-.22, rsx:.5, re:-.6, lhx:-.3, rhx:.35}], [.12, {tor:0, rsx:0, re:-.4}], [.8, {rsx:-.2, re:-.5, tor:.05}], [.93, {tor:.05, rsx:-1.1, re:-.2, lhx:-.3, rhx:.2}], [1, {tor:-.22, rsx:.5, re:-.6, lhx:-.3, rhx:.35}]]),
   serve: keyed([[0, arms(-.2, .1, -.4)], [.45, arms(-.7, -.05, -1.2)], [.55, P_({tor:.35}, arms(-1.3, -.05, -.3))], [.65, arms(-.3, .1, -.5)], [1, arms(-.2, .1, -.4)]]),
   prone: t => P_({hy:.42, pitch:1.45, lsx:-2.5, lsz:.3, le:-.7, rsx:-2.4, rsz:-.3, re:-.8, lhx:.05, lhz:.16, lk:.08, rhx:.02, rhz:-.16, rk:.1, head:-.75 + br(t, .06), hdy:br(t, .3), wx:1.5}),
+  rise: keyed([[0, {hy:.42, pitch:1.45, lsx:-2.5, le:-.7, rsx:-2.4, re:-.8, head:-.75, wx:1.5}], [.45, P_(PORT, LEGS_K, {hy:1.5, tor:.5})], [1, P_(PORT, LEGS_F, {hy:2.84})]]),
   drum: t => P_({tor:.03, lsx:-.35 + .15 * Math.sin(TAU * t * 4), le:-1.25, lsz:-.05, rsx:-.35 - .15 * Math.sin(TAU * t * 4), re:-1.25, rsz:.05}),
 });
 const FRAMES = 32, BONES = 13, CLIP_ROW = {};   // filled when the poses are baked
-const ONCE = new Set(['climb', 'dieB', 'dieF', 'sink', 'toKnee', 'reel', 'parry', 'slash']), LOOPED = {has:k => !ONCE.has(k)};   // everything else repeats
+const ONCE = new Set(['climb', 'dieB', 'dieF', 'sink', 'rise', 'unhorsed', 'toKnee', 'reel', 'parry', 'slash']), LOOPED = {has:k => !ONCE.has(k)};   // everything else repeats
 function boneMatrices(p0){   // same joint tree as the gym: body > torso > neck, shoulders > elbows > hands; body > hips > knees
   const p = Object.assign({}, STAND, p0); if (p.hy === null) p.hy = hipY(p);
   const M = (x, y, z, rx, ry, rz) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new THREE.Vector3(1, 1, 1));

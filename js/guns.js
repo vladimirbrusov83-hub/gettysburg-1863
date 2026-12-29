@@ -159,6 +159,9 @@ function buildWheeled(scene, list) {
   };
   return {
     list,
+    hide() {
+      for (const k in sets) for (const s of sets[k]) s.visible = false;
+    },
     update(t, camera, reach, noShade) {
       for (const k in sets) for (const s of sets[k]) s.count = 0;
       for (const v of list) {

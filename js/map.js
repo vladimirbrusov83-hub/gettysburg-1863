@@ -428,3 +428,15 @@ const FARMS = [
   ['Bushman farm', 'stone', -246, 494, 0.2, [-15, 5]],
 ];
 const PROOF = { x0: -100, x1: 62, z0: -62, z1: 94 }; // the piece built in milestone 1: its fences and trees are placed by field.js
+// log breastworks on Culp's Hill, built from 2 July on; `on` while the scene being laid out or shown has them
+const WORKS = {
+  on: false,
+  pts: [
+    [283, -160],
+    [290, -146],
+    [295, -128],
+    [297, -110],
+    [294, -88],
+    [300, -76],
+  ],
+};

@@ -55,6 +55,9 @@ function makeLights(scene, small){
   function follow(p, dist){ const w = dist < 34 ? 30 : dist < 55 ? 52 : dist < 300 ? 104 : 150; if (w !== size) { size = w; Object.assign(sun.shadow.camera, {left:-w, right:w, top:w * .5, bottom:-w * .5}); sun.shadow.normalBias = .03 + .04 * Math.min(1, w / 104); sun.shadow.camera.updateProjectionMatrix(); }
     const tx = 2 * w / sun.shadow.mapSize.x, a = Math.round(p.dot(right) / tx) * tx, b = Math.round(p.dot(up) / tx) * tx; c.set(0, 0, 0).addScaledVector(right, a).addScaledVector(up, b).addScaledVector(D, p.dot(D)); sun.target.position.copy(c); sun.position.copy(c).addScaledVector(D, 300); }   // moves in whole shadow pixels, so edges don't crawl
   follow(new THREE.Vector3(-20, 0, 0), 100); 
-  const turn = dir => { D.set(...dir); right.crossVectors(new THREE.Vector3(0, 1, 0), D).normalize(); up.crossVectors(D, right); city.position.copy(city.target.position).addScaledVector(D, 520); };   // the sun (or moon) stands somewhere else
+  const turn = dir => { // the sun stands somewhere else: the big shadow map is fitted to the table as the sun sees it
+    D.set(...dir); right.crossVectors(new THREE.Vector3(0, 1, 0), D).normalize(); up.crossVectors(D, right); size = 0;
+    const v = new THREE.Vector3(), lim = [0, 0, 0]; for (const x of [TABLE.x0, TABLE.x1]) for (const z of [TABLE.z0, TABLE.z1]) for (const y of [-12, 40]) { v.set(x - TABLE.cx, y, z - TABLE.cz); [right, up, D].forEach((a, i) => { lim[i] = Math.max(lim[i], Math.abs(v.dot(a))); }); }
+    city.position.copy(city.target.position).addScaledVector(D, lim[2] + 30); Object.assign(city.shadow.camera, {left:-lim[0], right:lim[0], top:lim[1], bottom:-lim[1], near:10, far:2 * lim[2] + 60}); city.shadow.camera.updateProjectionMatrix(); };
   return {sun, city, hemi, fill, follow, turn};
 }
