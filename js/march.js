@@ -145,7 +145,8 @@ function underOrders(u, r) {
     for (let i = 0; i < lose * 2; i++)
       lots.push({ m: able[Math.floor(r() * able.length)], t: r.r(T0 + 0.5, Math.min(T, u.len || 60) - 0.6), quota: `${u.id}${T0}`, most: lose });
   }
-  men.forEach(m => m.until(m.k[m.k.length - 1].a.replace(/^(march|charge|flee)$/, 'port'), FOREVER));
+  if (u.shot) men.forEach(m => m.until('sword', u.shot).fall('sink'));
+  else men.forEach(m => m.until(m.k[m.k.length - 1].a.replace(/^(march|charge|flee)$/, 'port'), FOREVER));
   return { id: u.id, name: u.name, about: u.about, side: u.side, men, lots };
 }
 function columnOn(u, r) {
@@ -202,6 +203,14 @@ function ridersOn(u, r) {
   });
   return { id: u.id, name: u.name, about: u.about, side: u.side, men };
 }
+function cutDown(m, i, w, t, o) {
+  // end a track in the middle of leg i, a share w along it, at the place o
+  const k = m.k[i];
+  m.k.length = i + 1;
+  Object.assign(k, { t1: t, x1: o.x, z1: o.z, yaw: o.yaw, L: k.L * (k.t1 > 1e8 ? 1 : w) });
+  if (k.path) k.s1 = lerp(k.s0, k.s1, w);
+  Object.assign(m, { x: o.x, z: o.z, yaw: o.yaw, t, d: k.d + k.L });
+}
 function applyFalls(units) {
   // a man falls only where nobody else will need the ground he lies on
   const n = {},
@@ -220,11 +229,7 @@ function applyFalls(units) {
         g = Math.cos(o.yaw),
         pts = [-1.1, -0.55, 0, 0.55, 1.1].map(d => [o.x + f * d, o.z + g * d]);
       if (pts.some(p => nearStream(...p, 0.3) || nearHouse(...p, 0.4) || busy(p[0], p[1], 0.7, t - 0.3, FOREVER, m))) continue;
-      const part = (t - k.t) / (k.t1 - k.t);
-      m.k.length = i + 1;
-      Object.assign(k, { t1: t, x1: o.x, z1: o.z, yaw: o.yaw, L: k.L * (k.t1 > 1e8 ? 1 : part) });
-      if (k.path) k.s1 = lerp(k.s0, k.s1, part);
-      Object.assign(m, { x: o.x, z: o.z, yaw: o.yaw, t, d: k.d + k.L });
+      cutDown(m, i, w, t, o);
       m.fall(r.pick(['dieB', 'dieF', 'sink']));
       pts.forEach(p => mark(p[0], p[1], u.id, t, FOREVER, m));
       n[l.quota] = (n[l.quota] || 0) + 1;

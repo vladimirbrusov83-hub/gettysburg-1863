@@ -63,11 +63,32 @@ window.storyEvents = function () {
   const climbs = new Set();
   for (let t = 20; t < 56; t += 0.5) grey.forEach((m, i) => manAt(m, t, {}).act === 'climb' && climbs.add(i));
   say(climbs.size > 200, `${climbs.size} of ${grey.length} attackers climb the road fences`);
+  const inView = (x, z, t) => {
+    // does the story's own camera see this place at this moment?
+    const c = __g.camera.clone(),
+      e = new THREE.Vector3();
+    c.aspect = 1.6;
+    c.fov = 34;
+    cameraAt(t, false, c.position, e);
+    c.lookAt(e);
+    c.updateProjectionMatrix();
+    c.updateMatrixWorld();
+    const v = new THREE.Vector3(x, groundY(x, z) + 0.5, z).project(c);
+    return Math.abs(v.x) < 0.95 && v.y > -0.65 && v.y < 0.9 && v.z < 1 && c.position.distanceTo(new THREE.Vector3(x, c.position.y, z)) < 120;
+  };
+  const from = S('charge').from,
+    shown = grey.filter(m => m.dead > 21 && m.dead < 54 && inView(m.x, m.z, from + m.dead + 0.5));
+  say(shown.length >= 10, `${shown.length} men fall in view of the camera during the advance`);
+  const hits = __g.units.flatMap(u => u.hits || []).filter(h => inView(h[1], h[2], from + h[0]));
+  say(hits.length >= 10, `${hits.length} strikes of shells in view`);
+  for (const [k, t] of [['13vt', 63], ['16vt', 63], ['armistead', 74], ['armistead', 78], ['hanc', 62]]) say(inView(...mid({ men: [Object.assign({}, U(k).men[0], { dead: null })] }, t), from + t), `${k} is in view at ${t} s`); // prettier-ignore
   const blissAt = id => (cast(id), BUILT.filter(b => /Bliss/.test(b.name)).map(b => b.name).join(', '));
   say(!/Ruins/.test(blissAt('hills')) && /Ruins.*Ruins/.test(blissAt('cannonade')), 'the Bliss farm stands on 2 July and is burned on 3 July');
   U = cast('rain');
   const w = __g.units.filter(u => /^wag|^gone/.test(u.id)).map(u => [u.id, ...[1, 25].map(t => { const m = (u.wheels && u.wheels[0]) || u.men[0]; const o = manAt(m, t, {}); return o.x; })]); // prettier-ignore
   say(w.length > 10 && w.every(q => q[2] < q[1] - 5), `${w.length} columns and wagons move west in the rain`);
+  const wagons = __g.units.filter(u => /^wag/.test(u.id)).filter(u => [2, 5].every(t => ((o) => inView(o.x, o.z, S('rain').from + t))(wheelsAt(u.wheels[0], t, {})))).length; // prettier-ignore
+  say(wagons >= 2, `${wagons} wagons in view in the rain`);
   SCENES.forEach((s, i) => {
     cast(s.id);
     __g.units
@@ -91,7 +112,7 @@ window.storyTaps = function () {
     ['hills', 'hanc', 20],
     ['culps', '2ma', 5],
     ['charge', 'armistead', 76],
-    ['charge', 'hanc', 20],
+    ['charge', 'hanc', 58],
     ['charge', '8oh', 60],
     ['rain', 'gone1', 12],
   ]) {

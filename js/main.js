@@ -117,7 +117,7 @@
         wheels: w,
         army: list.length ? buildArmy(scene, list) : nobody,
         guns: buildWheeled(scene, w),
-        smoke: still ? quiet : makeSmoke(scene, test ? [] : shotsOf(list, len), firing, ACTION || MODE === 'drill' || (STORY && !SCENES[i].far)),
+        smoke: still ? quiet : makeSmoke(scene, test ? [] : shotsOf(list, len), firing, ACTION || MODE === 'drill' || (STORY && !SCENES[i].far), test ? [] : list.flatMap(u => u.hits || [])),
       });
       if (thinned < 1) c.smoke.thin(thinned);
       return c;

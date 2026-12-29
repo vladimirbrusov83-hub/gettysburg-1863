@@ -11,7 +11,7 @@ function castUnit(line, len) {
     has = k => o.includes(k),
     num = k => +((o.find(q => new RegExp(`^${k}[\\d.]+$`).test(q)) || '').slice(1) || 0),
     U = side === 'U',
-    u = { id, name, about, side, x, z, yaw: heading(+h), files: +files, orders, len, gap: num('g'), pace: num('p'), low: has('low'), road: has('road'), climb: has('climb') };
+    u = { id, name, about, side, x, z, yaw: heading(+h), files: +files, orders, len, gap: num('g'), pace: num('p'), shot: num('h'), low: has('low'), road: has('road'), climb: has('climb') };
   if (has('officer')) return Object.assign(u, { files: 1, ranks: 1, kinds: [U ? 'usOff' : 'csOff'] });
   u.kinds = has('iron') ? ['usIron'] : has('foot') ? ['onFoot'] : U ? ['us'] : ['csHat', 'csHat', 'csCap'];
   if (has('one')) u.ranks = 1;
@@ -43,6 +43,7 @@ function castOf(s, seed) {
   if (C.guns) C.guns.trim().split('\n').forEach((l, i) => put(castGun(l, i % 2 === 0), q => batteryOf(q, r), 30)); // prettier-ignore
   const lines = (C.units + (C.back || '')).trim().split('\n');
   lines.forEach(l => put(castUnit(l, s.len), q => underOrders(q, r), 42));
+  if (C.fire) underFire(out, C.fire);
   applyFalls(out);
   WORKS.on = false;
   for (let i = lost; i < NOROOM.length; i++) NOROOM[i] = s.id + ' ' + NOROOM[i];

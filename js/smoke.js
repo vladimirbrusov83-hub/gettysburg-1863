@@ -1,6 +1,6 @@
 // Powder smoke, muzzle flashes and dust. Each puff knows when it was fired; the graphics card works out where it is now.
 'use strict';
-function makeSmoke(scene, shots, guns, close) {
+function makeSmoke(scene, shots, guns, close, hits = []) {
   const E = [],
     r = rng(88),
     puff = (t, x, y, z, dx, dz, size, life, kind) => E.push([t, x, y, z, dx, dz, size, life, kind]); // kind 0 smoke, 1 flash, 2 dust
@@ -30,7 +30,7 @@ function makeSmoke(scene, shots, guns, close) {
           k = near ? 1 : 1.5;
         puff(t + i * 0.012, x, y + r.r(-0.1, 0.2), z, f * v - q * w, q * v + f * w, r.r(1.0, 2.1) * k, near ? r.r(6, 10) : r.r(11, 18), 0);
       }
-      for (let i = 0; i < (ACTION ? 9 : 0); i++) {
+      for (let i = 0; i < (ACTION ? 9 : hits.length && near ? 4 : 0); i++) {
         // canister striking the ground
         const v = r.r(17, 34),
           w = r.r(-6, 6),
@@ -39,6 +39,14 @@ function makeSmoke(scene, shots, guns, close) {
         puff(t + 0.12 + r.r(0, 0.1), a, groundY(a, b) + 0.1, b, r.r(-0.8, 0.3), r.r(-0.4, 0.4), r.r(0.4, 0.8), r.r(1.4, 2.4), 2);
       }
     });
+  });
+  hits.forEach(([t, x, z]) => {
+    // a shell or canister striking the ground: earth thrown up and a little smoke
+    for (let i = 0; i < 12; i++) {
+      const a = r.r(0, TAU),
+        v = r.r(0.2, 1.8);
+      puff(t + i * 0.01, x, groundY(x, z) + 0.2, z, Math.sin(a) * v, Math.cos(a) * v, r.r(0.8, 1.7), i % 3 ? r.r(1.6, 2.8) : r.r(4, 7), i % 3 ? 2 : 0);
+    }
   });
   E.sort((a, b) => a[0] - b[0]); // cut into stretches of a few seconds, so only the smoke in the air is drawn
   const u = { uT: { value: 0 }, keep: { value: 1 } },

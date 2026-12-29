@@ -90,7 +90,14 @@ window.storyChecks = function () {
             v.project(camera);
             if (Math.abs(v.x) < 0.95 && v.y > -0.6 && v.y < 0.9 && v.z < 1) n++;
           }
-        if (n < least) [least, when] = [n, a];
+        for (const u of __g.units)
+          for (const w of u.wheels || []) {
+            if (w.kind !== 'wagon') continue; // a wagon and its team fill as much of the picture as a few people
+            wheelsAt(w, a, o);
+            v.set(o.x, groundY(o.x, o.z) + 1, o.z).project(camera);
+            if (Math.abs(v.x) < 0.95 && v.y > -0.6 && v.y < 0.9 && v.z < 1 && Math.hypot(o.x - p.x, o.z - p.z) < 130) n += 4;
+          }
+        if (n < least && !(a >= s.wide)) [least, when] = [n, a]; // a closing view of the whole field may be empty
       }
       if (least < 20) out.push(`FAIL view: ${s.id}${tall ? ' phone' : ''} only ${least} people in view at ${when}s`);
       else out.push(`${s.id}${tall ? ' phone' : ''}: at least ${least} people in view`);

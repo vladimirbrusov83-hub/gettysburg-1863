@@ -111,7 +111,7 @@ const SCENES = [
       [[0, -226, 27, 104, -158, 0, 20], [22, -176, 25, 88, -104, 0, 0]],
       [[22, -30, 26, -88, -84, 0, -40], [38, -12, 20, -74, -62, 0, -36]],
       [[38, -8, 15, 6, -58, 0, 20], [54, -2, 15, 0, -44, 0, 18]],
-      [[54, -4, 19, 140, -26, 0, 90], [64, -6, 18, 136, -26, 0, 88]],
+      [[54, 18, 27, 170, -17, 0, 104], [64, 14, 24, 162, -18, 0, 104]],
       [[64, 27, 17, 42, -6, 0, 14], [79, 22, 13, 31, -1, 0, 8], [98, 46, 29, 60, -28, 0, 8]],
     ],
     says: [
@@ -124,12 +124,17 @@ const SCENES = [
     ],
   },
   {
-    id: 'rain', no: 7, name: 'The rain, 4 July', date: 'Saturday 4 July 1863', len: 26, works: true, burned: true, rain: true,
+    id: 'rain', no: 7, name: 'The rain, 4 July', date: 'Saturday 4 July 1863', len: 30, works: true, burned: true, rain: true, wide: 15,
     light: sky(250, 58, Object.assign({}, DRIZZLE, OVERCAST)),
-    shots: [[[0, -150, 26, -268, -236, 0, -326], [10, -140, 32, -254, -236, 0, -320]], [[10, 60, 24, 50, 6, 0, 2], [26, 78, 42, 74, -14, 0, -20]]],
+    shots: [
+      [[0, -206, 17, -444, -160, 0, -480], [7, -212, 19, -448, -176, 0, -488]],
+      [[7, -150, 26, -264, -236, 0, -322], [15, -140, 32, -254, -236, 0, -320]],
+      [[15, 82, 46, 74, -20, 0, -14], [30, 112, 84, 104, -66, 0, -44]],
+    ],
     says: [
-      [0, 'Lee’s army leaves in the rain', 'The infantry follows the Hagerstown Road. Miles of wagons carry the wounded by the Chambersburg Pike.'],
-      [12, 'The cost', 'About 46,000 to 51,000 men of both armies were killed, wounded, captured or missing.'],
+      [0, 'The wounded leave in the rain', 'Miles of wagons carry them west by the Chambersburg Pike.'],
+      [7, 'Lee’s army follows', 'The infantry marches off by the Hagerstown Road. Meade does not attack.'],
+      [15.5, 'The cost', 'About 46,000 to 51,000 men of both armies were killed, wounded, captured or missing.'],
     ],
   },
 ]; // prettier-ignore

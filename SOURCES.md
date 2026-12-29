@@ -81,4 +81,4 @@ Disputed:
 Artistic choices:
 - The advance takes a minute; the wall is climbed in single file by about 25 figures. A few brigades far to the south are left out of the bombardment.
 - Lowrance and Lane stand behind Fry and Marshall only. The orchard at the Codori farm stands out of the attackers' way.
-- Infantry and wagons leave together in the rain; in life the wagons went first.
+- Hancock was on horseback when hit; here he is on foot. Garnett and Kemper are not shown as persons. Where each shell strikes is invented.

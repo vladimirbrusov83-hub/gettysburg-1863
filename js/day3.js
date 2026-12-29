@@ -3,6 +3,8 @@
 const MARCH_IN = 37.5; // seconds from Seminary Ridge to the place where the scene at the Angle begins
 CASTS.cannonade = { ready: true }; // the armies of field3.js
 CASTS.charge = {
+  // unit: files struck down on the open ground, between these two moments
+  fire: { va56: [1, 34, 50], va28: [1, 30, 48], va19: [1, 30, 50], va18: [1, 32, 50], va8: [1, 28, 48], kem1: [2, 22, 46], kem2: [2, 24, 46], kem3: [2, 24, 46], fry1: [2, 24, 46], fry2: [2, 23, 44], mar1: [2, 22, 42], mar2: [2, 23, 44], dav1: [2, 22, 44], dav2: [2, 20, 40], bro1: [1, 20, 30], low1: [1, 24, 46], low2: [1, 24, 46], lan1: [1, 26, 46], lan2: [1, 24, 46] }, // prettier-ignore
   first: () => angleUnits(MARCH_IN),
   guns: `
 arnold|Woodruff’s battery, 1st U.S. Artillery, I|U|27,-72|268|22|6|90|nap
@@ -56,7 +58,7 @@ lang|Lang’s brigade|Florida regiments, sent forward too late|C|-196,168|90|11|
 16vt|16th Vermont|Stannard’s brigade, First Corps|U|-7,118|270|10||s 47; m -37,118; wr 90 6; f 10; s *
 14vt|14th Vermont|Stannard’s brigade, First Corps, in reserve|U|-4,131|270|12||l *
 hays|General Alexander Hays|He commanded this part of the wall|U|24,-36|270|1|officer|s *
-hanc|General Hancock|Badly wounded near Stannard’s men during the attack|U|8,98|270|1|officer|s *`,
+hanc|General Hancock|Badly wounded near Stannard’s men during the attack|U|4,97|270|1|officer h62.5|s 60`,
 };
 CASTS.rain = {
   first: (r, len) => {
@@ -66,12 +68,12 @@ CASTS.rain = {
       fair = new Path(hag.slice(1, 4), 8),
       side = 'C',
       out = [];
-    for (let i = 0; i < 9; i++) {
-      const w = teamOn(west, 330 - i * 27, [['walk', 1.5 * len, len]], 'C', r, { wagon: true, pairs: 2 });
+    for (let i = 0; i < 14; i++) {
+      const w = teamOn(west, 330 - i * 17, [['walk', 1.5 * len, len]], 'C', r, { wagon: true, pairs: 2 });
       out.push(Object.assign(w, { id: 'wag' + i, name: 'Wagons of the wounded', about: 'A train many miles long left for Virginia in the rain', side }));
     }
     for (let i = 0; i < 5; i++)
-      out.push(columnOn({ id: 'gone' + i, name: 'Lee’s army on the way home', about: 'By the Hagerstown Road, through Fairfield', side, path: fair, s0: 300 - i * 52, rows: 26, pace: 2, flag: 'csFlag', kinds: ['csHat', 'csHat', 'csCap'], len }, r)); // prettier-ignore
+      out.push(columnOn({ id: 'gone' + i, name: 'Lee’s army on the way home', about: 'By the Hagerstown Road, through Fairfield', side, path: fair, s0: 286 - i * 52, rows: 26, pace: 2, flag: 'csFlag', kinds: ['csHat', 'csHat', 'csCap'], len }, r)); // prettier-ignore
     return out;
   },
   units: `

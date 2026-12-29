@@ -140,7 +140,7 @@ function busy(x, z, pad, t0, t1, me) {
           if (p[2] > t1 || p[3] < t0) continue;
           const dx = p[0] - x,
             dz = p[1] - z;
-          if (dx * dx + dz * dz < pad * pad && !(me && (p[4] === me || (p[4] && p[4].dead !== null && p[4].dead < p[2])))) return true;
+          if (dx * dx + dz * dz < pad * pad && !(me && (p[4] === me || (me.has && me.has(p[4])) || (p[4] && p[4].dead !== null && p[4].dead < p[2])))) return true;
         }
     }
   return false;

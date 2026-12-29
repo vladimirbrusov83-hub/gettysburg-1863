@@ -17,7 +17,7 @@ const PROOF_BEATS = [
   [21, 'They halt, close up and fire', 'Union infantry and guns answer from the low stone wall.'],
   [25.5, 'The rush for the wall', "Webb's Philadelphia Brigade holds the ground by the copse."],
   [31, 'A few hundred men cross the wall', 'Part of the 71st Pennsylvania falls back. General Armistead is shot beside Cushing’s guns.'],
-  [39.5, 'The attack is driven back', 'Garnett is killed near the wall. About 300 of his men came off, one of his officers wrote.'],
+  [39.5, 'The attack is driven back', 'About 300 of Garnett’s men came off, one of his officers wrote.'],
 ];
 const FIELD_BEATS = [
   [0, 'Two shots give the signal', 'They come from the Washington Artillery of New Orleans, near the Peach Orchard.'],
