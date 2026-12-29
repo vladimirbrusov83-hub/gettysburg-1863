@@ -42,19 +42,25 @@ function castOf(s, seed) {
   if (C.first) C.first(r, s.len).forEach(u => out.push(reserve(u)));
   if (C.guns) C.guns.trim().split('\n').forEach((l, i) => put(castGun(l, i % 2 === 0), q => batteryOf(q, r), 30)); // prettier-ignore
   const lines = (C.units + (C.back || '')).trim().split('\n');
-  lines.forEach(l => put(castUnit(l, s.len), q => underOrders(q, r), 42));
+  lines.forEach(l => put(castUnit(l, s.len), q => underOrders(Object.assign(q, { toll: TOLL[s.id] }), r), 42));
   if (C.fire) underFire(out, C.fire);
   applyFalls(out);
+  out.push(...fallenOf(s, out));
   WORKS.on = false;
   for (let i = lost; i < NOROOM.length; i++) NOROOM[i] = s.id + ' ' + NOROOM[i];
   return out;
+}
+function fallenAmong(s, field) {
+  USED.clear();
+  field.forEach(reserve);
+  return fallenOf(s, field);
 }
 function storyCasts(field) {
   // every scene's people, worked out on every page, so that trees and fences leave the same room everywhere
   for (const p of WORKS.pts) mark(p[0], p[1], 'works');
   for (let i = 0; i < WORKS.pts.length - 1; i++)
     for (let k = 0; k <= 16; k++) mark(lerp(WORKS.pts[i][0], WORKS.pts[i + 1][0], k / 16), lerp(WORKS.pts[i][1], WORKS.pts[i + 1][1], k / 16), 'works');
-  const all = SCENES.map((s, i) => (CASTS[s.id].ready ? field : castOf(s, i)));
+  const all = SCENES.map((s, i) => (CASTS[s.id].ready ? field.concat(fallenAmong(s, field)) : castOf(s, i)));
   USED.clear();
   return all;
 }

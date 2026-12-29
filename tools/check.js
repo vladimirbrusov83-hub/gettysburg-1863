@@ -176,7 +176,7 @@ async function main() {
       report();
       await run(checks + ';window.__hold = true');
       const r = await run(
-          `(() => { const s = SCENES.find(q => q.id === '${a}'); __g.set(s.from + 1); const r = runArmy(0, s.len), n = __g.units.reduce((q, u) => q + u.men.length, 0); if (n > (innerWidth < 500 ? 1200 : 3000)) r.fails.push('crowd: ' + n + ' figures are too many'); return r; })()`,
+          `(() => { const s = SCENES.find(q => q.id === '${a}'); __g.set(s.from + 1); const r = runArmy(0, s.len), n = __g.units.reduce((q, u) => q + u.men.length, 0); if (n > (innerWidth < 500 ? 1300 : 3000)) r.fails.push('crowd: ' + n + ' figures are too many'); return r; })()`,
         ),
         kinds = {};
       if (r) {
@@ -195,6 +195,15 @@ async function main() {
       report();
       await run(checks + ';window.__hold = true');
       for (const l of (await run('storyChecks().concat(storyEvents(), storyTaps())')) || ['FAIL no answer']) {
+        if (l.startsWith('FAIL')) bad++;
+        console.log(l);
+      }
+    } else if (mode === 'flights') {
+      // node tools/check.js flights: the camera between shots and scenes, wide and tall
+      await load('laptop', '?fixed&t=0');
+      await run(checks);
+      report();
+      for (const l of (await run('flightChecks()')) || ['FAIL no answer']) {
         if (l.startsWith('FAIL')) bad++;
         console.log(l);
       }

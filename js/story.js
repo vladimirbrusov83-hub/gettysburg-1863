@@ -3,7 +3,7 @@
 const MODE = (location.search.match(/[?&](proof|drill|still|stress|field)\b/) || [])[1] || 'story',
   ACTION = MODE === 'proof' || MODE === 'stress'; // the 45 seconds at the Angle
 const STORY = MODE === 'story',
-  END = STORY ? SCENES.reduce((t, s) => t + s.len, 0) : ACTION ? 45 : 60;
+  END = STORY ? SCENES[SCENES.length - 1].from + SCENES[SCENES.length - 1].len : ACTION ? 45 : 60;
 const DATE = {
   proof: 'Friday 3 July 1863, mid-afternoon',
   stress: 'Test crowd',
@@ -33,7 +33,7 @@ const DRILL_BEATS = [
   [44, 'Guns and horsemen', 'A battery comes up at a trot and unlimbers. Cavalry passes behind it.'],
 ];
 const BEATS =
-  { story: SCENES.flatMap(s => s.says.map(([t, ...w]) => [s.from + t, ...w])), field: FIELD_BEATS, still: FIELD_BEATS, drill: DRILL_BEATS }[MODE] ||
+  { story: SCENES.flatMap(s => s.says.map(([t, ...w]) => [t ? s.from + t : s.at, ...w])), field: FIELD_BEATS, still: FIELD_BEATS, drill: DRILL_BEATS }[MODE] ||
   PROOF_BEATS;
 const beatAt = t => {
   let i = 0;

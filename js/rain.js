@@ -11,7 +11,7 @@ function makeRain(scene, small) {
     E.set([0, 1], i * 2);
   }
   const g = new THREE.BufferGeometry(),
-    u = { uT: { value: 0 }, uEye: { value: new THREE.Vector3() } };
+    u = { uT: { value: 0 }, uA: { value: 1 }, uEye: { value: new THREE.Vector3() } };
   g.setAttribute('position', new THREE.BufferAttribute(P, 3));
   g.setAttribute('end', new THREE.BufferAttribute(E, 1));
   const m = new THREE.ShaderMaterial({
@@ -23,7 +23,7 @@ function makeRain(scene, small) {
       vec3 p = mod(position * box + fall * uT - uEye, box) - box * .5 + uEye;
       p -= fall * .035 * end; vec4 v = viewMatrix * vec4(p, 1.); vA = (1. - end * .8) * smoothstep(36., 12., -v.z) * smoothstep(1.5, 5., -v.z);
       gl_Position = projectionMatrix * v; }`,
-    fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(.74, .79, .84, vA * .5); }`,
+    fragmentShader: `varying float vA; uniform float uA; void main(){ gl_FragColor = vec4(.74, .79, .84, vA * .5 * uA); }`,
   });
   const o = new THREE.LineSegments(g, m);
   o.frustumCulled = false;
@@ -33,8 +33,9 @@ function makeRain(scene, small) {
   scene.add(o);
   return {
     o,
-    update(t, camera) {
+    update(t, camera, near) {
       u.uT.value = t;
+      u.uA.value = near;
       u.uEye.value.copy(camera.position);
     },
   };

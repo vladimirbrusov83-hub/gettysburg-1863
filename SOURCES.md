@@ -97,3 +97,6 @@ All CC0, from Poly Haven; they add grain to the colours, they do not show the re
 - Grass: [Leafy Grass](https://polyhaven.com/a/leafy_grass) · Earth and roads: [Dirt Floor](https://polyhaven.com/a/dirt_floor)
 - Tree crowns and forest floor: [Forest Leaves 03](https://polyhaven.com/a/forest_leaves_03) · Brick: [Brick Wall 001](https://polyhaven.com/a/brick_wall_001)
 - Timber: [Rough Wood](https://polyhaven.com/a/rough_wood) · Rock: [Rock 08](https://polyhaven.com/a/rock_08)
+
+## The fallen
+How many men lie on the field, and where, is representative: figures are placed near the lines where their units fought, more where losses were heaviest (Herbst Woods, the Wheatfield, the fields before the Angle). No figure marks a known man's place, except the officers named in the captions.

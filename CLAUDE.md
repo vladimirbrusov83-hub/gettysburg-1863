@@ -18,9 +18,11 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/heights.js | measured ground heights, 80 m grid (generated, do not open) |
 | js/map.js | roads, streets, streams, woods, orchards, fields, farms as tables |
 | js/units.js | regiments and the attack's timings |
-| js/scenes.js | the story: `SCENES` (date, length, light, camera shots, captions), `cameraAt`, `darkAt` (fades) |
+| js/scenes.js | the story: `SCENES` (date, length, light, camera shots, captions) |
+| js/flight.js | `cameraAt`: moves, drone flights between shots (`hops`) and scenes (`fly`, `gap`); `sceneAt`, `lightAt`, `darkAt` |
 | js/day1.js, day1pm.js, day2.js, day3.js | who fights where, one text table per scene; format in cast.js and march.js |
 | js/cast.js, march.js | tables to men: `castOf` lays out each scene alone; `underOrders`, `columnOn`, `applyFalls` |
+| js/fallen.js | `TOLL`: per scene, men already down when it opens (`share`, `at`) and how many more fall (`more`, `every`) |
 | js/story.js | `MODE` (from the address), captions of the other pages, menu views |
 | js/roster.js, july3.js | every regiment by brigade (generated); brigade and battery places on 3 July |
 | js/tracks.js | `Path` (rounded, by distance), `Man`: one track of legs per man, horse or wheel; `legPos` |
@@ -38,16 +40,17 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/field.js, smoke.js, rain.js | the Angle: wall, fences, farm, copse, guns; grass; smoke and dust; rain from the clock |
 | js/sound.js | `AIR` (steady sounds and drums per scene), `noiseList` (guns, muskets, shells from the same data as the smoke), the button |
 | js/controls.js, main.js | tap and automatic quality; start-up, buttons, main loop |
+| js/photo.js, textures/ | photographed surfaces: `photoMat(kind)`; one photo pack is loaded, the small one on phones |
 | js/core.js, look.js, sky.js | from Vladimir, small edits |
 
 ## Checks (all in the first line can run together; the timing ones must run alone)
-`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
+`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `flights` · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
 Timing: `pace` · `pace phone` · `start` · `load` · `load phone` · `table` · `time` · `stress`. One picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
 Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State
-All six milestones are built: seven scenes as eleven parts, 432 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
-Each scene has its own men, drawn, tapped and checked alone. The change happens while the picture is fully dark; the big shadow map is redrawn then.
+All six milestones are built: seven scenes as eleven parts, 471 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
+Each scene has its own men, drawn, tapped and checked alone. The change happens in mid-flight (`s.at`), with the camera looking at the sky and the sun dimmed; the next cast is made 7 s early. Viewers who hold the camera, or ask for less motion, get a fade.
 Scenery is cleared for everybody of every scene (`tread`), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
 `THINNED` in map.js thins woods where the fighting must be seen. Scene switches: `works` (breastworks), `burned` (Bliss farm), `rain`, `far` (lighter smoke, fewer units).
 Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the option `climb` climb them (`fencePast`, `goOver`). The wall is climbed only at the Angle.

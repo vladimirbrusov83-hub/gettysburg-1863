@@ -81,7 +81,7 @@ window.storyEvents = function () {
   say(shown.length >= 10, `${shown.length} men fall in view of the camera during the advance`);
   const hits = __g.units.flatMap(u => u.hits || []).filter(h => inView(h[1], h[2], from + h[0]));
   say(hits.length >= 10, `${hits.length} strikes of shells in view`);
-  for (const [k, t] of [['13vt', 63], ['16vt', 63], ['armistead', 74], ['armistead', 78], ['hanc', 62]]) say(inView(...mid({ men: [Object.assign({}, U(k).men[0], { dead: null })] }, t), from + t), `${k} is in view at ${t} s`); // prettier-ignore
+  for (const [k, t] of [['13vt', 63], ['16vt', 62], ['armistead', 74], ['armistead', 78], ['hanc', 62]]) say(inView(...mid({ men: [Object.assign({}, U(k).men.find(m => m.dead === null) || U(k).men[0], { dead: null })] }, t), from + t), `${k} is in view at ${t} s`); // prettier-ignore
   const blissAt = id => (cast(id), BUILT.filter(b => /Bliss/.test(b.name)).map(b => b.name).join(', '));
   say(!/Ruins/.test(blissAt('hills')) && /Ruins.*Ruins/.test(blissAt('cannonade')), 'the Bliss farm stands on 2 July and is burned on 3 July');
   U = cast('rain');

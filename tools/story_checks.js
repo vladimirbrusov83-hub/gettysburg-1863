@@ -2,8 +2,7 @@
 window.storyChecks = function () {
   const out = [],
     { renderer, set, draw, camera, controls } = __g,
-    gl = renderer.getContext(),
-    dark = document.getElementById('fade');
+    gl = renderer.getContext();
   const look = t => {
     set(t);
     cameraAt(t, false, camera.position, controls.target);
@@ -36,12 +35,6 @@ window.storyChecks = function () {
     }
     set(s.from + 1.1);
     if (__g.units.reduce((n, u) => n + u.men.length, 0) > 3000) out.push('FAIL crowd: more than 3,000 in ' + s.id);
-    if (i) {
-      set(s.from - 0.01);
-      const a = +dark.style.opacity;
-      set(s.from);
-      if (a < 1 || +dark.style.opacity < 1) out.push('FAIL cut: not fully dark on both sides of ' + s.id);
-    }
   });
   // what the story's own camera sees, wide and tall: people in reach, no tree in its face, never under the ground
   const p = new THREE.Vector3(),
@@ -58,7 +51,7 @@ window.storyChecks = function () {
       const seen = {};
       for (let a = 1; a < s.len - 0.5; a++) {
         const t = s.from + a;
-        if (darkAt(t) > 0.3) continue;
+        if (flying(t)) continue; // the flights have their own check
         set(t);
         cameraAt(t, tall, p, g);
         camera.position.copy(p);
@@ -140,4 +133,72 @@ window.scenePace = function (i) {
   A.sort((a, b) => a - b);
   const n = __g.units.reduce((q, u) => q + u.men.length, 0);
   return `${s.id}: ${n} figures, ${A[20].toFixed(1)} ms typical, ${A[38].toFixed(1)} ms slow, ${change.toFixed(0)} ms to change scene, ${Math.round(renderer.info.render.triangles / 1000)}k triangles, smoke ${__g.smoke.count}`;
+};
+
+window.flightChecks = function () {
+  // every flight, in steps of a thirtieth of a second: no jumps, nothing in the way, and no crowd in the picture at the moment it changes
+  const out = [],
+    { camera, controls, set } = __g,
+    p = new THREE.Vector3(),
+    g = new THREE.Vector3(),
+    p0 = new THREE.Vector3(),
+    d = new THREE.Vector3(),
+    d0 = new THREE.Vector3(),
+    v = new THREE.Vector3(),
+    o = {},
+    was = [camera.aspect, camera.fov];
+  const TALL = WOODTREES.concat(TREES);
+  for (const tall of [false, true]) {
+    camera.aspect = tall ? 0.46 : 1.6;
+    camera.fov = tall ? 53 : 34;
+    let fast = 0,
+      turn = 0,
+      where = '',
+      low = 1e9;
+    for (let n = 0, t = 0; t <= END; n++, t = n / 30) {
+      cameraAt(t, tall, p, g);
+      d.subVectors(g, p).normalize();
+      const fl = flying(t);
+      if (n) {
+        const a = p.distanceTo(p0),
+          b = d.angleTo(d0);
+        if (a > fast) [fast, where] = [a, t.toFixed(1)];
+        turn = Math.max(turn, b);
+      }
+      p0.copy(p);
+      d0.copy(d);
+      if (!fl) continue;
+      let top = groundY(p.x, p.z);
+      for (const [x, z, h] of TALL) if (Math.abs(x - p.x) < 5 && Math.abs(z - p.z) < 5) top = Math.max(top, groundY(x, z) + h * 1.05);
+      const b = houseAt(p.x, p.z, 1.5);
+      if (b) top = Math.max(top, groundY(p.x, p.z) + 13);
+      if (p.y - top < 2) out.push(`FAIL flight: ${(p.y - top).toFixed(1)} m clear at ${t.toFixed(1)}s${tall ? ' phone' : ''}`);
+      low = Math.min(low, p.y - top);
+    }
+    if (fast > 6 || turn > 0.075) out.push(`FAIL flight: a jump of ${fast.toFixed(1)} m or ${turn.toFixed(3)} rad${tall ? ' phone' : ''} at ${where}`);
+    const seen = SCENES.slice(1).map(s => {
+      cameraAt(s.at, tall, camera.position, g);
+      camera.lookAt(g);
+      camera.updateProjectionMatrix();
+      camera.updateMatrixWorld();
+      let n = 0;
+      for (const t of [s.at - 0.001, s.at + 0.001]) {
+        set(t);
+        const a = t - SCENES[sceneAt(t)].from;
+        for (const u of __g.units)
+          for (const m of u.men) {
+            manAt(m, a, o);
+            const far = v.set(o.x, o.ground + 1, o.z).distanceTo(camera.position);
+            v.project(camera);
+            if (far < 160 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1.1) n++;
+          }
+      }
+      if (n > 12) out.push(`FAIL flight: ${n} people in view when the scene changes to ${s.id}${tall ? ' phone' : ''}`);
+      return n;
+    });
+    out.push(`flights${tall ? ' phone' : ''}: fastest ${(fast * 30).toFixed(0)} m/s at ${where}s, turn ${((turn * 30 * 180) / PI).toFixed(0)} degrees/s, least clearance ${low.toFixed(1)} m, people at changes ${seen}`);
+  }
+  [camera.aspect, camera.fov] = was;
+  camera.updateProjectionMatrix();
+  return out.length > 40 ? out.slice(0, 40) : out;
 };

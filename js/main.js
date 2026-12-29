@@ -29,9 +29,23 @@
     const sky = makeSky(scene),
       L = makeLights(scene, small),
       envs = new Map();
+    const envOf = l => envs.get(l) || envs.set(l, makeEnv(renderer, l)).get(l);
+    let shiny = [], // every material that reflects the sky
+      lit = null;
     function relight(l) {
-      if (!envs.has(l)) envs.set(l, makeEnv(renderer, l));
-      scene.environment = envs.get(l);
+      // a scene's own light: the sun moves, and the big shadow map is fitted to it
+      scene.environment = envOf(l);
+      L.turn(l.dir);
+      const all = new Set();
+      scene.traverse(o => o.material && o.material.envMapIntensity !== undefined && all.add(o.material));
+      shiny = [...all];
+      lit = null;
+      shine(l);
+    }
+    function shine(l) {
+      // colours and strengths, which may be half way between two scenes
+      if (l === lit) return;
+      lit = l;
       setSky(sky.material.uniforms, l);
       scene.fog.color.setHex(l.fog);
       L.sun.intensity = l.sun;
@@ -40,11 +54,7 @@
       L.hemi.color.setHex(l.sky);
       L.hemi.groundColor.setHex(l.gnd);
       L.fill.intensity = l.fill;
-      L.turn(l.dir);
-      scene.traverse(o => {
-        const m = o.material;
-        if (m && m.envMapIntensity !== undefined) m.envMapIntensity = l.env;
-      });
+      shiny.forEach(m => (m.envMapIntensity = l.env));
     }
     if (small) LITE.on = true;
     loadPhotos(renderer, small, () => (dirty = true));
@@ -174,7 +184,7 @@
       screenSpacePanning: false,
       minDistance: 6,
       maxDistance: 2600,
-      maxPolarAngle: 1.5,
+      maxPolarAngle: STORY ? 1.95 : 1.5,
     });
     const tall = () => innerWidth < innerHeight,
       V = k => {
@@ -210,7 +220,7 @@
       drawn = '',
       lost = false;
     const start = V(VIEWS[arg('view')] ? arg('view') : proof ? 'hero' : MODE === 'drill' ? 'drill' : MODE === 'field' ? 'field' : 'table');
-    if (follow) cameraAt(clock, tall(), camera.position, controls.target);
+    if (follow) cameraAt(clock, tall(), camera.position, controls.target, calm);
     else {
       camera.position.copy(start.pos);
       controls.target.copy(start.tgt);
@@ -220,7 +230,7 @@
         if (!STORY || v === follow) return;
         follow = v;
         fly = null;
-        home = v ? { u: calm ? 1 : 0, p: camera.position.clone(), t: controls.target.clone() } : null;
+        home = v ? { u: calm ? 1 : 0, p: poseOf(...camera.position.toArray(), ...controls.target.toArray()) } : null;
         $('bTour').hidden = v;
         dirty = true;
         if (v) {
@@ -279,7 +289,8 @@
         b.title = s.name;
         b.setAttribute('aria-label', `Scene ${s.no}: ${s.name}`);
         b.onclick = () => {
-          clock = s.from + (s.from && 1);
+          clock = s.land;
+          setFollow(false); // fly there from wherever the camera is
           setFollow(true);
           dirty = true;
         };
@@ -367,6 +378,14 @@
       ratio,
       fixed: !!arg('fixed'),
     });
+    function getReady(i) {
+      // the next scene's people and sky are made a few seconds early, one per frame, so the flight does not stumble
+      if (i >= SCENES.length || clock < SCENES[i].at - 7) return;
+      if (!made[i]) {
+        const c = castNo(i);
+        [c.army, c.guns, c.smoke].forEach(q => q.hide());
+      } else envOf(SCENES[i].light);
+    }
     function set(t) {
       clock = clamp(t, 0, END);
       bar.value = clock;
@@ -374,7 +393,9 @@
       if (STORY) {
         const i = sceneAt(clock);
         if (i !== act) showScene(i);
-        $('fade').style.opacity = darkAt(clock, !follow).toFixed(3);
+        else getReady(i + 1);
+        shine(lightAt(clock));
+        $('fade').style.opacity = follow && !calm ? 0 : darkAt(clock).toFixed(3);
       }
       const b = beatAt(clock);
       if (b !== beat) {
@@ -404,7 +425,7 @@
       now.army.update(t, camera, quality.reach() * (camera.fov < 40 ? 1 : 0.65), wide);
       now.guns.update(t, camera, quality.reach() * 0.8, wide);
       now.smoke.update(t);
-      if (rain.o.visible) rain.update(t, camera);
+      if (rain.o.visible) rain.update(t, camera, sstep(-0.5, 2.5, t));
       if (look) look.render(dt || 0);
       else renderer.render(scene, camera);
     }
@@ -432,14 +453,14 @@
         set(clock + dt * speed);
         if (clock >= END) setPlay(false);
       } else if (dirty) set(clock);
-      sound.tick(STORY ? SCENES[act].id : MODE, made[Math.max(0, act)].noise, local(), playing, STORY ? 1 - darkAt(clock, true) : 1);
+      sound.tick(STORY ? SCENES[act].id : MODE, made[Math.max(0, act)].noise, local(), playing, STORY ? 1 - darkAt(clock) : 1);
       if (follow) {
-        cameraAt(clock, tall(), camera.position, controls.target);
+        cameraAt(clock, tall(), camera.position, controls.target, calm);
         if (home) {
-          home.u = Math.min(1, home.u + dt / 1.8);
-          const k = smooth(home.u);
-          camera.position.lerpVectors(home.p, camera.position, k);
-          controls.target.lerpVectors(home.t, controls.target, k);
+          const to = poseOf(...camera.position.toArray(), ...controls.target.toArray()),
+            far = Math.hypot(to.x - home.p.x, to.z - home.p.z);
+          home.u = Math.min(1, home.u + dt / clamp(1.6 + far / 200, 1.8, 5));
+          lookFrom(between(home.p, to, home.u, clamp(far * 0.12, 0, 80)), camera.position, controls.target);
           if (home.u >= 1) home = null;
           dirty = true;
         }
@@ -456,6 +477,7 @@
           .applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.12);
         camera.position.copy(controls.target).add(o);
       }
+      controls.maxPolarAngle = follow ? 1.95 : Math.max(1.5, controls.maxPolarAngle - dt * 0.6); // only the story's own camera looks up at the sky
       controls.update();
       floor();
       touchy.placeTag();

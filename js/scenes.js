@@ -16,7 +16,7 @@ const NIGHTFALL = { sun: 1.25, sunC: 0xff9058, hemi: 0.72, sky: 0xa4aed0, fill: 
 const EVENING = { sun: 2.0, sunC: 0xffb678, hemi: 0.42, sky: 0xaebbdc, fill: 0.26, fog: 0xb0a090 };
 const MORNING = { sun: 2.1, sunC: 0xffe9cc, hemi: 0.42, sky: 0xb4ceef, fill: 0.2, fog: 0xb2bfc6 };
 const AFTERNOON = { sun: 2.1, sunC: 0xffe2b8, hemi: 0.42, sky: 0xb9cdea, fill: 0.22, fog: 0xa9b2b6 };
-/* shots: one list of keys per camera shot, with a short dip to dark between them: [second, camera x,y,z, looking at x,y,z]; the camera's height counts from the ground it looks at
+/* shots: one list of keys per camera shot, the camera flies from one to the next (flight.js): [second, camera x,y,z, looking at x,y,z]; the camera's height counts from the ground it looks at
    says: [second, headline, one plain sentence] */
 const SCENES = [
   {
@@ -70,7 +70,7 @@ const SCENES = [
   {
     id: 'roundtop', no: 4, name: 'Little Round Top, 2 July', date: 'Thursday 2 July 1863, early evening', len: 42,
     light: sky(288, 15, Object.assign({}, EVENING, LOW)),
-    shots: [[[0, -82, 23, 522, -22, 5, 503], [24, -68, 19, 506, -14, 6, 491]], [[24, -22, 23, 572, 8, 4, 532], [42, -10, 21, 576, 6, 4, 538]]],
+    shots: [[[0, -82, 23, 522, -22, 5, 503], [24, -68, 19, 506, -14, 6, 491]], [[24, -22, 27, 572, 8, 4, 532], [42, -10, 21, 576, 6, 4, 538]]],
     says: [
       [0, 'Four regiments hold the end of the Union line', 'Colonel Vincent’s brigade reached Little Round Top minutes before the Alabamians and Texans.'],
       [10, 'The 140th New York runs over the crest', 'Colonel O’Rorke is killed at its head. Vincent is mortally wounded.'],
@@ -139,39 +139,3 @@ const SCENES = [
     ],
   },
 ]; // prettier-ignore
-SCENES.reduce((t, s) => ((s.from = t), t + s.len), 0);
-const sceneAt = t => {
-  let i = SCENES.length - 1;
-  while (i > 0 && t < SCENES[i].from) i--;
-  return i;
-};
-const FADE = 0.8;
-const darkAt = (t, whole) => {
-  // how dark the picture is, 0..1: it fades out and in between scenes, and dips between two shots of one scene unless the viewer holds the camera (whole)
-  const i = sceneAt(t),
-    s = SCENES[i],
-    a = t - s.from,
-    b = s.len - a;
-  let light = Math.min(i ? clamp((a - 0.05) / FADE, 0, 1) : 1, i < SCENES.length - 1 ? clamp((b - 0.05) / FADE, 0, 1) : 1);
-  if (!whole)
-    for (let k = 1; k < s.shots.length; k++) light = Math.min(light, clamp((Math.abs(a - s.shots[k][0][0]) - 0.05) / 0.5, 0, 1));
-  return 1 - light;
-};
-function cameraAt(t, tall, pos, tgt) {
-  // slow, smooth moves; narrow screens stand further back
-  const s = SCENES[sceneAt(t)],
-    a = t - s.from;
-  let n = s.shots.length - 1;
-  while (n > 0 && a < s.shots[n][0][0]) n--;
-  const C = s.shots[n];
-  let i = 0;
-  while (i < C.length - 2 && a > C[i + 1][0]) i++;
-  const p = C[i],
-    q = C[i + 1],
-    u = smooth(clamp((a - p[0]) / (q[0] - p[0]), 0, 1)),
-    v = [1, 2, 3, 4, 5, 6].map(k => lerp(p[k], q[k], u)),
-    f = tall ? 1.35 : 1,
-    g = groundY(v[3], v[5]); // heights are measured from the ground the camera looks at
-  tgt.set(v[3], g + 1, v[5]);
-  pos.set(v[3] + (v[0] - v[3]) * f, g + (v[1] - v[4]) * f, v[5] + (v[2] - v[5]) * f);
-}

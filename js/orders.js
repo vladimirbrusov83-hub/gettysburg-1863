@@ -27,6 +27,7 @@ const ACT = {
   serve: { clip: 'serve', T: 7 },
   drum: { clip: 'drum', T: 2 },
   prone: { clip: 'prone', T: 5, snap: false },
+  hurt: { clip: 'hurt', T: 5, snap: false },
   rise: { clip: 'rise', dur: 1.3, free: true },
   fallen: { clip: 'unhorsed', dur: 0.01, snap: false },
   unhorsed: { clip: 'unhorsed', dur: 1.5, snap: false, free: true },

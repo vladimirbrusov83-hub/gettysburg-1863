@@ -144,10 +144,19 @@ function underOrders(u, r) {
     const able = men.filter(m => m.plain);
     for (let i = 0; i < lose * 2; i++)
       lots.push({ m: able[Math.floor(r() * able.length)], t: r.r(T0 + 0.5, Math.min(T, u.len || 60) - 0.6), quota: `${u.id}${T0}`, most: lose });
+    const T1 = Math.min(T, u.len || 60),
+      hot = u.toll && (o === 'f' || o === 'x' || lose),
+      more = hot ? Math.max(Math.round(lose * u.toll.more), u.toll.every && men.length > 14 ? Math.floor((T1 - T0) / 9) : 0) : 0;
+    if (more > lose) {
+      // the scene's own toll, from separate dice, so nobody's place depends on it
+      const q = rng(seedOf(u.id) + Math.round(T0 * 10));
+      lots.forEach(l => l.quota === `${u.id}${T0}` && (l.most = more));
+      for (let i = 0; i < more * 14; i++) lots.push({ m: able[Math.floor(q() * able.length)], t: q.r(T0 + 0.5, Math.max(T0 + 0.6, T1 - 0.6)), quota: `${u.id}${T0}`, most: more });
+    }
   }
   if (u.shot) men.forEach(m => m.until('sword', u.shot).fall('sink'));
   else men.forEach(m => m.until(m.k[m.k.length - 1].a.replace(/^(march|charge|flee)$/, 'port'), FOREVER));
-  return { id: u.id, name: u.name, about: u.about, side: u.side, men, lots };
+  return { id: u.id, name: u.name, about: u.about, side: u.side, men, lots, fights: /[fcx] /.test(u.orders) };
 }
 function columnOn(u, r) {
   // men on a road, four abreast: u.path, head at s0, pace, act; they stop at `stop` if they get there
@@ -216,10 +225,11 @@ function applyFalls(units) {
   const n = {},
     o = {},
     r = rng(1863);
-  for (const u of units)
+  for (const u of units) {
+    let left = u.men.length * 0.45; // no unit is wiped out
     for (const l of u.lots || []) {
       const { m, t } = l;
-      if (m.dead || (n[l.quota] || 0) >= l.most) continue;
+      if (left < 1 || m.dead || (n[l.quota] || 0) >= l.most) continue;
       const i = m.k.findIndex(k => t < k.t1),
         k = m.k[i],
         w = (t - k.t) / (k.t1 - k.t);
@@ -233,5 +243,7 @@ function applyFalls(units) {
       m.fall(r.pick(['dieB', 'dieF', 'sink']));
       pts.forEach(p => mark(p[0], p[1], u.id, t, FOREVER, m));
       n[l.quota] = (n[l.quota] || 0) + 1;
+      left--;
     }
+  }
 }
