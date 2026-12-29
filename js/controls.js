@@ -177,8 +177,7 @@ function makeQuality(o) {
       save();
     }
   }
-  return {
-    watch,
+  return { steps: STEPS.length, watch,
     pause: () => {
       rest = 1;
     },

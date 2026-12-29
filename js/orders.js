@@ -94,7 +94,7 @@ function attacker(kind, z, rank, o, r) {
     plain = kind.startsWith('csH') || kind.startsWith('csC');
   const w = fenceX(z, -1),
     e = fenceX(z, 1),
-    C = 1.15,
+    C = 0.62,
     north = z < 0,
     stop = (north ? A.wallNorth : A.wall) - back,
     line = A.line - back;
@@ -249,7 +249,7 @@ function crew(g, i, r) {
     side: 'U',
     men: S.map(([k, x, z, a, yaw]) => {
       const m = new Man(k, g.x + x, g.z + z, yaw, p);
-      return m.until(a, 1e9, p);
+      return m.until(a, g.last + 0.6, p).until(a === 'sword' ? a : 'rest', 1e9);
     }),
   };
 }
@@ -264,7 +264,7 @@ function stressUnits(n) {
       cs = u % 2;
     for (let i = 0; i < Math.min(30, n - u * 30); i++) {
       const m = new Man(cs ? (i % 3 ? 'csHat' : 'csCap') : 'us', x0 - (i % 2) * 1.8, z0 + (i >> 1), EAST, r());
-      for (let j = 0; j < 14; j++) m.go(j % 2 ? 'charge' : 'march', x0 - (i % 2) * 1.8 + (j % 2 ? 0 : 6), j % 2 ? 4 : 2.2);
+      for (let j = 0; j < 22; j++) m.go(j % 2 ? 'charge' : 'march', x0 - (i % 2) * 1.8 + (j % 2 ? 0 : 6), j % 2 ? 4 : 2.2);
       men.push(m);
     }
     out.push({ id: 's' + u, name: 'test', side: cs ? 'C' : 'U', men });

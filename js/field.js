@@ -293,7 +293,7 @@ function gunShape() {
 }
 const gunShots = g => {
   const o = [];
-  for (let t = g.first; t < END; t += g.every) o.push(t);
+  for (let t = g.first; t < g.last; t += g.every) o.push(t);
   return o;
 };
 function buildGuns(scene) {

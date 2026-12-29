@@ -4,7 +4,7 @@ Milestone 1 only: the Angle, 3 July 1863.
 
 ## Documented
 - Garnett's brigade: 8th, 18th, 19th, 28th, 56th Virginia. It advanced at quick time, climbed post-and-rail fences, fired as it advanced, wavered about 20 paces from the wall, then rushed it; hand-to-hand fighting over the wall. Garnett was shot from his horse about 25 paces from it. About 300 men came off. [Report of Maj. Charles Peyton, NPS](https://home.nps.gov/gett/learn/historyculture/official-report-of-major-charles-s-peyton.htm)
-- Webb's brigade: 69th and 71st Pennsylvania at the wall, 72nd behind the crest. Part of the 71st was driven back as the 72nd came up. [Philadelphia Brigade](https://en.wikipedia.org/wiki/Philadelphia_Brigade), [NPS on the 69th and the copse](https://www.nps.gov/places/the-high-water-mark.htm)
+- Webb's brigade: 69th and 71st Pennsylvania at the wall, 72nd behind the crest. Part of the 71st was driven back as the 72nd came up. [NPS tour stop text, archived](https://webarchive.library.unt.edu/eot2008/20090114212901/http://www.nps.gov/gett/getttour/tstops/tstd3-20p.htm), [NPS on the 69th and the copse](https://www.nps.gov/places/the-high-water-mark.htm)
 - The wall was a farm wall, two to three feet high. [NPS, The Angle](https://www.nps.gov/places/the-angle.htm)
 - The Codori farm stood on the east side of the Emmitsburg Road. The brick wing of the house (1877) is left out, and the barn there now is a later one. [Stone Sentinels](https://gettysburg.stonesentinels.com/emmitsburg-road-codori-farm/)
 - Positions of landmarks: OpenStreetMap coordinates (openstreetmap.org, ODbL).
@@ -19,9 +19,10 @@ Milestone 1 only: the Angle, 3 July 1863.
 - Copse under ten feet high in 1863 (from the brief; no source found yet).
 - Two of Cushing's guns pushed forward to the wall (widely told; no primary source checked).
 - North-to-south order of Garnett's regiments (56th, 28th, 19th, 18th, 8th).
-- "Each figure stands for about fifteen men" assumes roughly 1,450 in the brigade.
+- "Roughly ten to fifteen men" per figure assumes about 1,450 in Garnett's brigade and somewhat fewer in Webb's.
 
 ## Artistic guesses
+- The Codori buildings stand about 12 model metres from their true map point, because they are near life size on shortened ground.
 - Look of the Codori house and barn, the orchard, field crops, side fences, broken rails.
 - Who falls and where; pace of loading (6 seconds here, about 20 in life); 45 seconds for a fight of many minutes.
 - The 69th's green flag is simplified. Garnett himself is not shown yet.

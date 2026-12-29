@@ -3,7 +3,7 @@
 const END = 45;
 const SCENES = [{ t: 0, name: 'The Angle, 3 July', date: 'Friday 3 July 1863, mid-afternoon', view: 'hero' }];
 const BEATS = [
-  [0, "Garnett's Virginians cross the open fields", 'Each figure stands for about fifteen men.'],
+  [0, "Garnett's Virginians cross the open fields", 'Each figure stands for roughly ten to fifteen men.'],
   [6, 'Fences line both sides of the Emmitsburg Road', 'Climbing them slows the men and breaks up the ranks.'],
   [21, 'They halt, close up and fire', 'Union infantry and guns answer from the low stone wall.'],
   [25.5, 'The rush for the wall', "Webb's Philadelphia Brigade holds the ground by the copse."],

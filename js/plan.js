@@ -59,8 +59,8 @@ const WALL = {
 const COPSE = { x0: 6.5, x1: 14.5, z0: 22, z1: 33 };
 const FARM = { house: { x: -54, z: 50, w: 7.6, d: 6, h: 4.6, yaw: 0.51 }, barn: { x: -61, z: 66, w: 12, d: 8, h: 5, yaw: 0.51 } };
 const GUNS = [
-  { x: 3.1, z: 12.7, first: 3.2, every: 7 },
-  { x: 3.1, z: 16.9, first: 6.6, every: 7 },
+  { x: 3.1, z: 12.7, first: 3.2, every: 7, last: 28 },
+  { x: 3.1, z: 16.9, first: 6.6, every: 7, last: 28 },
 ]; // muzzles point west over the wall
 const PLACES = [
   // what a tap on the ground is called: x, z, reach, name

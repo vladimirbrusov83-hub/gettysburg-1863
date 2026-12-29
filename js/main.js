@@ -167,7 +167,7 @@
     chips.innerHTML =
       Object.entries(VIEWS)
         .map(([k, v]) => `<button data-v="${k}">${v.name}</button>`)
-        .join('') + `<p class="about">Figures are representative: each soldier here stands for about fifteen. Distances are shortened.</p>`;
+        .join('') + `<p class="about">Figures are representative: each soldier here stands for roughly ten to fifteen. Distances are shortened.</p>`;
     const menu = open => {
       chips.hidden = !open;
       burger.setAttribute('aria-expanded', open);
@@ -303,7 +303,7 @@
       look,
       smoke,
       tap: touchy.tap,
-      level: quality.level,
+      level: quality.level, quality,
       pause: () => setPlay(false),
       clock: () => clock,
       playing: () => playing,

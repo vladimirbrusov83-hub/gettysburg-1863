@@ -147,6 +147,12 @@ async function main() {
           console.log('FAIL idle: still drawing while paused');
         }
       }
+      if (mode === 'picture' || mode === 'all')
+        for (const size of ['laptop', 'phone']) {   // the page as a visitor opens it, pushed through every quality step
+          await load(size, '?');
+          const q = await run('__hold = true; for (let i = 0; i < 200; i++) { __g.quality.watch(0.1, 0.1, true); __g.draw(0); } [__g.level(), __g.quality.steps]');
+          if (!q || q[0] !== q[1]) { bad++; console.log(`FAIL quality steps on ${size}: ${q}`); } else console.log(`${size}: all ${q[1]} quality steps work`);
+        }
       if (mode === 'time' || mode === 'all') console.log(await run("timeFrames('hero', 40)"));
     }
     report();

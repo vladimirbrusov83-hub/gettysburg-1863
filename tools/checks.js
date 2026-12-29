@@ -75,6 +75,8 @@ window.runChecks = function () {
         });
         if (o.x > g.x - 0.9 && o.x < g.x + 1.3 + back && Math.abs(o.z - g.z) < 1.0 + 0.3) once('gun', i, `${name(m)} in a gun at ${t}s`);
       });
+      if (o.lift > 0.1 && Math.min(Math.abs(o.x - fenceX(o.z, -1)), Math.abs(o.x - fenceX(o.z, 1))) > 0.6)
+        once('floating', i, `${name(m)} off the ground away from a fence at ${t}s`);
       if (o.act !== 'climb' && !lying)
         for (const side of [-1, 1]) if (Math.abs(o.x - fenceX(o.z, side)) < 0.3) once('fence', i, `${name(m)} inside a fence at ${t}s ${o.act}`);
       const key = Math.floor(o.x / 3) + '|' + Math.floor(o.z / 3);
