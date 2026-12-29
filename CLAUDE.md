@@ -29,6 +29,7 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/army.js | draws everyone: near and far mesh per kind; `manAt(m, t, o)` |
 | js/pose.js, body.js, kinds.js | poses, block bodies, uniforms and flags |
 | js/terrain.js, paint.js | `groundY`, ground mesh; crops, roads and woods floor painted from map.js |
+| js/near.js | lookup grid behind `onRoad`, `nearStream`, `nearHouse` |
 | js/town.js | building styles, town by rule, farms; `BUILT` lists every footprint |
 | js/land.js | woods, field and road fences (`PANELS`), boulders, detail by distance |
 | js/field.js, smoke.js | the Angle: wall, fences, farm, copse, guns; grass; smoke and dust |
@@ -37,7 +38,7 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 
 ## Checks (all in the first line can run together; the timing ones must run alone)
 `node tools/check.js map` · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
-Timing: `load` · `load phone` · `table` · `time` · `stress`. One picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
+Timing: `start` · `load` · `load phone` · `table` · `time` · `stress`. One picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
 Address endings: none = both armies, 3 July; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State

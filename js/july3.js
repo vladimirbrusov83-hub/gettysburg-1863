@@ -218,11 +218,41 @@ const rows = s =>
     .split('\n')
     .map(l => l.split('|'));
 const possessive = n => n + '’s';
+// The regiments' own order, north to south, for brigades drawn regiment by regiment. '@x,z' = a place of its own, from its monument.
+// Not confirmed: Davis, Brockenbrough. Armistead's order differs between sources.
+const ORDER = {
+  'II-2-2': '71st PA@3,5 69th PA@3,27 72nd PA@25,6 106th PA@25,16',
+  'II-2-3': '59th NY@3.5,36 7th MI@3.5,42 20th MA@3.5,49 42nd NY@17,41 19th MA@17,48',
+  'II-2-1': '19th ME@3,57 15th MA@3,64 1st MN@3,71 82nd NY@3,78',
+  'II-3-2': '108th NY@30,-62 12th NJ@16,-40 1st DE@16,-26 14th CT@16,-11 10th NY@34,-18',
+  'II-3-3': '126th NY@33,-73 111th NY@23,-46 125th NY@23,-32 39th NY@23,-20',
+  'I-3-3': '13th VT@-4,86 16th VT@-4,95 14th VT@-4,104',
+  'CS-Garnett': '56th VA,28th VA,19th VA,18th VA,8th VA',
+  'CS-Kemper': '3rd VA,7th VA,1st VA,11th VA,24th VA',
+  'CS-Armistead': '38th VA,57th VA,53rd VA,9th VA,14th VA',
+  'CS-Archer': '5th AL Bn,7th TN,14th TN,13th AL,1st TN',
+  'CS-Pettigrew': '11th NC,26th NC,47th NC,52nd NC',
+  'CS-Davis': '11th MS,42nd MS,2nd MS,55th NC',
+  'CS-Brockenbrough': '55th VA,47th VA,40th VA,22nd VA Bn',
+  'CS-Lane': '33rd NC,18th NC,28th NC,37th NC,7th NC',
+  'CS-Scales': '38th NC,13th NC,34th NC,22nd NC,16th NC',
+};
+const ALONE = { '106th PA': ' (two companies; the rest were on Cemetery Hill)', '8th OH': ' (out in front as skirmishers)' };
+function regimentsOf(id) {
+  // [name, x, z] in order; x and z only when it has a place of its own
+  const o = ORDER[id];
+  if (!o) return ROSTER[id].split(', ').map(n => [n]);
+  if (!o.includes('@')) return o.split(',').map(n => [n]);
+  return o.split(/ (?=\d+\w\w )/).map(s => {
+    const [n, at] = s.split('@');
+    return [n, ...at.split(',').map(Number)];
+  });
+}
 function brigadeRows(table, side) {
   // one row per brigade, or per regiment where the coming attack will strike
   const out = [];
   for (const [id, boss, x, z, h, files, pose] of rows(table)) {
-    const regs = ROSTER[id].split(', '),
+    const regs = regimentsOf(id),
       corps = CORPS[id.split('-')[0]],
       own = `${possessive(boss)} brigade${corps ? `, ${corps} Corps` : ''}`,
       yaw = heading(+h),
@@ -231,18 +261,32 @@ function brigadeRows(table, side) {
       base = { side, yaw, pose, kinds, flag };
     if (files !== '*') {
       out.push(
-        Object.assign({ id, name: own, about: regs.map(inFull).join(', '), x: +x, z: +z, files: +files, boss: side === 'C' ? 'csOff' : 'usOff' }, base),
+        Object.assign(
+          {
+            id,
+            name: own,
+            about: regs.map(q => inFull(q[0]) + (ALONE[q[0]] || '')).join(', '),
+            x: +x,
+            z: +z,
+            files: +files,
+            drum: side === 'U' && pose === 'rest',
+            boss: side === 'C' ? 'csOff' : 'usOff',
+          },
+          base,
+        ),
       );
       continue;
     }
     const mid = { x: +x, z: +z, yaw };
-    regs.forEach((g, i) => {
-      const [a, b] = spotIn(mid, 0, (i - (regs.length - 1) / 2) * 7.2);
+    regs.forEach(([g, px, pz], i) => {
+      const right = side === 'C' ? 1 : -1, // north to south is left to right for men facing east, right to left facing west
+        [a, b] = px === undefined ? spotIn(mid, 0, right * (i - (regs.length - 1) / 2) * 7.2) : [px, pz];
       out.push(
         Object.assign({}, base, {
           id: id + ':' + g,
           name: inFull(g),
-          about: own,
+          about: own + (ALONE[g] || ''),
+          colour: side === 'U' ? 'usReg' : null,
           x: a,
           z: b,
           files: 5,

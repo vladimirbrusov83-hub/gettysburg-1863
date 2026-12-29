@@ -32,6 +32,11 @@ Milestones 1 to 3: the Angle, the battlefield itself, and both armies on 3 July 
 
 - Tablets often mark 1 or 2 July, or the modern park road. These 3 July places are approximate, set from general knowledge: the First Corps guns along
   the Emmitsburg Road, Pickett's, Pettigrew's and Trimble's lines, the III and VI Corps reserves, Early's and Johnson's brigades after they fell back, Hood's division.
+- The order of regiments in line: Garnett and Kemper from [sources on the charge](https://en.wikipedia.org/wiki/Pickett%27s_Charge) and participants' accounts;
+  Union Second Corps and Vermonters from their monuments. Sources disagree on Armistead's order. Fry, Marshall, Lane and Lowrance are from general
+  knowledge; Davis and Brockenbrough are unconfirmed.
+- The Bliss farm was burned by the 14th Connecticut on the morning of 3 July ([marker](https://www.hmdb.org/m.asp?m=16570)); the exact hour, and that it was before
+  the bombardment, is not confirmed in what I read. It is shown burned on the 3 July pages.
 - Who led each brigade that afternoon is from general knowledge and still to be checked name by name.
 - Where General Lee and General Meade were at 1 pm (shown near their lines), and the minute Hancock rode along his.
 

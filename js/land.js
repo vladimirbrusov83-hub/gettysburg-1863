@@ -47,8 +47,9 @@ const WOODTREES = [],
 const inProof = (x, z) => x > PROOF.x0 && x < PROOF.x1 && z > PROOF.z0 && z < PROOF.z1,
   inTown = (x, z) => x > -22 && x < 212 && z > -520 && z < -222;
 const onTable = (x, z, pad) => x > TABLE.x0 + pad && x < TABLE.x1 - pad && z > TABLE.z0 + pad && z < TABLE.z1 - pad;
-const nearStream = (x, z, pad) => STREAMS.some(s => lineDist(x, z, s.pts) < s.w / 2 + pad),
-  nearHouse = (x, z, pad) => BUILT.some(b => insideBox(x, z, b, pad));
+const inStream = lineFinder(STREAMS),
+  nearStream = (x, z, pad) => !!inStream(x, z, pad),
+  nearHouse = (x, z, pad) => !!houseAt(x, z, pad);
 function woodTree(leaf, seed) {
   // a light tree for woods: a trunk and four rough clumps
   const r = rng(seed),
@@ -210,7 +211,7 @@ function buildFieldFences(scene) {
   const field = (x, z) =>
     !inTown(x, z) &&
     !inWood(x, z, 2) &&
-    !WAYS.some(o => lineDist(x, z, o.pts) < o.w / 2 + 3.4) &&
+    !onRoad(x, z, 3.4) &&
     !ORCHARDS.some(q => Math.abs(x - q[1]) < q[3] + 2 && Math.abs(z - q[2]) < q[4] + 2) &&
     !(Math.hypot(x + 106, z - 489) < 30) &&
     !(Math.abs(x - 4) < 28 && Math.abs(z - 494) < 46);

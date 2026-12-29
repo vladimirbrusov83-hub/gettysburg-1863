@@ -38,7 +38,8 @@ function makeTap(o) {
   addEventListener('pointerup', e => {
     if (down.delete(e.pointerId) && !moved && !e.button) tap(e.clientX, e.clientY);
   });
-  function groundAt(cx, cy) {
+  function groundAt(cx, cy, bare) {
+    // bare: look through roofs and treetops to the ground itself
     const b = el.getBoundingClientRect(),
       p = new THREE.Vector3();
     ray.setFromCamera({ x: ((cx - b.left) / b.width) * 2 - 1, y: 1 - ((cy - b.top) / b.height) * 2 }, camera);
@@ -48,9 +49,10 @@ function makeTap(o) {
       const h = p.y - groundY(p.x, p.z);
       if (h > 16) continue;
       if (h <= 0) return p;
+      if (bare) continue;
       const b = BUILT.find(q => (q.h || STYLE[q.style].h || 7) + 2 > h && insideBox(p.x, p.z, q, 0)); // a tap can land on a wall or a roof, or on the treetops
       if (b) return new THREE.Vector3(b.x, groundY(b.x, b.z), b.z);
-      if (h < 6.5 && inWood(p.x, p.z)) return p.setY(p.y - h);
+      if (h < 6.5 && inWood(p.x, p.z) && WOODTREES.some(q => Math.hypot(q[0] - p.x, q[1] - p.z) < 2.4)) return p.setY(p.y - h);
     }
     return null;
   }
@@ -103,7 +105,9 @@ function makeTap(o) {
     return best;
   }
   function tap(cx, cy) {
-    const p = groundAt(cx, cy);
+    let p = groundAt(cx, cy);
+    const g = p && inWood(p.x, p.z) && groundAt(cx, cy, true);
+    if (g && unitAt(g.x, g.z)) p = g; // soldiers seen between trees win over the wood
     if (!p) return null;
     const u = !o.test && !o.place && unitAt(p.x, p.z),
       n = u ? u.name : nameAt(p.x, p.z) || 'Open field';

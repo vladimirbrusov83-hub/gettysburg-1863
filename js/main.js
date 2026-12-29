@@ -46,8 +46,10 @@
     buildWalls(scene);
     buildTown(scene);
     buildTrees(scene);
+    performance.mark('p0');
     const field = fieldUnits(), // worked out on every page, so the trees and fences leave the same room everywhere
       drill = MODE === 'drill' ? drillUnits() : null;
+    performance.measure('placed', 'p0');
     buildWoods(scene, small);
     buildFieldFences(scene);
     buildBoulders(scene);
@@ -197,7 +199,7 @@
       Object.entries(VIEWS)
         .map(([k, v]) => `<button data-v="${k}">${v.name}</button>`)
         .join('') +
-      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more. The figures are representative: one stands for about twenty men where the attack will strike and for sixty or more elsewhere, one gun for a battery, and most lines for a whole brigade. Phones draw fewer.</p>`;
+      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more. The figures are representative: one stands for about twenty-five men where the attack will strike and for sixty or more elsewhere, one gun for a battery, and most lines for a whole brigade. Phones draw fewer.</p>`;
     const menu = open => {
       chips.hidden = !open;
       burger.setAttribute('aria-expanded', open);
@@ -335,6 +337,7 @@
     msg.hidden = true;
     msg.style.display = 'none';
     frame();
+    performance.mark('ready');
     window.__g = {
       army,
       units,

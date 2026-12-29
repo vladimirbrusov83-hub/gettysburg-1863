@@ -57,6 +57,20 @@ function mould(name) {
   const m = new Mould(),
     W = Object.assign({ base: BASE }, STYLE[name]),
     top = W.h + (W.d || 0) * 0.36;
+  if (W.ruin) {
+    // burned: a low broken shell, charred beams and ash
+    const r = rng(41);
+    m.put('', 0x3a3632, 0, 0.02, 0, W.w - 0.4, 0.2, W.d - 0.4);
+    for (let i = 0; i < 9; i++) {
+      const u = (i + 0.5) / 9 - 0.5;
+      for (const s of [-1, 1]) {
+        m.put('', i % 2 ? 0x6e5a50 : 0x5a4c46, u * W.w, 0.2, (s * W.d) / 2, W.w / 9, r.r(0.8, 2.6), 0.4);
+        m.put('', i % 2 ? 0x5a4c46 : 0x6e5a50, (s * W.w) / 2, 0.2, u * W.d, 0.4, r.r(0.8, 2.6), W.d / 9);
+      }
+      m.put('', 0x1c1917, r.r(-0.35, 0.35) * W.w, 0.4, r.r(-0.35, 0.35) * W.d, 0.22, 0.22, r.r(1.5, 3), r.r(-0.2, 0.2), r.r(0, 3));
+    }
+    return m.geo();
+  }
   if (name === 'gatehouse') {
     // two square brick towers joined by an arch
     for (const s of [-1, 1]) {
@@ -115,7 +129,9 @@ function insideBox(x, z, b, pad) {
   const c = Math.cos(b.yaw),
     s = Math.sin(b.yaw),
     dx = x - b.x,
-    dz = z - b.z;
+    dz = z - b.z,
+    far = b.w + b.d + pad;
+  if (dx > far || dx < -far || dz > far || dz < -far) return false;
   return Math.abs(dx * c - dz * s) < b.w / 2 + pad && Math.abs(dx * s + dz * c) < b.d / 2 + pad;
 }
 function boxesTouch(a, b, pad) {
@@ -134,10 +150,12 @@ function boxesTouch(a, b, pad) {
   return true;
 }
 const WAYS = ROADS.concat(STREETS);
-function onRoad(x, z, pad) {
-  for (const o of WAYS) if (lineDist(x, z, o.pts) < o.w / 2 + pad) return o;
-  return null;
-}
+const onRoad = lineFinder(WAYS);
+for (const [k, of] of [
+  ['ruinHouse', 'white'],
+  ['ruinBarn', 'brickbarn'],
+])
+  STYLE[k] = { ruin: true, w: STYLE[of].w, d: STYLE[of].d, h: 2 };
 function place(style, name, x, z, yaw, must) {
   // stands only where there is room
   const W = STYLE[style],
@@ -169,6 +187,12 @@ function planBuildings() {
     ['church', 'St. James Lutheran Church', 139, -379, PI / 2],
   ].forEach(b => place(...b, true));
   for (const [n, style, x, z, yaw, barn, bs] of FARMS) {
+    if (n === 'Bliss farm' && (MODE === 'field' || MODE === 'proof')) {
+      // Union troops burned it on the morning of 3 July
+      place('ruinHouse', 'Ruins of the Bliss farmhouse, burned that morning', x, z, yaw, true);
+      place('ruinBarn', 'Ruins of the Bliss barn, burned that morning', x + barn[0], z + barn[1], yaw, true);
+      continue;
+    }
     place(style, n, x, z, yaw, true);
     if (barn) place(bs || 'barn', n + ', barn', x + barn[0], z + barn[1], yaw, true);
   }

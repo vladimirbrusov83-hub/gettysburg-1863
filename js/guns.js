@@ -7,6 +7,7 @@ const OLIVE = 0x5f6a45,
 const gunShots = g => {
   const o = [];
   for (let t = g.first; t < g.last; t += g.every) o.push(t);
+  if (g.signal) o.splice(1, 0, g.first + 1.4); // the second signal shot
   return o;
 };
 const shape = fn => {

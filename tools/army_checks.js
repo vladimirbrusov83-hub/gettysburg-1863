@@ -141,6 +141,20 @@ window.runArmy = function (from, to) {
       const o = manAt(u.men[0], 0, {});
       if (overWall(row.x, row.z, o.x, o.z)) fail('side', row.id, `${row.id} was pushed across the wall`);
     }
+  if (from === 0 && MODE === 'field') {
+    // the attack's two best-known brigades stand in the same order as in the scene at the Angle; signal shots; the burned farm
+    const z = id => manAt(__g.units.find(q => q.id === id).men[0], 0, {}).z,
+      order = SOUTHERN.map(q => z('CS-Garnett:' + q.name.replace(' Virginia', ' VA')));
+    if (order.some((v, i) => i && v <= order[i - 1])) fail('order', 'g', 'Garnett’s regiments are out of order');
+    if (z('II-2-2:71st PA') >= z('II-2-2:69th PA')) fail('order', 'w', 'the 71st Pennsylvania should be north of the 69th');
+    if (manAt(__g.units.find(q => q.id === 'II-2-2:72nd PA').men[0], 0, {}).x < 15) fail('order', 'r', 'the 72nd Pennsylvania should be in reserve');
+    const shots = __g.units
+      .filter(u => u.gun)
+      .flatMap(u => gunShots(u.gun))
+      .filter(t => t < 5);
+    if (shots.length !== 2) fail('signal', 's', shots.length + ' shots before the general fire, not 2');
+    if (!BUILT.some(b => /Ruins of the Bliss/.test(b.name))) fail('bliss', 'b', 'the Bliss farm should be burned');
+  }
   if (from === 0) NOROOM.forEach(n => fail('room', n, n + ' found no place'));
   const n = c => all.filter(q => q.c === c).length,
     far = __g.units.filter(u => u.moved > 16).map(u => `${u.id} ${u.moved}`);

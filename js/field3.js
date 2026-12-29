@@ -144,20 +144,45 @@ function fieldUnits() {
           z: +z,
           yaw: heading(+h),
         };
-      Object.assign(b, { napoleon: nap === '1', first: signal ? 2 : from + r.r(0, 9), every: r.r(8.5, 13), last: END - 1, team: true, core: i % 4 === 0 });
+      Object.assign(b, {
+        napoleon: nap === '1',
+        first: signal ? 2 : from + r.r(0, 9),
+        every: r.r(8.5, 13),
+        last: END - 1,
+        team: true,
+        core: i % 4 === 0,
+        signal,
+      });
       put(b, q => batteryOf(q, r));
     });
   GUNS.forEach((g, i) => {
     const b = { id: 'cushing' + i, name: 'Cushing’s battery, 4th U.S. Artillery, A', side: 'U', x: g.x, z: g.z, yaw: WEST };
     put(Object.assign(b, { first: 10 + i * 4, every: 11, last: END - 1 }), q => batteryOf(q, r));
   });
+  const brown = { id: 'brown', name: 'Brown’s battery, 1st Rhode Island, B', about: 'Badly damaged on 2 July and in the bombardment', side: 'U' };
+  put(Object.assign(brown, { x: 19, z: 30, yaw: WEST, napoleon: true, first: 99, every: 9, last: 0 }), q => batteryOf(q, r)); // silent
   guns(BATTERIES_U, 'U', 8);
-  guns(BATTERIES_C, 'C', 4);
+  guns(BATTERIES_C, 'C', 5);
   brigadeRows(BRIGADES_U, 'U')
     .concat(brigadeRows(BRIGADES_C, 'C'))
     .forEach(row => put(row, q => lineOf(q, r)));
   const loose = { files: 9, ranks: 1, gap: 4.5, pose: 'fire' };
-  put(Object.assign({ id: 'skU', name: 'Union skirmishers', side: 'U', x: -34, z: -86, yaw: WEST, kinds: ['us'] }, loose), q => lineOf(q, r));
+  put(
+    Object.assign(
+      {
+        id: 'skU',
+        name: '8th Ohio',
+        about: 'Carroll’s brigade, Second Corps, skirmishing ahead of the line',
+        side: 'U',
+        x: -34,
+        z: -86,
+        yaw: WEST,
+        kinds: ['us'],
+      },
+      loose,
+    ),
+    q => lineOf(q, r),
+  );
   put(Object.assign({ id: 'skU2', name: 'Union skirmishers', side: 'U', x: -40, z: 124, yaw: WEST, kinds: ['us'] }, loose), q => lineOf(q, r));
   put(Object.assign({ id: 'skC', name: 'Confederate skirmishers', side: 'C', x: -118, z: -44, yaw: EAST, kinds: ['csHat', 'csCap'] }, loose), q =>
     lineOf(q, r),

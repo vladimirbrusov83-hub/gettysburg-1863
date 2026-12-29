@@ -84,6 +84,11 @@ const battle = (u, v) => {
     edge = Math.min(u, v, 1 - u, 1 - v) < 0.05;
   return edge ? 0xe9e3d3 : a < 0.075 ? (Math.floor((u + 0.02) * 16) % 3 === 0 && a < 0.04 ? 0xe9e3d3 : 0x25365f) : a < 0.12 ? 0xe9e3d3 : 0xa92c2a;
 };
+const regimental = (u, v) => {
+  // dark blue with the arms of the state or the nation in the middle and a red scroll, simplified
+  const d = Math.hypot((u - 0.5) * 1.1, v - 0.42);
+  return v > 0.72 && v < 0.84 && Math.abs(u - 0.5) < 0.3 ? 0x9a2c2c : d < 0.11 ? 0xe0d6bc : d < 0.2 ? 0xb08a3c : 0x22305c;
+};
 const irish = (u, v) => {
   const d = Math.hypot((u - 0.5) * 1.1, v - 0.48),
     r = v > 0.78 && v < 0.88 && Math.abs(u - 0.5) < 0.33; // green colour: a golden harp-and-sunburst patch and a red scroll, simplified
@@ -111,6 +116,7 @@ const KIND = {
       .box('right', 0.4, 0.1, 0.14, 0, 0.28, 0, 0xc79a40, 0.8)
       .box('torso', 0.7, 0.16, 0.66, 0, 1.76, 0, 0xc79a40);
   },
+  usReg: () => cloth(pole(usMan({}), 9.6), 5.0, 4.6, 16, 13, 7.3, regimental),
   usNat: () => cloth(pole(usMan({}), 9.6), 5.4, 4.6, 24, 13, 7.3, stars),
   usIrish: () => cloth(pole(usMan({}), 9.6), 5.0, 4.6, 16, 13, 7.3, irish),
   csFlag: () => cloth(pole(slouch(csMan({})), 9.0), 4.2, 4.2, 20, 20, 6.7, battle),
@@ -141,6 +147,7 @@ function farBody(k) {
   }
   if (cs) b.box('torso', 0.34, 1.8, 0.9, 0, 0.95, 0, 'shield', 0, 0, 0, -0.7);
   if (/^(us|csHat|csCap|usIron)$/.test(k)) b.box('right', 0.16, 5.6, 0.18, 0, 1.4, 0, 0x6a5038);
+  if (k === 'usReg') cloth(pole(b, 9.6), 5.0, 4.6, 10, 8, 7.3, regimental);
   if (k === 'usNat') cloth(pole(b, 9.6), 5.4, 4.6, 24, 13, 7.3, stars);
   if (k === 'usIrish') cloth(pole(b, 9.6), 5.0, 4.6, 8, 8, 7.3, irish);
   if (k === 'csFlag') cloth(pole(b, 9), 4.2, 4.2, 14, 14, 6.7, battle);

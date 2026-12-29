@@ -22,7 +22,7 @@ const FIELD_BEATS = [
   [0, 'Two shots give the signal', 'They come from the Washington Artillery of New Orleans, near the Peach Orchard.'],
   [5, 'About 150 Confederate guns open fire', 'They aim at Cemetery Ridge, where Lee means to break the Union line.'],
   [16, 'Union batteries answer', 'The infantry on both sides lies down and waits.'],
-  [32, 'Fresh batteries come up', 'Cowan’s New York guns take the place of a wrecked battery beside the copse.'],
+  [32, 'Fresh batteries come up', 'Cowan’s New York guns take the place of a wrecked Rhode Island battery beside the copse.'],
   [47, 'The guns were heard many miles away', 'Behind the Confederate guns, roughly 12,500 men wait for the order to advance.'],
 ];
 const DRILL_BEATS = [

@@ -21,6 +21,7 @@ function lineOf(u, r) {
     ranks = u.ranks || 2;
   for (let i = 0; i < u.files; i++)
     for (let q = 0; q < ranks; q++) {
+      if (q && ((u.colour && !i) || (u.drum && i === u.files - 1))) continue; // this man carries the colour or the drum instead
       const [x, z] = spotIn(u, -q * depth - (u.ranks === 1 ? r.r(0, 1.5) : 0), (i - (u.files - 1) / 2) * gap + r.r(-0.05, 0.05)),
         m = new Man(u.kinds[Math.floor(r() * u.kinds.length)], x, z, u.yaw + r.r(-0.06, 0.06), r());
       m.core = i === mid || i === mid - 1 || u.ranks === 1; // phones draw only the middle of each line
@@ -33,6 +34,8 @@ function lineOf(u, r) {
       men.push(m.until(a, FOREVER));
     };
   if (u.flag) more(u.flag, 'color', 0);
+  if (u.colour) more(u.colour, 'color', -1.2);
+  if (u.drum) more('drummer', 'rest', -1.6);
   if (u.boss) more(u.boss, 'sword', u.files > 3 ? 2 : 1.4);
   return { id: u.id, name: u.name, about: u.about, side: u.side, men };
 }

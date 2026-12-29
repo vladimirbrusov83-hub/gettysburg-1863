@@ -97,6 +97,21 @@ async function main() {
       const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, captureBeyondViewport: false });
       fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
       fs.writeFileSync(path.join(__dirname, 'shots', a + '.jpg'), Buffer.from(r.data, 'base64'));
+    } else if (mode === 'start') {
+      // node tools/check.js start: seconds from opening the page to the first picture, phone size, processor slowed six times (run alone)
+      for (const [rate, q] of [
+        [1, '?'],
+        [6, '?'],
+        [6, '?still'],
+      ]) {
+        await send('Emulation.setCPUThrottlingRate', { rate });
+        await load('phone', q);
+        for (let i = 0; i < 100 && !(await run('!!window.__g')); i++) await wait(200);
+        report();
+        console.log(
+          `phone, ${rate} times slower, ${q}: ${await run("(performance.getEntriesByName('ready')[0].startTime / 1000).toFixed(1) + ' s to the first picture; armies placed in ' + performance.getEntriesByName('placed')[0].duration.toFixed(0) + ' ms'")}`,
+        );
+      }
     } else if (mode === 'same') {
       // node tools/check.js same: the armies drawn alike whether played, jumped to or gone back to, near and far; and taps on them
       await load('laptop', '?fixed');
