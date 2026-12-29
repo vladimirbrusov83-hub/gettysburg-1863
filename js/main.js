@@ -45,18 +45,41 @@
     kit.build(scene, '');
     buildWalls(scene);
     buildTown(scene);
+    buildTrees(scene);
+    const field = fieldUnits(), // worked out on every page, so the trees and fences leave the same room everywhere
+      drill = MODE === 'drill' ? drillUnits() : null;
     buildWoods(scene, small);
     buildFieldFences(scene);
     buildBoulders(scene);
-    buildTrees(scene);
     buildGrass(scene, small);
-    const test = arg('stress'),
-      proof = test || arg('proof'), // ?proof=1: the 45 seconds at the Angle from milestone 1
-      guns = proof ? buildGuns(scene) : { update() {} };
-    const units = test ? stressUnits(+test > 1 ? +test : 3000) : proof ? allUnits() : [],
+    const units =
+        MODE === 'stress'
+          ? stressUnits(+arg('stress') > 1 ? +arg('stress') : 3000)
+          : MODE === 'proof'
+            ? allUnits()
+            : MODE === 'drill'
+              ? drill
+              : MODE === 'field'
+                ? field
+                : [],
+      test = MODE === 'stress',
+      proof = ACTION,
+      still = MODE === 'still';
+    if (ACTION) {
+      const wheels = GUNS.map(g => Object.assign(new Man('gun', g.x, g.z, WEST, 0).until('rest', FOREVER), { shots: gunShots(g) }));
+      units.push({ id: 'guns', name: 'Cushing’s battery, 4th U.S. Artillery', side: 'U', men: [], wheels });
+    } else if (small)
+      units.forEach(u => {
+        // phones draw part of every unit, on the same tracks
+        u.men = u.men.filter(m => m.core);
+        u.wheels = (u.wheels || []).filter(w => w.core);
+      });
+    const wheels = units.flatMap(u => u.wheels || []),
       army = units.length ? buildArmy(scene, units) : { update() {}, men: [], units, stats: {} },
-      smoke = proof ? makeSmoke(scene, test ? [] : shotsOf(units), small) : { update() {}, thin() {} };
-    document.body.classList.toggle('still', !proof);
+      guns = buildWheeled(scene, wheels),
+      firing = ACTION ? GUNS.map(g => Object.assign({ yaw: WEST }, g)) : units.filter(u => u.gun).map(u => u.gun),
+      smoke = still ? { update() {}, thin() {} } : makeSmoke(scene, test ? [] : shotsOf(units), firing);
+    document.body.classList.toggle('still', still);
     scene.traverse(o => {
       const m = o.material;
       if (m && m.envMapIntensity !== undefined) m.envMapIntensity = LIGHT.env;
@@ -113,12 +136,12 @@
     let fly = null,
       spin = false,
       speed = 1,
-      playing = !!proof && !calm && !arg('t'),
+      playing = !still && !calm && !arg('t'),
       clock = arg('t') ? +arg('t') : calm ? 33 : 0,
       dirty = true,
       drawn = '',
       lost = false;
-    const start = V(VIEWS[arg('view')] ? arg('view') : proof ? 'hero' : 'table');
+    const start = V(VIEWS[arg('view')] ? arg('view') : proof ? 'hero' : MODE === 'drill' ? 'drill' : MODE === 'field' ? 'field' : 'table');
     camera.position.copy(start.pos);
     controls.target.copy(start.tgt);
     controls.update();
@@ -150,7 +173,7 @@
       bRot = $('bRot'),
       bSpeed = $('bSpeed');
     bar.max = END;
-    $('date').textContent = proof ? SCENES[0].date : 'The battlefield, 1 to 3 July';
+    $('date').textContent = DATE;
     let beat = -1;
     const setPlay = v => {
       playing = v;
@@ -174,7 +197,7 @@
       Object.entries(VIEWS)
         .map(([k, v]) => `<button data-v="${k}">${v.name}</button>`)
         .join('') +
-      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more.</p>`;
+      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more. The figures are representative: one stands for about twenty men where the attack will strike and for sixty or more elsewhere, one gun for a battery, and most lines for a whole brigade. Phones draw fewer.</p>`;
     const menu = open => {
       chips.hidden = !open;
       burger.setAttribute('aria-expanded', open);
@@ -241,8 +264,8 @@
       camera.updateProjectionMatrix();
       scene.fog.near = Math.max(160, dist * 1.3);
       scene.fog.far = scene.fog.near + 900 + dist;
-      army.update(clock, camera, quality.reach() * (camera.fov < 40 ? 1 : 0.65));
-      guns.update(clock);
+      army.update(clock, camera, quality.reach() * (camera.fov < 40 ? 1 : 0.65), wide);
+      guns.update(clock, camera, quality.reach() * 0.8, wide);
       smoke.update(clock);
       if (look) look.render(dt || 0);
       else renderer.render(scene, camera);
@@ -306,6 +329,7 @@
     setPlay(playing);
     set(clock);
     army.update(clock, camera, quality.reach());
+    guns.update(clock, camera, quality.reach());
     bake();
     msg.textContent = '';
     msg.hidden = true;
@@ -314,6 +338,7 @@
     window.__g = {
       army,
       units,
+      wheels,
       renderer,
       scene,
       camera,

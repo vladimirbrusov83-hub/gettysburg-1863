@@ -1,4 +1,4 @@
-// Turns the unit tables into one short track per man: a list of legs, each with a place, a time and an action.
+// Actions, and the scene at the Angle: turns its unit tables into one track per man (tracks.js).
 // Every man keeps to his own lane, so nobody can walk through anybody; the clock alone decides where he is.
 'use strict';
 const ACT = {
@@ -26,58 +26,16 @@ const ACT = {
   lanyard: { clip: 'lanyard', T: 7 },
   serve: { clip: 'serve', T: 7 },
   drum: { clip: 'drum', T: 2 },
+  prone: { clip: 'prone', T: 5, snap: false },
+  // horses, and the people on them: level with the slope, whatever their gait
+  hstand: { clip: 'h_stand', T: 5, tilt: true },
+  hgraze: { clip: 'h_graze', T: 6, tilt: true },
+  hwalk: { clip: 'h_walk', len: HWALK_LEN, tilt: true },
+  htrot: { clip: 'h_trot', len: HTROT_LEN, tilt: true },
+  hcanter: { clip: 'h_canter', len: HCANTER_LEN, tilt: true },
 };
-const EAST = PI / 2,
-  WEST = -PI / 2; // yaw 0 looks south
-class Man {
-  constructor(kind, x, z, yaw, off) {
-    this.kind = kind;
-    this.off = off || 0;
-    this.k = [{ t: 0, x, z, yaw, a: 'rest', d: 0, p: this.off }];
-    this.k.length = 0;
-    this.x = x;
-    this.z = z;
-    this.yaw = yaw;
-    this.t = 0;
-    this.d = 0;
-    this.dead = null;
-  }
-  add(a, t1, x, yaw, p) {
-    if (this.dead) return this;
-    const k = {
-      a,
-      t: this.t,
-      t1,
-      x0: this.x,
-      x1: x === undefined ? this.x : x,
-      z: this.z,
-      yaw: yaw === undefined ? this.yaw : yaw,
-      y0: this.yaw,
-      d: this.d,
-      p: p === undefined ? this.off : p,
-    };
-    this.k.push(k);
-    this.d += Math.abs(k.x1 - k.x0);
-    this.x = k.x1;
-    this.yaw = k.yaw;
-    this.t = t1;
-    return this;
-  }
-  until(a, t1, p) {
-    return t1 > this.t ? this.add(a, t1, undefined, undefined, p) : this;
-  }
-  go(a, x, v) {
-    return this.add(a, this.t + Math.abs(x - this.x) / v, x, x > this.x ? EAST : WEST);
-  }
-  fence(x, v) {
-    return this.add('climb', this.t + Math.abs(x - this.x) / v, x, x > this.x ? EAST : WEST);
-  }
-  fall(a) {
-    this.add(a, 1e9);
-    this.dead = this.k[this.k.length - 1].t;
-    return this;
-  }
-}
+for (const g of ['stand', 'walk', 'trot', 'canter'])
+  for (const a in RIDER_ARMS) ACT[`r${g}_${a}`] = Object.assign({}, ACT['h' + g], { clip: `r_${g}_${a}` });
 const flagged = (a, kind) =>
   kind === 'csFlag'
     ? { march: 'colorwalk', charge: 'colorrun', flee: 'colorrun' }[a] || 'color'
@@ -245,7 +203,7 @@ function crew(g, i, r) {
     ];
   return {
     id: 'gun' + i,
-    name: "Cushing's battery, 4th U.S. Artillery",
+    name: g.name || "Cushing's battery, 4th U.S. Artillery",
     side: 'U',
     men: S.map(([k, x, z, a, yaw]) => {
       const m = new Man(k, g.x + x, g.z + z, yaw, p);
@@ -290,7 +248,7 @@ function shotsOf(units) {
         for (let n = Math.ceil(k.p - SHOT_AT); ; n++) {
           const t = k.t + (n + SHOT_AT - k.p) * T;
           if (t > end) break;
-          if (t > k.t + 0.3) S.push([t, k.x1, k.z, k.yaw === EAST ? 1 : -1, k.a === 'fireK']);
+          if (t > k.t + 0.3) S.push([t, k.x1, k.z1, Math.sin(k.yaw), Math.cos(k.yaw), k.a === 'fireK']);
         }
       }
   return S.sort((a, b) => a[0] - b[0]);

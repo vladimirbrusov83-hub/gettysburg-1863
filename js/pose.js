@@ -58,9 +58,10 @@ Object.assign(CLIP, {
     [.58, {rsx:-.4, re:-1.5, wx:1.5}], [.66, {tor:.45, lhx:-.6, lk:.5, rhx:.35, rk:.1, rsx:-1.5, re:-.1, wx:1.5, lsx:-1.3}], [.8, {rsx:-.3, re:-1.1, wx:1.5}], [1, {rsx:-.3, re:-.9, wx:1.5}]]),
   lanyard: keyed([[0, {tor:-.22, rsx:.5, re:-.6, lhx:-.3, rhx:.35}], [.12, {tor:0, rsx:0, re:-.4}], [.8, {rsx:-.2, re:-.5, tor:.05}], [.93, {tor:.05, rsx:-1.1, re:-.2, lhx:-.3, rhx:.2}], [1, {tor:-.22, rsx:.5, re:-.6, lhx:-.3, rhx:.35}]]),
   serve: keyed([[0, arms(-.2, .1, -.4)], [.45, arms(-.7, -.05, -1.2)], [.55, P_({tor:.35}, arms(-1.3, -.05, -.3))], [.65, arms(-.3, .1, -.5)], [1, arms(-.2, .1, -.4)]]),
+  prone: t => P_({hy:.42, pitch:1.45, lsx:-2.5, lsz:.3, le:-.7, rsx:-2.4, rsz:-.3, re:-.8, lhx:.05, lhz:.16, lk:.08, rhx:.02, rhz:-.16, rk:.1, head:-.75 + br(t, .06), hdy:br(t, .3), wx:1.5}),
   drum: t => P_({tor:.03, lsx:-.35 + .15 * Math.sin(TAU * t * 4), le:-1.25, lsz:-.05, rsx:-.35 - .15 * Math.sin(TAU * t * 4), re:-1.25, rsz:.05}),
 });
-const FRAMES = 32, BONES = 13, CLIP_ROW = {}; Object.keys(CLIP).forEach((k, i) => { CLIP_ROW[k] = i * FRAMES; });
+const FRAMES = 32, BONES = 13, CLIP_ROW = {};   // filled when the poses are baked
 const ONCE = new Set(['climb', 'dieB', 'dieF', 'sink', 'toKnee', 'reel', 'parry', 'slash']), LOOPED = {has:k => !ONCE.has(k)};   // everything else repeats
 function boneMatrices(p0){   // same joint tree as the gym: body > torso > neck, shoulders > elbows > hands; body > hips > knees
   const p = Object.assign({}, STAND, p0); if (p.hy === null) p.hy = hipY(p);
@@ -73,12 +74,16 @@ function boneMatrices(p0){   // same joint tree as the gym: body > torso > neck,
 }
 function poseTexture(){
   const names = Object.keys(CLIP).concat(Object.keys(HCLIP)), W = BONES * 3, H = names.length * FRAMES, a = new Float32Array(W * H * 4);
+  names.forEach((k, i) => { CLIP_ROW[k] = i * FRAMES; });
   names.forEach((n, c) => { for (let f = 0; f < FRAMES; f++) { const t = LOOPED.has(n) ? f / FRAMES : f / (FRAMES - 1), bm = HCLIP[n] ? HCLIP[n](t) : boneMatrices(CLIP[n](t));
     bm.forEach((m, b) => { const e = m.elements; for (let r = 0; r < 3; r++) a.set([e[r], e[r + 4], e[r + 8], e[r + 12]], ((c * FRAMES + f) * W + b * 3 + r) * 4); }); } });
   const t = new THREE.DataTexture(a, W, H, THREE.RGBAFormat, THREE.FloatType); t.minFilter = t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; t.size = [W, H]; return t;
 }
 // where heel and toe are in every baked frame, so any blend of poses can be set down exactly on the ground
 let FEET = null;
-function footTable(){ const v = new THREE.Vector3(), names = Object.keys(CLIP); FEET = new Float32Array(names.length * FRAMES * 8);
-  names.forEach((n, c) => { for (let f = 0; f < FRAMES; f++) { const bm = boneMatrices(CLIP[n](LOOPED.has(n) ? f / FRAMES : f / (FRAMES - 1)));
+function footTable(){ const v = new THREE.Vector3(), names = Object.keys(CLIP).concat(Object.keys(HCLIP)); FEET = new Float32Array(names.length * FRAMES * 8);
+  names.forEach((n, c) => { const beast = HCLIP[n.replace(/^r_(\w+?)_.*/, 'h_$1')]; for (let f = 0; f < FRAMES; f++) {
+    if (beast) { const bm = beast(f / FRAMES);   // hooves; a rider stands on his horse's hooves
+      [5, 7, 9, 11].forEach((b, i) => { v.set(0, -1.4, 0).applyMatrix4(bm[b]); FEET[(c * FRAMES + f) * 8 + i * 2] = v.y; FEET[(c * FRAMES + f) * 8 + i * 2 + 1] = v.z; }); continue; }
+    const bm = boneMatrices(CLIP[n](LOOPED.has(n) ? f / FRAMES : f / (FRAMES - 1)));
     [[8, .49], [8, -.29], [10, .49], [10, -.29]].forEach(([b, z], i) => { v.set(0, -1.44, z).applyMatrix4(bm[b]); FEET[(c * FRAMES + f) * 8 + i * 2] = v.y; FEET[(c * FRAMES + f) * 8 + i * 2 + 1] = v.z; }); } }); }

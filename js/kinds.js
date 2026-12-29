@@ -31,9 +31,7 @@ const roll = b => {
   return b.cyl('torso', 0.17, 0.17, 0.8, 6, 0.66, 1.72, 0, 'shield', 0, PI / 2).cyl('torso', 0.17, 0.17, 0.8, 6, -0.68, 0.22, 0, 'shield', 0, PI / 2);
 };
 const cross = b =>
-  b
-    .box('torso', 0.16, 1.75, 0.06, 0.05, 0.98, 0.33, 0x1b1714, 0, 0, 0, 0.62)
-    .box('torso', 0.16, 1.75, 0.06, 0.05, 0.98, -0.33, 0x1b1714, 0, 0, 0, 0.62);
+  b.box('torso', 0.16, 1.75, 0.06, 0.05, 0.98, 0.33, 0x1b1714, 0, 0, 0, 0.62).box('torso', 0.16, 1.75, 0.06, 0.05, 0.98, -0.33, 0x1b1714, 0, 0, 0, 0.62);
 function cloth(b, w, h, nx, ny, y, fn) {
   // a flag: small coloured squares, both sides; the graphics card makes it ripple (metal value 2)
   const c = new THREE.Color();
@@ -128,10 +126,11 @@ const KIND = {
 };
 // far away: a dozen boxes with the same outline
 function farBody(k) {
+  if (KIND[k].beast) return farHorse();
   const b = new Body(),
-    cs = k.startsWith('cs');
+    cs = k.startsWith('cs') && !/Gun|Ram|Rider/.test(k);
   b.box('torso', 1.2, 2.2, 0.66, 0, 0.7, 0, 'coat').box('neck', 1, 1, 1, 0, 0.5, 0, 'skin');
-  if (k === 'csHat' || k === 'csOff' || k === 'csFlag')
+  if (/csHat|csOff|csFlag|csGun|csRam|csRider|usIron|usGen/.test(k))
     b.box('neck', 1.8, 0.1, 1.8, 0, 1.03, 0, 'hat').box('neck', 1.05, 0.5, 1.05, 0, 1.28, 0, 'hat');
   else b.box('neck', 1.08, 0.55, 1.2, 0, 1.25, 0.1, 'hat');
   for (const s of ['L', 'R']) {
@@ -141,20 +140,14 @@ function farBody(k) {
     b.box(s + 'k', 0.54, 1.5, 0.6, 0, -0.7, 0.03, 'legs*.7');
   }
   if (cs) b.box('torso', 0.34, 1.8, 0.9, 0, 0.95, 0, 'shield', 0, 0, 0, -0.7);
-  if (k === 'us' || k === 'csHat' || k === 'csCap') b.box('right', 0.16, 5.6, 0.18, 0, 1.4, 0, 0x6a5038);
+  if (/^(us|csHat|csCap|usIron)$/.test(k)) b.box('right', 0.16, 5.6, 0.18, 0, 1.4, 0, 0x6a5038);
   if (k === 'usNat') cloth(pole(b, 9.6), 5.4, 4.6, 24, 13, 7.3, stars);
   if (k === 'usIrish') cloth(pole(b, 9.6), 5.0, 4.6, 8, 8, 7.3, irish);
   if (k === 'csFlag') cloth(pole(b, 9), 4.2, 4.2, 14, 14, 6.7, battle);
   return b;
 }
 const SKINS = [0xe0ac85, 0xd9a07c, 0xe8b795, 0xcf9670];
-const BLUE = {
-  coat: [0x27325a, 0x222c50, 0x2c3862],
-  legs: [0x7189ad, 0x6a81a5, 0x7b93b4],
-  hat: [0x27325a, 0x202a4a],
-  shield: [0x3a4152],
-  skin: SKINS,
-};
+const BLUE = { coat: [0x27325a, 0x222c50, 0x2c3862], legs: [0x7189ad, 0x6a81a5, 0x7b93b4], hat: [0x27325a, 0x202a4a], shield: [0x3a4152], skin: SKINS };
 const GREY = {
   coat: [0x8a8372, 0x7d7766, 0x9a8a68, 0x94805a, 0x86765a, 0x948b78, 0xa08c66],
   legs: [0x8a7b5e, 0x756e60, 0x6e6860, 0x937f58],
@@ -162,5 +155,6 @@ const GREY = {
   shield: [0x6a5a48, 0x7a4a3c, 0x5c5a54, 0x8a8272],
   skin: SKINS,
 };
-const wearOf = k => (k.startsWith('cs') ? GREY : BLUE),
+const IRON = Object.assign({}, BLUE, { hat: [0x17161a, 0x1d1c20] }); // the Iron Brigade's black hats
+const wearOf = k => (KIND[k].beast ? HORSE_WEAR : k === 'usIron' || k === 'usGen' ? IRON : k.startsWith('cs') ? GREY : BLUE),
   SLOTS = ['coat', 'legs', 'hat', 'shield', 'skin'];

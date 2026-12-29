@@ -66,7 +66,7 @@ function row(a, k, t, m, out, j) {
   const base = CLIP_ROW[a.clip],
     u = clamp((t - k.t) / (k.t1 - k.t || 1), 0, 1);
   let ph;
-  if (a.len) ph = (k.d + Math.abs(k.x1 - k.x0) * u) / a.len + m.off;
+  if (a.len) ph = (k.d + k.L * u) / a.len + m.off;
   else if (a.leg) ph = u;
   else if (a.dur) ph = clamp((t - k.t) / a.dur, 0, 1);
   else ph = (t - k.t) / a.T + k.p;
@@ -98,9 +98,8 @@ function manAt(m, t, o) {
     k = m.k[i],
     a = ACT[k.a],
     u = clamp((t - k.t) / (k.t1 - k.t || 1), 0, 1);
-  o.x = lerp(k.x0, k.x1, u);
-  o.z = k.z;
-  o.yaw = k.y0 === k.yaw ? k.yaw : turnTo(k.y0, k.yaw, sstep(0, 0.4, t - k.t));
+  legPos(k, u, o);
+  if (k.y0 !== o.yaw && t - k.t < 0.4) o.yaw = turnTo(k.y0, o.yaw, sstep(0, 0.4, t - k.t));
   o.act = k.a;
   o.lift = 0;
   o.tip = 0;
@@ -124,6 +123,14 @@ function manAt(m, t, o) {
     slope = groundY(o.x + q * 0.5, o.z + c * 0.5) - groundY(o.x - q * 0.5, o.z - c * 0.5);
   o.ground = g;
   o.slope = slope;
+  if (a.tilt) {
+    // four legs: the body leans with the hill, and the lowest hoof stands on it
+    let low = 9;
+    for (let j = 0; j < 8; j += 2) low = Math.min(low, lerp(FEET[o.r0 * 8 + j], FEET[o.r1 * 8 + j], o.f));
+    o.tip = -Math.atan(slope);
+    o.y = g - low * s * Math.sqrt(1 + slope * slope);
+    return o;
+  }
   let y = -1e9;
   const A = o.r0 * 8,
     C = o.r1 * 8;
@@ -133,7 +140,7 @@ function manAt(m, t, o) {
     y = Math.max(y, (slope * fz - fy) * s);
   } // the lower foot stands on the slope
   if (a.snap === false) {
-    const h = sstep(0.2, 0.9, w / a.dur);
+    const h = a.dur ? sstep(0.2, 0.9, w / a.dur) : 1;
     y = lerp(y, 0, h);
     o.tip = -Math.atan(slope) * h;
   }
@@ -156,7 +163,7 @@ function buildArmy(scene, units) {
     col = new THREE.Color(),
     kinds = {};
   men.forEach(m => {
-    m.size = r.r(0.95, 1.05);
+    m.size = m.mount ? m.mount.size : r.r(0.95, 1.05); // a rider is listed after his horse, and matches it
     const w = wearOf(m.kind),
       dust = r.r(0.86, 1.1);
     SLOTS.forEach((s, j) => {
@@ -234,7 +241,7 @@ function buildArmy(scene, units) {
     A[i + 2] = o.f;
     A[i + 3] = m.id;
   };
-  function update(t, camera, reach) {
+  function update(t, camera, reach, noShade) {
     // reach: how far out men get the detailed body
     FTIME.value = t;
     camera.updateMatrixWorld();
@@ -252,11 +259,11 @@ function buildArmy(scene, units) {
         z1 = -1e9;
       for (const m of u.men) {
         const k = m.k[legAt(m, t)],
-          x = lerp(k.x0, k.x1, clamp((t - k.t) / (k.t1 - k.t || 1), 0, 1));
+          { x, z } = legPos(k, clamp((t - k.t) / (k.t1 - k.t || 1), 0, 1), _lp);
         x0 = Math.min(x0, x);
         x1 = Math.max(x1, x);
-        z0 = Math.min(z0, k.z);
-        z1 = Math.max(z1, k.z);
+        z0 = Math.min(z0, z);
+        z1 = Math.max(z1, z);
       }
       sph.center.set((x0 + x1) / 2, groundY((x0 + x1) / 2, (z0 + z1) / 2) + 1, (z0 + z1) / 2);
       sph.radius = Math.hypot(x1 - x0, z1 - z0) / 2 + 6;
@@ -264,7 +271,7 @@ function buildArmy(scene, units) {
         stats.off += u.men.length;
         continue;
       } // a regiment out of view costs nothing
-      const far = e.distanceTo(sph.center) > reach ? 1 : 0;
+      const far = noShade || e.distanceTo(sph.center) > reach ? 1 : 0;
       stats[far ? 'far' : 'near'] += u.men.length;
       for (const m of u.men) {
         manAt(m, t, o);

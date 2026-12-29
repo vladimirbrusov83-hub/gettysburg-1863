@@ -89,7 +89,7 @@ async function main() {
           console.log('ERROR ' + String(e).slice(0, 600));
         });
       },
-      checks = fs.readFileSync(path.join(__dirname, 'checks.js'), 'utf8');
+      checks = ['checks.js', 'army_checks.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
     if (mode === 'shot') {
       await load(c || 'shot', b + (b.includes('?') ? '&' : '?') + 'fixed');
       await run('window.__g && document.getElementById("hint").classList.add("gone")');
@@ -97,6 +97,51 @@ async function main() {
       const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, captureBeyondViewport: false });
       fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
       fs.writeFileSync(path.join(__dirname, 'shots', a + '.jpg'), Buffer.from(r.data, 'base64'));
+    } else if (mode === 'same') {
+      // node tools/check.js same: the armies drawn alike whether played, jumped to or gone back to, near and far; and taps on them
+      await load('laptop', '?fixed');
+      report();
+      await run(checks + ';window.__hold = true');
+      for (const v of ['field', 'table'])
+        ((await run(`samePicture('${v}')`)) || ['picture: no answer']).forEach(f => {
+          bad++;
+          console.log(`FAIL ${v} ${f}`);
+        });
+      const names = await run(`(() => { const out = [];
+        for (const id of ['cowan', 'II-2-2:69th PA', 'CS-Garnett:8th VA', 'XII-2-3', 'Cav-3-1']) {
+          const u = __g.units.find(q => q.id === id), w = u.wheels && u.wheels[1], o = w ? wheelsAt(w, 58, {}) : manAt(u.men[2], 58, {}), y = groundY(o.x, o.z);
+          __g.set(58); __g.camera.position.set(o.x + 14, y + 30, o.z + 14); __g.controls.target.set(o.x, y, o.z); __g.camera.lookAt(o.x, y, o.z); __g.camera.updateMatrixWorld();
+          const v = new THREE.Vector3(o.x, y + 0.1, o.z).project(__g.camera), n = __g.tap(((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight);
+          out.push((n === u.name ? 'ok ' : 'FAIL tap ' + id + ' gives ') + n + ' | ' + (u.about || ''));
+        } return out; })()`);
+      (names || ['FAIL tap: no answer']).forEach(n => {
+        if (n.startsWith('FAIL')) bad++;
+        console.log(n);
+      });
+    } else if (mode === 'load') {
+      // node tools/check.js load [phone]: frame times with both armies, run alone
+      const size = a || 'laptop';
+      await load(size, '?fixed');
+      report();
+      await run(checks + ';window.__hold = true');
+      for (const v of ['table', 'field', 'hero', 'tops']) console.log(size, await run(`timeFrames('${v}', 40)`));
+    } else if (mode === 'field' || mode === 'drill') {
+      // node tools/check.js field [phone] [part]: part 1 or 2 of the minute; both when left out
+      await load(a === 'phone' ? 'phone' : 'laptop', mode === 'drill' ? '?fixed&drill' : '?fixed');
+      report();
+      await run(checks + ';window.__hold = true');
+      const r = await run(`runArmy(${b === '2' ? 30 : 0}, ${b === '1' ? 30 : 60})`),
+        kinds = {};
+      if (r) {
+        console.log(r.info);
+        for (const f of r.fails) {
+          bad++;
+          const k = f.split(':')[0];
+          kinds[k] = (kinds[k] || 0) + 1;
+          if (kinds[k] <= 8) console.log('FAIL ' + f);
+        }
+        for (const k in kinds) console.log(`${k}: ${kinds[k]} in all`);
+      }
     } else if (mode === 'stress') {
       for (const [size, n] of [
         ['laptop', 3000],
@@ -117,7 +162,7 @@ async function main() {
     } else {
       if (mode === 'map' || mode === 'all') {
         // the still table
-        await load('laptop', '?fixed');
+        await load('laptop', '?fixed&still');
         report();
         await run(checks);
         const r = await run('runMap()');
@@ -130,6 +175,8 @@ async function main() {
           });
         }
         for (const [size, q] of [
+          ['phone', '?fixed&still'],
+          ['side', '?fixed&still'],
           ['phone', '?fixed'],
           ['side', '?fixed'],
           ['phone', '?fixed&proof'],
@@ -151,7 +198,7 @@ async function main() {
       if (mode === 'table') {
         // frame times of the still table, run alone
         for (const size of ['laptop', 'phone']) {
-          await load(size, '?fixed');
+          await load(size, '?fixed&still');
           report();
           await run(checks + ';window.__hold = true');
           for (const v of ['table', 'town', 'tops', 'hero']) console.log(size, await run(`timeFrames('${v}', 30)`));

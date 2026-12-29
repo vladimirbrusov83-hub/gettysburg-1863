@@ -151,7 +151,7 @@ window.runChecks = function () {
     info: `figures ${N}, worst foot ${(worst * 100).toFixed(1)} cm, top speed ${top.toFixed(1)} m/s, closest pair ${least.toFixed(2)} m`,
   };
 };
-window.samePicture = function () {
+window.samePicture = function (view = 'hero') {
   // the same second reached by playing, by jumping, and from later on
   const { renderer, set, draw, smoke } = __g,
     gl = renderer.getContext(),
@@ -169,7 +169,7 @@ window.samePicture = function () {
     for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 2) n++;
     return n;
   };
-  __g.goTo('hero');
+  __g.goTo(view);
   for (const t of [6.5, 14.2, 23.7, 33.1, 41.6]) {
     for (let q = Math.max(0, t - 3); q < t; q += 1 / 30) {
       set(q);
@@ -201,7 +201,7 @@ window.timeFrames = function (view, n) {
   for (let i = 0; i < n + 8; i++) {
     renderer.info.reset();
     const t0 = performance.now();
-    set(10 + i * 0.05);
+    set((END > 50 ? 30 : 10) + i * 0.05);
     draw(0.016);
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     if (i >= 8) A.push(performance.now() - t0);

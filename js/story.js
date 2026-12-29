@@ -1,8 +1,16 @@
 // The story clock: length, captions, light.
 'use strict';
-const END = 45;
-const SCENES = [{ t: 0, name: 'The Angle, 3 July', date: 'Friday 3 July 1863, mid-afternoon', view: 'hero' }];
-const BEATS = [
+const MODE = (location.search.match(/[?&](proof|drill|still|stress)\b/) || [])[1] || 'field',
+  ACTION = MODE === 'proof' || MODE === 'stress'; // the 45 seconds at the Angle
+const END = ACTION ? 45 : 60;
+const DATE = {
+  proof: 'Friday 3 July 1863, mid-afternoon',
+  stress: 'Test crowd',
+  still: 'The battlefield, 1 to 3 July',
+  field: 'Friday 3 July 1863, about 1 o’clock',
+  drill: 'Drill ground: how the troops move',
+}[MODE];
+const PROOF_BEATS = [
   [0, "Garnett's Virginians cross the open fields", 'Each figure stands for roughly ten to fifteen men.'],
   [6, 'Fences line both sides of the Emmitsburg Road', 'Climbing them slows the men and breaks up the ranks.'],
   [21, 'They halt, close up and fire', 'Union infantry and guns answer from the low stone wall.'],
@@ -10,6 +18,20 @@ const BEATS = [
   [31.5, 'Fighting across the wall', 'The 72nd Pennsylvania comes up from reserve.'],
   [36, 'The attack is driven back', 'Garnett is shot from his horse near the wall. About 300 of his men came off, one of his officers wrote.'],
 ];
+const FIELD_BEATS = [
+  [0, 'Two shots give the signal', 'They come from the Washington Artillery of New Orleans, near the Peach Orchard.'],
+  [5, 'About 150 Confederate guns open fire', 'They aim at Cemetery Ridge, where Lee means to break the Union line.'],
+  [16, 'Union batteries answer', 'The infantry on both sides lies down and waits.'],
+  [32, 'Fresh batteries come up', 'Cowan’s New York guns take the place of a wrecked battery beside the copse.'],
+  [47, 'The guns were heard many miles away', 'Behind the Confederate guns, roughly 12,500 men wait for the order to advance.'],
+];
+const DRILL_BEATS = [
+  [0, 'From column into line', 'A regiment marches four abreast, halts, and faces its front in two ranks.'],
+  [18, 'Wheeling', 'One end stands still; the other has the longest way to go.'],
+  [30, 'Skirmishers and volley', 'Men spread out ahead of the line, then the line fires.'],
+  [44, 'Guns and horsemen', 'A battery comes up at a trot and unlimbers. Cavalry passes behind it.'],
+];
+const BEATS = { field: FIELD_BEATS, still: FIELD_BEATS, drill: DRILL_BEATS }[MODE] || PROOF_BEATS;
 const beatAt = t => {
   let i = 0;
   while (i < BEATS.length - 1 && t >= BEATS[i + 1][0]) i++;
@@ -39,6 +61,7 @@ const LIGHT = {
 };
 // camera positions: wide screens and tall (phone) screens
 const VIEWS = {
+  field: { name: 'Between the armies, 3 July', wide: { pos: [150, 120, 190], tgt: [-70, -4, -4] }, tall: { pos: [150, 190, 250], tgt: [-50, -4, 6] } },
   table: { name: 'The whole battlefield', wide: { pos: [560, 760, 1330], tgt: [-70, 0, -40] }, tall: { pos: [620, 1500, 1900], tgt: [-70, 0, -60] } },
   town: { name: 'The town', wide: { pos: [250, 95, -190], tgt: [92, 0, -385] }, tall: { pos: [290, 160, -150], tgt: [88, 0, -385] } },
   west: {

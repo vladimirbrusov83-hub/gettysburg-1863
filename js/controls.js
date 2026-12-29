@@ -83,7 +83,15 @@ function makeTap(o) {
   function unitAt(x, z) {
     const q = {};
     let best = null,
-      s = 2.2;
+      s = 2.2 + camera.position.distanceTo(tp.set(x, 0, z)) * 0.012;
+    for (const u of army.units)
+      for (const w of u.wheels || []) {
+        const d = Math.hypot(wheelsAt(w, o.clock(), q).x - x, q.z - z) * 0.8;
+        if (d < s) {
+          s = d;
+          best = u;
+        }
+      }
     for (const m of army.men) {
       manAt(m, o.clock(), q);
       const d = Math.hypot(q.x - x, q.z - z);
@@ -92,16 +100,18 @@ function makeTap(o) {
         best = m.unit;
       }
     }
-    return best && best.name;
+    return best;
   }
   function tap(cx, cy) {
     const p = groundAt(cx, cy);
     if (!p) return null;
-    const n = (!o.test && unitAt(p.x, p.z)) || nameAt(p.x, p.z) || 'Open field';
+    const u = !o.test && !o.place && unitAt(p.x, p.z),
+      n = u ? u.name : nameAt(p.x, p.z) || 'Open field';
     named = p.clone();
     named.y += 2.6;
     nameOff = performance.now() + 6000;
     tag.textContent = n;
+    if (u && u.about) tag.appendChild(document.createElement('small')).textContent = u.about;
     tag.hidden = false;
     hint.classList.add('gone');
     const d = camera.position.clone().sub(controls.target),

@@ -1,47 +1,46 @@
 // Powder smoke, muzzle flashes and dust. Each puff knows when it was fired; the graphics card works out where it is now.
 'use strict';
-function makeSmoke(scene, shots, small) {
+function makeSmoke(scene, shots, guns) {
   const E = [],
     r = rng(88),
     puff = (t, x, y, z, dx, dz, size, life, kind) => E.push([t, x, y, z, dx, dz, size, life, kind]); // kind 0 smoke, 1 flash, 2 dust
-  shots.forEach(([t, x, z, dir, kneel]) => {
+  shots.forEach(([t, x, z, dx, dz, kneel]) => {
     const y = groundY(x, z) + (kneel ? 1.15 : 1.58),
-      X = x + dir * 1.75;
-    puff(t, X, y, z, dir * 0.1, 0, 0.3, 0.09, 1);
-    for (let i = 0; i < 2; i++) puff(t + i * 0.03, X, y, z, dir * r.r(0.8, 2.4), r.r(-0.3, 0.3), r.r(0.55, 1.0), r.r(4, 7), 0);
+      X = x + dx * 1.75,
+      Z = z + dz * 1.75;
+    puff(t, X, y, Z, dx * 0.1, dz * 0.1, 0.3, 0.09, 1);
+    for (let i = 0; i < 2; i++) {
+      const f = r.r(0.8, 2.4),
+        a = r.r(-0.3, 0.3);
+      puff(t + i * 0.03, X, y, Z, dx * f - dz * a, dz * f + dx * a, r.r(0.55, 1.0), r.r(4, 7), 0);
+    }
   });
-  GUNS.forEach(g =>
+  const near = ACTION || MODE === 'drill'; // a whole army's guns get fewer, larger puffs each
+  guns.forEach(g => {
+    const f = Math.sin(g.yaw),
+      q = Math.cos(g.yaw); // f, q = the way the muzzle points
     gunShots(g).forEach(t => {
-      const x = g.x - 2.1,
+      const x = g.x + f * 2.1,
+        z = g.z + q * 2.1,
         y = groundY(g.x, g.z) + 1.2;
-      puff(t, x, y, g.z, -0.4, 0, 1.0, 0.12, 1);
-      for (let i = 0; i < 16; i++) puff(t + i * 0.012, x, y + r.r(-0.1, 0.2), g.z, -r.r(1, 8), r.r(-1.3, 1.3), r.r(1.0, 2.1), r.r(6, 10), 0);
-      for (let i = 0; i < 9; i++) {
-        const q = g.x - r.r(17, 34),
-          z = g.z + r.r(-6, 6);
-        puff(t + 0.12 + r.r(0, 0.1), q, groundY(q, z) + 0.1, z, r.r(-0.8, 0.3), r.r(-0.4, 0.4), r.r(0.4, 0.8), r.r(1.4, 2.4), 2);
+      puff(t, x, y, z, f * 0.4, q * 0.4, near ? 1 : 1.5, 0.12, 1);
+      for (let i = 0; i < (near ? 16 : 7); i++) {
+        const v = r.r(1, 8),
+          w = r.r(-1.3, 1.3),
+          k = near ? 1 : 1.5;
+        puff(t + i * 0.012, x, y + r.r(-0.1, 0.2), z, f * v - q * w, q * v + f * w, r.r(1.0, 2.1) * k, r.r(6, 10), 0);
       }
-    }),
-  ); // canister striking the ground
-  const n = E.length,
-    g = new THREE.InstancedBufferGeometry(),
-    q = new THREE.PlaneGeometry(2, 2),
-    A = new Float32Array(n * 4),
-    D = new Float32Array(n * 4),
-    S = new Float32Array(n * 2);
-  g.index = q.index;
-  g.attributes.position = q.attributes.position;
-  g.instanceCount = n;
-  E.forEach((e, i) => {
-    A.set(e.slice(0, 4), i * 4);
-    D.set(e.slice(4, 8), i * 4);
-    S.set([e[8], r()], i * 2);
+      for (let i = 0; i < (ACTION ? 9 : 0); i++) {
+        // canister striking the ground
+        const v = r.r(17, 34),
+          w = r.r(-6, 6),
+          a = g.x + f * v - q * w,
+          b = g.z + q * v + f * w;
+        puff(t + 0.12 + r.r(0, 0.1), a, groundY(a, b) + 0.1, b, r.r(-0.8, 0.3), r.r(-0.4, 0.4), r.r(0.4, 0.8), r.r(1.4, 2.4), 2);
+      }
+    });
   });
-  [
-    ['iA', A, 4],
-    ['iD', D, 4],
-    ['iS', S, 2],
-  ].forEach(([k, a, c]) => g.setAttribute(k, new THREE.InstancedBufferAttribute(a, c)));
+  E.sort((a, b) => a[0] - b[0]); // cut into stretches of a few seconds, so only the smoke in the air is drawn
   const u = { uT: { value: 0 }, keep: { value: 1 } },
     m = new THREE.ShaderMaterial({
       transparent: true,
@@ -60,15 +59,43 @@ function makeSmoke(scene, shots, small) {
       #include <encodings_fragment>
     }`,
     });
-  const o = new THREE.Mesh(g, m);
-  o.frustumCulled = false;
-  o.renderOrder = 5;
-  o.name = 'smoke';
-  scene.add(o);
+  const parts = [];
+  for (let i = 0; i < E.length; i += 1) {
+    const from = i;
+    let end = 0;
+    while (i < E.length && E[i][0] < E[from][0] + 5) ((end = Math.max(end, E[i][0] + E[i][7])), i++);
+    const part = E.slice(from, i--),
+      n = part.length,
+      g = new THREE.InstancedBufferGeometry(),
+      q = new THREE.PlaneGeometry(2, 2),
+      A = new Float32Array(n * 4),
+      D = new Float32Array(n * 4),
+      S = new Float32Array(n * 2);
+    g.index = q.index;
+    g.attributes.position = q.attributes.position;
+    g.instanceCount = n;
+    part.forEach((e, j) => {
+      A.set(e.slice(0, 4), j * 4);
+      D.set(e.slice(4, 8), j * 4);
+      S.set([e[8], r()], j * 2);
+    });
+    [
+      ['iA', A, 4],
+      ['iD', D, 4],
+      ['iS', S, 2],
+    ].forEach(([k, a, c]) => g.setAttribute(k, new THREE.InstancedBufferAttribute(a, c)));
+    const o = new THREE.Mesh(g, m);
+    o.frustumCulled = false;
+    o.renderOrder = 5;
+    o.name = 'smoke';
+    scene.add(o);
+    parts.push({ o, from: E[from][0], end });
+  }
   return {
-    count: n,
+    count: E.length,
     update(t) {
       u.uT.value = t;
+      for (const p of parts) p.o.visible = t >= p.from && t <= p.end;
     },
     thin(k) {
       u.keep.value = k;

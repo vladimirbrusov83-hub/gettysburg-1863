@@ -1,6 +1,6 @@
 # Sources
 
-Milestones 1 and 2: the Angle, 3 July 1863, and the battlefield itself.
+Milestones 1 to 3: the Angle, the battlefield itself, and both armies on 3 July about 1 pm.
 
 ## Documented
 - Garnett's brigade: 8th, 18th, 19th, 28th, 56th Virginia. It advanced at quick time, climbed post-and-rail fences, fired as it advanced, wavered about 20 paces from the wall, then rushed it; hand-to-hand fighting over the wall. Garnett was shot from his horse about 25 paces from it. About 300 men came off. [Report of Maj. Charles Peyton, NPS](https://home.nps.gov/gett/learn/historyculture/official-report-of-major-charles-s-peyton.htm)
@@ -8,6 +8,9 @@ Milestones 1 and 2: the Angle, 3 July 1863, and the battlefield itself.
 - The wall was a farm wall, two to three feet high. [NPS, The Angle](https://www.nps.gov/places/the-angle.htm)
 - The Codori farm stood on the east side of the Emmitsburg Road. The brick wing of the house (1877) is left out, and the barn there now is a later one. [Stone Sentinels](https://gettysburg.stonesentinels.com/emmitsburg-road-codori-farm/)
 - Landmarks, road lines and streams: OpenStreetMap (openstreetmap.org, ODbL), modern highways left out.
+- Regiments and brigades: the published orders of battle, [Union](https://en.wikipedia.org/wiki/Battle_of_Gettysburg_order_of_battle:_Union), [Confederate](https://en.wikipedia.org/wiki/Battle_of_Gettysburg_order_of_battle:_Confederate).
+- Battery and brigade places: tablets and markers on the field, from OpenStreetMap, used as positions only and never drawn.
+- Cowan's battery came up to the copse during the bombardment. [Monument page](https://gettysburg.stonesentinels.com/union-monuments/new-york/new-york-artillery-and-engineers/1st-new-york-independent-battery/)
 - Ground heights: public elevation tiles (Mapzen/Tilezen terrain tiles on AWS), one point every 80 m. A modern quarry by Rock Creek is filled in by rule.
 - Herbst (McPherson's) Woods, Pitzer's Woods and Rose Woods stood in 1863. [First day](https://en.wikipedia.org/wiki/Battle_of_Gettysburg,_First_Day), [Rose Woods](https://en.wikipedia.org/wiki/Rose_Woods)
 - Cemetery gatehouse finished 1855; about 2,400 people lived in the town. [Gatehouse](https://en.wikipedia.org/wiki/Evergreen_Cemetery_gatehouse), [Census Bureau](https://www.census.gov/about/history/stories/monthly/2018/july-2018.html)
@@ -27,7 +30,15 @@ Milestones 1 and 2: the Angle, 3 July 1863, and the battlefield itself.
 - Little Round Top's west slope open in 1863, and the outlines of all woods (drawn from general knowledge, not from an 1863 survey map).
 - Rock Creek north of the Hanover Road follows the valley in the height data, not a mapped line.
 
+- Tablets often mark 1 or 2 July, or the modern park road. These 3 July places are approximate, set from general knowledge: the First Corps guns along
+  the Emmitsburg Road, Pickett's, Pettigrew's and Trimble's lines, the III and VI Corps reserves, Early's and Johnson's brigades after they fell back, Hood's division.
+- Who led each brigade that afternoon is from general knowledge and still to be checked name by name.
+- Where General Lee and General Meade were at 1 pm (shown near their lines), and the minute Hancock rode along his.
+
 ## Artistic guesses
+- One gun stands for a battery and one block for most brigades. Gaps between them are therefore larger than they were.
+- Timing: the bombardment's first two hours are shown in a minute, and Cowan's arrival inside it.
+- Skirmishers' exact places, wagons on the Taneytown Road, horses' colours, cavalry with sabres drawn.
 - Hills are 2.5 times too steep, so the ridges can be seen. The town has about 195 houses, larger than their ground.
 - Which crop grew where (only the Wheatfield and the orchards are named fields), field fences, garden trees and fences, boulders one by one.
 - Look of every farm, the seminary, college, courthouse, station and churches: simplified, not measured. Some small farms are missing.
