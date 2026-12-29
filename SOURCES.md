@@ -50,7 +50,7 @@ Milestones 1 to 3: the Angle, the battlefield itself, and both armies on 3 July 
 - The Codori buildings stand about 12 model metres from their true map point, because they are near life size on shortened ground.
 - Look of the Codori house and barn, the orchard, field crops, side fences, broken rails.
 - Who falls and where; pace of loading (6 seconds here, about 20 in life); 45 seconds for a fight of many minutes.
-- The 69th's green flag is simplified. Garnett himself is not shown yet.
+- The 69th's green flag is simplified. Garnett himself is not shown.
 - Peyton mentions three fences; the model has only the two along the road.
 
 ## Milestone 4: scenes 1 to 5
@@ -66,3 +66,19 @@ Artistic choices:
 - Hours are pressed into seconds and attackers start part of the way across. Scenes 3 and 4 overlapped in time and are shown one after the other.
 - Herbst Woods, the south slope of Little Round Top and Culp's Hill have fewer trees than they had, so that the fighting can be seen. Fences open where troops pass; streams are waded anywhere.
 - The 114th Pennsylvania wears the ordinary uniform instead of its Zouave dress. Units resting on the ridges on 2 July are only a few of those present.
+
+## Milestone 5: scenes 6 and 7
+Backed by summaries of the sources looked up (Park Service pages and handbook, American Battlefield Trust, Wikipedia, HistoryNet, Emerging Civil War), not by reading each page in full:
+- Part of the 71st Pennsylvania left the wall; the 69th held; the 72nd came up from behind. Armistead led men over the wall and was mortally wounded near Cushing's guns.
+- The 13th and 16th Vermont swung out at a right angle into the Confederate flank, the 14th in reserve. The 8th Ohio and others fired into the other flank.
+- Total losses about 46,000 to 51,000. Union 23,049; Confederate reports give 20,451, estimates 23,000 to 28,000.
+- 4 July: rain on and off from early morning, 1.39 inches by Professor Jacobs's measurements. Imboden's wagons left by the Chambersburg Pike in the afternoon, the infantry by the Hagerstown (Fairfield) Road from evening.
+From general knowledge, not looked up again:
+- Order of regiments and brigades in the attack; Brockenbrough's brigade giving way first; Wilcox and Lang going forward late; about half of the attackers lost.
+Disputed:
+- Length of the bombardment, numbers of guns and of attackers (12,000 to 13,000 and more), how many crossed the wall. Sources differ on what the 14th Vermont did against Wilcox and Lang.
+- The hours of the heaviest rain on 4 July.
+Artistic choices:
+- The advance takes a minute; the wall is climbed in single file by about 25 figures. A few brigades far to the south are left out of the bombardment.
+- Lowrance and Lane stand behind Fry and Marshall only. The orchard at the Codori farm stands out of the attackers' way.
+- Infantry and wagons leave together in the rain; in life the wagons went first.

@@ -204,12 +204,19 @@ function settle(row, make, far = 44) {
     X = row.x,
     Z = row.z,
     P = all.flatMap(m => (m.mount ? [] : trail(m)));
+  let stuck = null;
   for (let R = 0; R <= far; R += 1.5)
     for (let a = 0, n = R ? 16 : 1; a < n; a++) {
       const dx = Math.sin((a / n) * TAU) * R,
         dz = Math.cos((a / n) * TAU) * R;
       if (R && overWall(X, Z, X + dx, Z + dz)) continue; // nobody is pushed to the wrong side of it
-      if (P.some(p => blocked(p[0] + dx, p[1] + dz, p[4] || row.road) || busy(p[0] + dx, p[1] + dz, 1.35, p[2], p[3]))) continue;
+      const bad = p => blocked(p[0] + dx, p[1] + dz, p[4] || row.road) || busy(p[0] + dx, p[1] + dz, 1.35, p[2], p[3]);
+      if (stuck && bad(stuck)) continue; // what was in the way a moment ago is most likely still in the way
+      const hit = P.find(bad);
+      if (hit) {
+        stuck = hit;
+        continue;
+      }
       if (R && row.climb && !row.shift) {
         // the road fences do not move with the unit: work its march out again from the new place
         const v = make(Object.assign(row, { x: X + dx, z: Z + dz, shift: [dx, dz] }));

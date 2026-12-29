@@ -19,15 +19,15 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/map.js | roads, streets, streams, woods, orchards, fields, farms as tables |
 | js/units.js | regiments and the attack's timings |
 | js/scenes.js | the story: `SCENES` (date, length, light, camera shots, captions), `cameraAt`, `darkAt` (fades) |
-| js/day1.js, day1pm.js, day2.js | who fights where, one text table per scene; format in cast.js and march.js |
+| js/day1.js, day1pm.js, day2.js, day3.js | who fights where, one text table per scene; format in cast.js and march.js |
 | js/cast.js, march.js | tables to men: `castOf` lays out each scene alone; `underOrders`, `columnOn`, `applyFalls` |
 | js/story.js | `MODE` (from the address), captions of the other pages, menu views |
 | js/roster.js, july3.js | every regiment by brigade (generated); brigade and battery places on 3 July |
 | js/tracks.js | `Path` (rounded, by distance), `Man`: one track of legs per man, horse or wheel; `legPos` |
 | js/form.js | lines, batteries with teams, cavalry; `settle` finds room; `trod` keeps scenery out of the way |
-| js/field3.js | `?field=1`: 3 July about 1 pm (to become the start of scene 6); `teamOn`, `comeUp` (gun drives in and unlimbers), `rideOf` |
+| js/field3.js | `?field=1`: 3 July about 1 pm (also the bombardment, `ready: true` in day3.js); `teamOn`, `comeUp` (gun drives in and unlimbers), `rideOf` |
 | js/drill.js | `?drill=1`: column, line, wheel, skirmishers, volley, battery, cavalry |
-| js/orders.js | `ACT` actions; the Angle scene; shot times; stress crowd |
+| js/orders.js, angle.js | `ACT` actions; the Angle scene; shot times; Armistead's men; `angleUnits(at)` = the Angle inside the whole charge |
 | js/horse.js, guns.js | horses and riders; guns, limbers, wagons: `wheelsAt(v, t, o)` |
 | js/army.js | draws everyone: near and far mesh per kind; `manAt(m, t, o)` |
 | js/pose.js, body.js, kinds.js | poses, block bodies, uniforms and flags |
@@ -35,7 +35,7 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/near.js | lookup grid behind `onRoad`, `nearStream`, `nearHouse` |
 | js/town.js | building styles, town by rule, farms; `BUILT` lists every footprint |
 | js/land.js | woods, field and road fences (`PANELS`), boulders, detail by distance |
-| js/field.js, smoke.js | the Angle: wall, fences, farm, copse, guns; grass; smoke and dust |
+| js/field.js, smoke.js, rain.js | the Angle: wall, fences, farm, copse, guns; grass; smoke and dust; rain from the clock |
 | js/controls.js, main.js | tap and automatic quality; start-up, buttons, main loop |
 | js/core.js, look.js, sky.js | from Vladimir, small edits |
 
@@ -45,12 +45,12 @@ Timing: `pace` · `pace phone` · `start` · `load` · `load phone` · `table` �
 Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State
-Milestones 1 to 4 are built: scenes 1 to 5 play as eight parts, 280 s. Local git only; ask before any GitHub repo or publishing.
+Milestones 1 to 5 are built: all seven scenes play as eleven parts, 424 s. Local git only; ask before any GitHub repo or publishing.
 Each scene has its own men, drawn, tapped and checked alone. The change happens while the picture is fully dark; the big shadow map is redrawn then.
 Scenery is cleared for everybody of every scene (`tread`), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
-`THINNED` in map.js thins woods where the fighting must be seen. Breastworks (`WORKS`) only show in scenes with `works: true`.
-Not yet: sound. Known simplification: the 71st Pennsylvania holds; part of it was driven back. Fix in milestone 5.
+`THINNED` in map.js thins woods where the fighting must be seen. Scene switches: `works` (breastworks), `burned` (Bliss farm), `rain`, `far` (lighter smoke, fewer units).
+Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the option `climb` climb them (`fencePast`, `goOver`). The wall is climbed only at the Angle.
+`?proof=1` and the charge share the same men at the Angle; `ATTACK.at` shifts all times. `ask "EXPRESSION"` in check.js questions the page.
 
 ## Next
-Milestone 5: scenes 6 and 7. Add them to `SCENES`; reuse fieldUnits and the Angle (units.js, orders.js).
-The Bliss farm must stand on 1 and 2 July and be burned on 3 July. Seminary Ridge to the Angle is 240 units, about 85 s at quick time.
+Milestone 6: captions, tour, sound, phone layout, README, share image. Still to place: one line on what each side fought for (slavery as central cause).
