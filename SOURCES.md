@@ -25,4 +25,4 @@ Milestone 1 only: the Angle, 3 July 1863.
 - Look of the Codori house and barn, the orchard, field crops, side fences, broken rails.
 - Who falls and where; pace of loading (6 seconds here, about 20 in life); 45 seconds for a fight of many minutes.
 - The 69th's green flag is simplified. Garnett himself is not shown yet.
-- Only the third fence Peyton mentions is missing: the model has the two along the road.
+- Peyton mentions three fences; the model has only the two along the road.
