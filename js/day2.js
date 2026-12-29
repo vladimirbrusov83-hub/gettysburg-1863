@@ -54,7 +54,7 @@ zook|140th Pennsylvania and others|Zook’s brigade, Caldwell’s division, Seco
 brooke|Brooke’s brigade|Caldwell’s division, Second Corps|U|-74,316|210|14||s 26; m -96,352; f *
 sweit|Sweitzer’s brigade|Fifth Corps|U|-62,352|250|14||s *
 68pa|68th Pennsylvania|Graham’s brigade, Third Corps, at the Peach Orchard|U|-240,274|262|11||s 20; f 25 3; b -196,266 1; s *
-114pa|114th Pennsylvania|Graham’s brigade, Third Corps, red-trousered Zouaves in fact|U|-222,238|282|11||s 20; f 25 3; b -184,238 1; s *
+114pa|114th Pennsylvania|Graham’s brigade, Third Corps, in fact in red Zouave trousers|U|-222,238|282|11||s 20; f 25 3; b -184,238 1; s *
 57pa|57th Pennsylvania|Graham’s brigade, Third Corps|U|-216,216|285|11||s 20; f 26 2; b -174,216 1; s *
 105pa|105th Pennsylvania|Graham’s brigade, Third Corps|U|-206,199|288|11||s 20; f 28 2; b -166,202 1; s *
 2nh|2nd New Hampshire|Burling’s brigade, Third Corps, at the Peach Orchard|U|-240,296|215|11||s 12; f 30 3; b -200,280 1; s *
@@ -63,7 +63,7 @@ sweit|Sweitzer’s brigade|Fifth Corps|U|-62,352|250|14||s *
 17ms|17th Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,252|88|11||r 32; c -260,250 3; f 3; c -230,249 1; f *
 13ms|13th Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,236|88|11||r 32; c -258,234 3; f 3; c -222,233 1; f *
 18ms|18th Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,220|88|11||r 32; c -256,218 2; f 3; c -218,217 1; f *
-barks|General Barksdale|He led on horseback and was mortally wounded later that evening|C|-324,244|88|1|officer|r 32.5; c -262,242; s *
+barks|General Barksdale|Mortally wounded later that evening|C|-324,244|88|1|officer|r 32.5; c -262,242; s *
 wof|Wofford’s brigade|Georgia regiments, McLaws’s division|C|-340,280|88|16||r 40; m -300,278; s *
 hum1|Carr’s brigade|Humphreys’s division, Third Corps|U|-154,160|290|16||s 30; f *
 hum2|Carr’s brigade|Humphreys’s division, Third Corps|U|-138,134|290|16||s 30; f *

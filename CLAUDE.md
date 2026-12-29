@@ -18,11 +18,14 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/heights.js | measured ground heights, 80 m grid (generated, do not open) |
 | js/map.js | roads, streets, streams, woods, orchards, fields, farms as tables |
 | js/units.js | regiments and the attack's timings |
-| js/story.js | `MODE` (from the address), length, captions, light, camera views |
+| js/scenes.js | the story: `SCENES` (date, length, light, camera shots, captions), `cameraAt`, `darkAt` (fades) |
+| js/day1.js, day1pm.js, day2.js | who fights where, one text table per scene; format in cast.js and march.js |
+| js/cast.js, march.js | tables to men: `castOf` lays out each scene alone; `underOrders`, `columnOn`, `applyFalls` |
+| js/story.js | `MODE` (from the address), captions of the other pages, menu views |
 | js/roster.js, july3.js | every regiment by brigade (generated); brigade and battery places on 3 July |
 | js/tracks.js | `Path` (rounded, by distance), `Man`: one track of legs per man, horse or wheel; `legPos` |
 | js/form.js | lines, batteries with teams, cavalry; `settle` finds room; `trod` keeps scenery out of the way |
-| js/field3.js | the default page: 3 July about 1 pm; `teamOn`, `comeUp` (gun drives in and unlimbers), `rideOf` |
+| js/field3.js | `?field=1`: 3 July about 1 pm (to become the start of scene 6); `teamOn`, `comeUp` (gun drives in and unlimbers), `rideOf` |
 | js/drill.js | `?drill=1`: column, line, wheel, skirmishers, volley, battery, cavalry |
 | js/orders.js | `ACT` actions; the Angle scene; shot times; stress crowd |
 | js/horse.js, guns.js | horses and riders; guns, limbers, wagons: `wheelsAt(v, t, o)` |
@@ -37,18 +40,17 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/core.js, look.js, sky.js | from Vladimir, small edits |
 
 ## Checks (all in the first line can run together; the timing ones must run alone)
-`node tools/check.js map` · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
-Timing: `start` · `load` · `load phone` · `table` · `time` · `stress`. One picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
-Address endings: none = both armies, 3 July; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
+`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `map` · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
+Timing: `pace` · `pace phone` · `start` · `load` · `load phone` · `table` · `time` · `stress`. One picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
+Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State
-Milestones 1 to 3 are built. Local git only; ask before any GitHub repo or publishing.
-Laptop draws about 2,500 people and 520 horses, a phone about 1,100 and 160: `m.core` marks who is drawn on phones, on the same tracks.
-In `lineOf` `*` rows (one block per regiment) are for brigades in the action; the others are one block per brigade. Choose anew for each scene.
-Beyond 500 from the camera target the sun shadow is frozen, so everybody is drawn with the far mesh, which casts none.
-Not yet: sound, Garnett on horseback, breastworks on Culp's Hill, dismounting, getting up from lying down.
-Known simplification: the 71st Pennsylvania holds; in fact part of it was driven back from the wall. Fix in milestone 5.
+Milestones 1 to 4 are built: scenes 1 to 5 play as eight parts, 280 s. Local git only; ask before any GitHub repo or publishing.
+Each scene has its own men, drawn, tapped and checked alone. The change happens while the picture is fully dark; the big shadow map is redrawn then.
+Scenery is cleared for everybody of every scene (`tread`), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
+`THINNED` in map.js thins woods where the fighting must be seen. Breastworks (`WORKS`) only show in scenes with `works: true`.
+Not yet: sound. Known simplification: the 71st Pennsylvania holds; part of it was driven back. Fix in milestone 5.
 
 ## Next
-Milestone 4: scenes 1 to 5 on one clock. Trees and fences are cleared by `trail` + `mark` of everybody who will ever stand or pass there, so mark all scenes before `buildWoods`.
-Seminary Ridge to the Angle is 240 units, about 85 s at quick time: plan scene 6 around that.
+Milestone 5: scenes 6 and 7. Add them to `SCENES`; reuse fieldUnits and the Angle (units.js, orders.js).
+The Bliss farm must stand on 1 and 2 July and be burned on 3 July. Seminary Ridge to the Angle is 240 units, about 85 s at quick time.
