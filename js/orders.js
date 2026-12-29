@@ -28,6 +28,7 @@ const ACT = {
   drum: { clip: 'drum', T: 2 },
   prone: { clip: 'prone', T: 5, snap: false },
   rise: { clip: 'rise', dur: 1.3, free: true },
+  fallen: { clip: 'unhorsed', dur: 0.01, snap: false },
   unhorsed: { clip: 'unhorsed', dur: 1.5, snap: false, free: true },
   // horses, and the people on them: level with the slope, whatever their gait
   hstand: { clip: 'h_stand', T: 5, tilt: true },

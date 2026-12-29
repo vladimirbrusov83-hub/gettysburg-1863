@@ -91,7 +91,10 @@ CASTS.reynolds = {
     man.k[1].t1 = 9;
     man.k.length = 2;
     man.t = 9;
-    man.fall('unhorsed');
+    // he comes down on the horse's left, clear of its hooves
+    const at = spotIn(man, -0.4, -2);
+    man.leg('unhorsed', 10.5, { x1: at[0], z1: at[1] }).fall('fallen');
+    man.dead = 9;
     return [
       u,
       ridersOn({ id: 'staff', name: 'Reynolds’s staff', about: 'His orderly Charles Veil was beside him', side: 'U', path: staff, s0: 8, kinds: ['trooper', 'trooper'], legs: [['trot', staff.L - 10, 8]] }, r), // prettier-ignore
@@ -116,7 +119,7 @@ pegram3|Pegram’s artillery battalion|C|-440,-672|118|7|9|60|team`,
 147ny|147th New York|Cutler’s brigade, First Corps|U|-196,-560|292|11||f 9 3; b -170,-545 1; f *
 56pa|56th Pennsylvania|Cutler’s brigade, First Corps|U|-188,-577|292|10||f 7 2; b -162,-562 1; f *
 76ny|76th New York|Cutler’s brigade, First Corps|U|-180,-594|292|10||f 7 2; b -156,-579 1; f *
-2ms|2nd Mississippi|Davis’s brigade, Heth’s division, caught in the railroad cut|C|-262,-622|124|12||f 7 2; c -226,-569 1; a 214; f 7 1; r *
+2ms|2nd Mississippi|Davis’s brigade, Heth’s division, caught in the railroad cut|C|-262,-622|124|12||f 6 2; c -232.3,-562.4 1; a 214; f 6 1; r *
 42ms|42nd Mississippi|Davis’s brigade, Heth’s division|C|-278,-606|124|12||f 7 2; c -246,-584; a 208; f 7 1; r *
 55nc|55th North Carolina|Davis’s brigade, Heth’s division|C|-246,-640|124|12||f 7 2; c -214,-601 1; f 9 1; b -262,-634; r *
 6wi|6th Wisconsin|Iron Brigade (Meredith), First Corps|U|-204,-495|35|11|iron|s 12; c -190,-515 1; f 6 1; c -186,-521; s *

@@ -202,6 +202,7 @@
         fly = null;
         home = v ? { u: calm ? 1 : 0, p: camera.position.clone(), t: controls.target.clone() } : null;
         $('bTour').hidden = v;
+        dirty = true;
         if (v) {
           spin = false;
           $('bRot').setAttribute('aria-pressed', false);
@@ -340,7 +341,7 @@
       if (STORY) {
         const i = sceneAt(clock);
         if (i !== act) showScene(i);
-        $('fade').style.opacity = darkAt(clock).toFixed(3);
+        $('fade').style.opacity = darkAt(clock, !follow).toFixed(3);
       }
       const b = beatAt(clock);
       if (b !== beat) {
@@ -478,6 +479,7 @@
       pause: () => setPlay(false),
       clock: () => clock,
       playing: () => playing,
+      following: () => follow,
       goTo: k => {
         const v = V(k);
         fly = null;

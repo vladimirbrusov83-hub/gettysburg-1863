@@ -64,7 +64,7 @@ const LIGHT = {
 };
 // camera positions: wide screens and tall (phone) screens
 const VIEWS = {
-  field: { name: 'Between the armies, 3 July', wide: { pos: [150, 120, 190], tgt: [-70, -4, -4] }, tall: { pos: [150, 190, 250], tgt: [-50, -4, 6] } },
+  field: { name: 'Between the two ridges', wide: { pos: [150, 120, 190], tgt: [-70, -4, -4] }, tall: { pos: [150, 190, 250], tgt: [-50, -4, 6] } },
   table: { name: 'The whole battlefield', wide: { pos: [560, 760, 1330], tgt: [-70, 0, -40] }, tall: { pos: [620, 1500, 1900], tgt: [-70, 0, -60] } },
   town: { name: 'The town', wide: { pos: [250, 95, -190], tgt: [92, 0, -385] }, tall: { pos: [290, 160, -150], tgt: [88, 0, -385] } },
   west: {

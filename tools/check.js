@@ -89,7 +89,7 @@ async function main() {
           console.log('ERROR ' + String(e).slice(0, 600));
         });
       },
-      checks = ['checks.js', 'army_checks.js', 'story_checks.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
+      checks = ['checks.js', 'army_checks.js', 'story_checks.js', 'story_events.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n');
     if (mode === 'shot') {
       await load(c || 'shot', b + (b.includes('?') ? '&' : '?') + 'fixed');
       await run('window.__g && document.getElementById("hint").classList.add("gone")');
@@ -193,10 +193,15 @@ async function main() {
       await load('laptop', '?fixed&t=0');
       report();
       await run(checks + ';window.__hold = true');
-      for (const l of (await run('storyChecks()')) || ['FAIL no answer']) {
+      for (const l of (await run('storyChecks().concat(storyEvents(), storyTaps())')) || ['FAIL no answer']) {
         if (l.startsWith('FAIL')) bad++;
         console.log(l);
       }
+    } else if (mode === 'why') {
+      // node tools/check.js why SCENE UNIT,UNIT: what stands in the way of a unit at the place the table gives it
+      await load('laptop', '?fixed&t=0');
+      report();
+      console.log(JSON.stringify(await run(`whyMoved('${a}', '${b}'.split(','))`), null, 0));
     } else if (mode === 'pace') {
       // node tools/check.js pace [phone]: frame times in every scene, run alone
       await load(a || 'laptop', '?fixed&t=0');
@@ -240,12 +245,14 @@ async function main() {
           ['side', '?fixed&still'],
           ['phone', '?fixed'],
           ['side', '?fixed'],
+          ['phone', '?fixed&view=table'],
+          ['side', '?fixed&view=table'],
           ['phone', '?fixed&proof'],
           ['side', '?fixed&proof'],
         ]) {
           await load(size, q);
           await run(checks);
-          ((await run('layout()')) || ['layout: no answer']).forEach(f => {
+          ((await run('layoutAll()')) || ['layout: no answer']).forEach(f => {
             bad++;
             console.log('FAIL ' + f);
           });

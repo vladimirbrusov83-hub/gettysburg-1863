@@ -11,8 +11,8 @@ window.runArmy = function (from, to) {
   const all = [];
   for (const u of __g.units) {
     u.men.forEach((m, i) => {
-      if (m.mount) return;
-      all.push({ m, u, n: `${u.id}#${i}(${m.kind})`, c: KIND[m.kind].beast ? 'horse' : 'man' });
+      if (m.mount && m.dead === null) return;
+      all.push({ m, u, n: `${u.id}#${i}(${m.kind})`, c: KIND[m.kind].beast ? 'horse' : 'man', since: m.mount ? m.dead + 1.5 : 0 }); // a rider counts once he lies on the ground
     });
     (u.wheels || []).forEach(m => all.push({ m, u, n: `${u.id}(${m.kind})`, c: 'wheel' }));
   }
@@ -43,6 +43,10 @@ window.runArmy = function (from, to) {
   for (let t = from; t <= to; t += 0.5) {
     const grid = new Map();
     all.forEach((q, id) => {
+      if (t < q.since) {
+        q.pts = [];
+        return;
+      }
       const o = (q.o = q.c === 'wheel' ? wheelsAt(q.m, t, q.o || {}) : manAt(q.m, t, q.o || {})),
         f = Math.sin(o.yaw),
         g = Math.cos(o.yaw),
@@ -142,7 +146,7 @@ window.runArmy = function (from, to) {
   for (const u of __g.units)
     for (const m of u.men)
       if (m.mount)
-        for (const t of [from, (from + to) / 2, to]) {
+        for (const t of m.dead === null ? [from, (from + to) / 2, to] : [from]) {
           const a = manAt(m, t, {}),
             b = manAt(m.mount, t, {});
           if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 0.02)

@@ -11,6 +11,9 @@ po|Posey’s brigade|Mississippi regiments, Anderson’s division|C|-226,-44|96|
 ma|Mahone’s brigade|Virginia regiments, Anderson’s division|C|-226,-78|98|14||r *
 pe|Pender’s division|On Seminary Ridge|C|-206,-156|100|16||r *`;
 CASTS.left = {
+  first: r => [
+    ridersOn({ id: 'barks', name: 'General Barksdale', about: 'Mortally wounded later that evening', side: 'C', path: new Path([[-346, 243.5], [-240, 242]]), s0: 10, kinds: ['csOff'], legs: [['stand', 0, 32.6], ['trot', 66, 14.5]] }, r), // prettier-ignore
+  ],
   back: QUIET,
   guns: `
 smith|Smith’s 4th New York Battery|U|-104,470|225|1|6|15|
@@ -59,11 +62,10 @@ sweit|Sweitzer’s brigade|Fifth Corps|U|-62,352|250|14||s *
 105pa|105th Pennsylvania|Graham’s brigade, Third Corps|U|-206,199|288|11||s 20; f 28 2; b -166,202 1; s *
 2nh|2nd New Hampshire|Burling’s brigade, Third Corps, at the Peach Orchard|U|-240,296|215|11||s 12; f 30 3; b -200,280 1; s *
 141pa|141st Pennsylvania|Graham’s brigade, Third Corps|U|-214,284|200|11||s 12; f 33 2; b -184,266; s *
-21ms|21st Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,268|88|11||r 32; c -262,266 3; f 3; c -238,265 1; f *
-17ms|17th Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,252|88|11||r 32; c -260,250 3; f 3; c -230,249 1; f *
-13ms|13th Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,236|88|11||r 32; c -258,234 3; f 3; c -222,233 1; f *
-18ms|18th Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,220|88|11||r 32; c -256,218 2; f 3; c -218,217 1; f *
-barks|General Barksdale|Mortally wounded later that evening|C|-324,244|88|1|officer|r 32.5; c -262,242; s *
+21ms|21st Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,271|88|11|road|r 32; c -262,269 3; f 3; c -249,268 1; f *
+17ms|17th Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,254|88|11|road|r 32; c -260,253 3; f 3; c -217,252 1; f *
+13ms|13th Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,232|88|11||r 32; c -258,231 3; f 3; c -243,231 1; f *
+18ms|18th Mississippi|Barksdale’s brigade, McLaws’s division|C|-322,216|88|11||r 32; c -256,214 2; f 3; c -238,214 1; f *
 wof|Wofford’s brigade|Georgia regiments, McLaws’s division|C|-340,280|88|16||r 40; m -300,278; s *
 hum1|Carr’s brigade|Humphreys’s division, Third Corps|U|-154,160|290|16||s 30; f *
 hum2|Carr’s brigade|Humphreys’s division, Third Corps|U|-138,134|290|16||s 30; f *
@@ -105,26 +107,26 @@ reyn|Reynolds’s battery, 1st New York, L|U|134,-166|64|5|7|60|team
 stev|Stevens’s 5th Maine Battery|U|214,-140|322|2|6|60|nap team
 lat1|Latimer’s artillery battalion|C|368,-262|215|2|8|14|team`,
   units: `
-gil1|Von Gilsa’s brigade|Eleventh Corps, along the brickyard lane|U|156,-202|50|14||f 8 3; b 146,-191; f *
-ame1|Ames’s brigade|Eleventh Corps, along the brickyard lane|U|142,-218|30|14||f 8 3; b 130,-206; f *
+gil1|Von Gilsa’s brigade|Eleventh Corps, driven back on the guns|U|152,-201.3|48|10||s 14.5; f 3 2; b 141,-191.4; s 3; x 5 1; s *
+ame1|Ames’s brigade|Eleventh Corps, along the brickyard lane|U|146,-222|30|12||s 14.5; f 4 2; b 128,-208; f *
 ame2|33rd Massachusetts|Eleventh Corps|U|172,-164|42|12||f *
-hay1|Hays’s brigade|Louisiana regiments, Early’s division|C|172,-256|212|13||c 156,-232 3; f 3 1; c 149,-216 1; f 6 2; b 168,-252 1; s *
-hay2|Hays’s brigade|Louisiana regiments, Early’s division|C|190,-244|220|13||c 172,-222 3; f 3 1; c 163,-210 1; f 6 2; b 186,-240 1; s *
-ave|Avery’s brigade|North Carolina regiments; Avery is mortally wounded|C|210,-222|238|13||c 190,-206 3; f 3 1; c 180,-196 1; f 7 2; b 204,-218 1; s *
-carr|Carroll’s brigade|Second Corps, sent across the hill by Hancock|U|106,-178|58|14||r 9; c 124,-187; f *
+hay1|Hays’s brigade|Louisiana regiments, Early’s division|C|168.9,-216.6|228|11||s 16; c 143.7,-193.8 2; x 4 3; b 168,-218 1; s *
+hay2|Hays’s brigade|Louisiana regiments, Early’s division|C|180,-206|236|12||s 16; c 156,-187 2; f 4 2; b 180,-206 1; s *
+ave|Avery’s brigade|North Carolina regiments; Avery is mortally wounded|C|200,-196|240|12||s 16; c 174,-180 2; f 4.5 2; b 200,-196 1; s *
+carr|Carroll’s brigade|Second Corps, sent across the hill by Hancock|U|106,-178|58|12||r 19; c 126,-188; s *
 hanc|General Hancock|Hearing the firing, he sent Carroll’s brigade|U|82,-152|50|1|officer|s *
-60ny|60th New York|Greene’s brigade, Twelfth Corps|U|284.6,-152.3|63|11|low|s 6; f *
-78ny|78th and 102nd New York|Greene’s brigade, Twelfth Corps|U|290.4,-136.4|74.5|11|low|s 6; f *
-149ny|149th New York|Greene’s brigade, Twelfth Corps|U|293.9,-118.8|84|11|low|s 6; f *
-137ny|137th New York|Greene’s brigade, Twelfth Corps|U|293.4,-99.2|98|13|low|s 6; f *
-137b|137th New York|Greene’s brigade, Twelfth Corps, at the open end of the line|U|295,-81|63|9|low|s 6; f *
+60ny|60th New York|Greene’s brigade, Twelfth Corps|U|284.6,-152.3|63|11|low|s 2; f *
+78ny|78th and 102nd New York|Greene’s brigade, Twelfth Corps|U|290.4,-136.4|74.5|11|low|s 2; f *
+149ny|149th New York|Greene’s brigade, Twelfth Corps|U|293.9,-118.8|84|11|low|s 2; f *
+137ny|137th New York|Greene’s brigade, Twelfth Corps|U|293.4,-99.2|98|13|low|s 2; f *
+137b|137th New York|Greene’s brigade, Twelfth Corps, at the open end of the line|U|295,-81|63|9|low|s 2; f *
 irn|Iron Brigade|First Corps, on the north side of the hill|U|250,-172|20|14|iron|s 8; f *
-jon1|Jones’s brigade|Virginia regiments, Johnson’s division|C|356,-172|248|6|g3.4|m 316,-156 3; f 9 2; b 340,-166; f *
-jon2|Jones’s brigade|Virginia regiments, Johnson’s division|C|358,-152|254|6|g3.4|m 318,-141 3; f 9 2; b 342,-147; f *
-nic1|Nicholls’s brigade|Louisiana regiments, led by Williams, Johnson’s division|C|360,-128|262|6|g3.4|s 2; m 320,-122 3; f *
-nic2|Nicholls’s brigade|Louisiana regiments, led by Williams, Johnson’s division|C|358,-108|268|6|g3.4|s 2; m 321,-107 3; f *
-ste1|Steuart’s brigade|Virginia, North Carolina and Maryland regiments|C|360,-86|272|6|g3.4|s 3; m 321,-87 3; f *
-ste2|Steuart’s brigade|Virginia, North Carolina and Maryland regiments|C|362,-64|275|6|g3.4|s 3; m 322,-67 2; m 308,-62; f *`,
+jon1|Jones’s brigade|Virginia regiments, Johnson’s division|C|342,-166|248|6|g3.4|m 316,-156 3; f 9 2; b 340,-166; f *
+jon2|Jones’s brigade|Virginia regiments, Johnson’s division|C|343,-148|254|6|g3.4|m 318,-141 3; f 9 2; b 342,-147; f *
+nic1|Nicholls’s brigade|Louisiana regiments, led by Williams, Johnson’s division|C|344,-126|262|6|g3.4|s 2; m 320,-122 3; f *
+nic2|Nicholls’s brigade|Louisiana regiments, led by Williams, Johnson’s division|C|344,-108|268|6|g3.4|s 2; m 321,-107 3; f *
+ste1|Steuart’s brigade|Virginia, North Carolina and Maryland regiments|C|345,-87|272|6|g3.4|s 3; m 321,-87 3; f *
+ste2|Steuart’s brigade|Virginia, North Carolina and Maryland regiments|C|346,-65|275|6|g3.4|s 3; m 322,-67 2; m 308,-62; f *`,
 };
 CASTS.culps = {
   back: QUIET,
@@ -140,8 +142,8 @@ rig|Rigby’s battery, Maryland Light, A|U|266,206|22|3|7|60|team`,
 137b|Kane’s brigade|Pennsylvania regiments, Twelfth Corps|U|295,-81|63|9|low|f *
 candy|Candy’s brigade|Ohio and Pennsylvania regiments, Twelfth Corps|U|284,-50|75|14||f 7 1; c 296,-53 1; f *
 mdE|1st Maryland Eastern Shore|Lockwood’s brigade, Twelfth Corps|U|280,-120|80|12||r *
-2ma|2nd Massachusetts|Colgrove’s brigade, Twelfth Corps, in Spangler’s meadow|U|348,14|4|12||s 1; c 351,-20 4; f *
-27in|27th Indiana|Colgrove’s brigade, Twelfth Corps, in Spangler’s meadow|U|364,16|2|12||s 1; c 366,-14 4; f *
+2ma|2nd Massachusetts|Colgrove’s brigade; charged across Spangler’s meadow and was driven back with heavy loss|U|348,14|4|12||s 8.6; c 350,-4 4; f 2 3; b 348,14; s *
+27in|27th Indiana|Colgrove’s brigade; charged across Spangler’s meadow and was driven back with heavy loss|U|364,16|2|12||s 8.6; c 365,-2 4; f 2 3; b 364,16; s *
 jon1|Jones’s brigade|Virginia regiments, Johnson’s division|C|330,-160|248|6|g3.4|f *
 nic1|O’Neal’s brigade|Alabama regiments, sent to help Johnson|C|326,-139|255|6|g3.4|f 8 2; c 318,-137 1; f *
 nic2|Nicholls’s brigade|Louisiana regiments, Johnson’s division|C|326,-117|266|6|g3.4|f *

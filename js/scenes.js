@@ -32,7 +32,7 @@ const SCENES = [
     shots: [[[0, -208, 17, -430, -262, 1, -477], [11, -218, 14, -437, -266, 1, -480]], [[12, -160, 25, -490, -218, -1, -545], [35, -170, 19, -506, -222, -2, -556]]],
     says: [
       [0, 'The Union First Corps comes up at a run', 'The Iron Brigade, in black hats, goes straight into Herbst Woods.'],
-      [6.5, 'General Reynolds is killed at the edge of the woods', 'He led the Union left wing. Doubleday takes over the First Corps on the field.'],
+      [8.8, 'General Reynolds is killed at the edge of the woods', 'He led the Union left wing. Doubleday takes over the First Corps on the field.'],
       [12, 'The fight for the unfinished railroad', 'The 6th Wisconsin and two New York regiments trap men of Davis’s brigade in the deep cut.'],
     ],
   },
@@ -78,10 +78,10 @@ const SCENES = [
   {
     id: 'hills', no: 5, name: 'The hills at dusk, 2 July', date: 'Thursday 2 July 1863, between 7 and 9 in the evening', len: 32, works: true,
     light: sky(297, 9, Object.assign({}, NIGHTFALL, DUSK)),
-    shots: [[[0, 208, 23, -264, 158, 3, -206], [15, 196, 20, -258, 154, 3, -204]], [[15, 356, 25, -186, 298, 2, -124], [32, 354, 21, -158, 298, 2, -108]]],
+    shots: [[[0, 356, 25, -186, 298, 2, -124], [15, 354, 21, -164, 298, 2, -110]], [[15, 200, 23, -250, 148, 3, -196], [32, 190, 18, -240, 146, 3, -194]]],
     says: [
-      [0, 'Early’s men reach the guns on Cemetery Hill', 'Louisianans and North Carolinians climb the slope at nightfall and are driven off.'],
-      [15, 'Johnson’s division attacks Culp’s Hill', 'Greene’s New Yorkers hold the crest behind walls of logs and earth.'],
+      [0, 'Johnson’s division attacks Culp’s Hill', 'Greene’s New Yorkers hold the crest behind walls of logs and earth.'],
+      [15, 'Early’s men reach the guns on Cemetery Hill', 'Louisianans and North Carolinians climb the slope as night falls. Carroll’s brigade helps to drive them off.'],
     ],
   },
   {
@@ -89,8 +89,8 @@ const SCENES = [
     light: sky(100, 44, Object.assign({}, MORNING, CLEAR)),
     shots: [[[0, 364, 24, -48, 312, 0, -92], [9, 360, 21, -54, 310, 0, -92]], [[9, 398, 22, 16, 350, 0, -26], [18, 392, 18, 12, 348, 0, -28]]],
     says: [
-      [0, 'The fight for Culp’s Hill starts again before sunrise', 'Union troops take back the lower trenches lost in the night.'],
-      [9, 'By about 11 it is over', 'Both ends of the Union line have held. Lee now turns to its centre.'],
+      [0, 'The fight for Culp’s Hill starts again before sunrise', 'Union troops fight to take back the lower trenches lost in the night.'],
+      [9, 'By about 11 it is over', 'A last charge across Spangler’s meadow fails, but the hill is held. Both ends of the Union line have held. Lee now turns to its centre.'],
     ],
   },
 ]; // prettier-ignore
@@ -101,14 +101,15 @@ const sceneAt = t => {
   return i;
 };
 const FADE = 0.8;
-const darkAt = t => {
-  // how dark the picture is, 0..1: it fades out and in between scenes, and dips between two shots of one scene
+const darkAt = (t, whole) => {
+  // how dark the picture is, 0..1: it fades out and in between scenes, and dips between two shots of one scene unless the viewer holds the camera (whole)
   const i = sceneAt(t),
     s = SCENES[i],
     a = t - s.from,
     b = s.len - a;
   let light = Math.min(i ? clamp((a - 0.05) / FADE, 0, 1) : 1, i < SCENES.length - 1 ? clamp((b - 0.05) / FADE, 0, 1) : 1);
-  for (let k = 1; k < s.shots.length; k++) light = Math.min(light, clamp((Math.abs(a - s.shots[k][0][0]) - 0.05) / 0.5, 0, 1));
+  if (!whole)
+    for (let k = 1; k < s.shots.length; k++) light = Math.min(light, clamp((Math.abs(a - s.shots[k][0][0]) - 0.05) / 0.5, 0, 1));
   return 1 - light;
 };
 function cameraAt(t, tall, pos, tgt) {

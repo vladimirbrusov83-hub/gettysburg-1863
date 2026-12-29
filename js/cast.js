@@ -57,3 +57,28 @@ function storyCasts() {
   USED.clear();
   return all;
 }
+function whyMoved(id, ids) {
+  // for the check script: what blocks these units where the table puts them
+  const s = SCENES.find(q => q.id === id),
+    out = {};
+  USED.clear();
+  const others = castOf(s, SCENES.indexOf(s)).filter(u => !ids.includes(u.id));
+  USED.clear();
+  others.forEach(reserve);
+  for (const line of CASTS[id].units.trim().split('\n')) {
+    const row = castUnit(line, s.len);
+    if (!ids.includes(row.id)) continue;
+    const n = (out[row.id] = {}),
+      add = k => (n[k] = (n[k] || 0) + 1);
+    for (const m of underOrders(row, rng(1)).men)
+      for (const [x, z, t0, t1, passing] of trail(m)) {
+        if (nearHouse(x, z, 0.9)) add('building at ' + Math.round(x) + ',' + Math.round(z));
+        else if (!passing && onRoad(x, z, 0.6)) add('standing on ' + onRoad(x, z, 0.6).name);
+        else if (blocked(x, z, passing)) add('ground');
+        for (const u of others)
+          for (const o of u.men.concat(u.wheels || []))
+            for (const p of trail(o)) if (p[2] <= t1 && p[3] >= t0 && Math.hypot(p[0] - x, p[1] - z) < 1.35) add(u.id);
+      }
+  }
+  return out;
+}

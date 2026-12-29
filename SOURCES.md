@@ -58,10 +58,11 @@ Backed by the sources looked up (Park Service handbook, American Battlefield Tru
 - 1 July: Buford's cavalry on foot west of the town; Reynolds killed at Herbst Woods as the Iron Brigade went in; more than 200 of Davis's men taken in the railroad cut; attacks from north and west; retreat to Cemetery Hill.
 - 2 July: Hood, then McLaws; Caldwell's division in the Wheatfield; Barksdale through the Peach Orchard; Vincent's line from right to left 16th Michigan, 44th New York, 83rd Pennsylvania, 20th Maine; the 140th New York over the crest; evening attacks on Cemetery Hill (Hays, Avery) and Culp's Hill (Johnson).
 From general knowledge, not looked up again for this milestone:
+- The order and hours of the afternoon attacks on 1 July (Rodes, then Early, then the west); the repulse of the 2nd Massachusetts and 27th Indiana in Spangler's meadow.
 - The end of the Culp's Hill fight at about 11 on 3 July; losses of the 26th North Carolina and the 24th Michigan "more than two men in three"; the ground covered by each Confederate brigade; the order of Archer's regiments; who relieved whom on Culp's Hill.
 Disputed:
 - Clock times differ between sources by an hour or more, so captions say "about". Who first thought of the 20th Maine's charge (Chamberlain or Lieutenant Melcher).
 Artistic choices:
 - Hours are pressed into seconds and attackers start part of the way across. Scenes 3 and 4 overlapped in time and are shown one after the other.
 - Herbst Woods, the south slope of Little Round Top and Culp's Hill have fewer trees than they had, so that the fighting can be seen. Fences open where troops pass; streams are waded anywhere.
-- Barksdale is shown on foot; he rode. The 114th Pennsylvania wears the ordinary uniform instead of its Zouave dress. Units resting on the ridges on 2 July are only a few of those present.
+- The 114th Pennsylvania wears the ordinary uniform instead of its Zouave dress. Units resting on the ridges on 2 July are only a few of those present.

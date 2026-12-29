@@ -66,12 +66,12 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .hint{text-wrap:balance;position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 206px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:16px;background:var(--panel);color:var(--mut);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .8s}
 .hint.gone{opacity:0}
 @media (max-width:480px){.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 238px)}.cap{min-height:80px;display:grid;align-content:center}#beat,#why{font-size:15.5px}#bSpeed span{display:none}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:48px}}
-@media (max-width:480px) and (orientation:portrait){.bar{flex-wrap:wrap;width:calc(100% - 24px)}#bTour{flex:1 0 100%;font-size:17px;font-weight:700}.bar button:not(#bTour){flex:1 1 auto}.clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 242px)}}
+@media (max-width:480px) and (orientation:portrait){.bar{flex-wrap:wrap;width:calc(100% - 24px)}#bTour{flex:1 0 100%;font-size:17px;font-weight:700}.bar button:not(#bTour){flex:1 1 auto}.clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 242px)}body:has(#bTour:not([hidden])) .clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 108px)}body:has(#bTour:not([hidden])) .hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 294px)}}
 @media (max-width:360px){h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
 /* a phone on its side: caption at the top, time and buttons in one row, so the scene stays in view */
 @media (max-height:480px) and (orientation:landscape){
-.top p{font-size:13px}h1{font-size:18px;white-space:nowrap}.top>div{padding:0}.top{gap:10px}
+.top p{font-size:13px}h1{font-size:18px;white-space:nowrap}.top{max-width:236px}.top p{line-height:1.2}.top>div{padding:0}.top{gap:10px}
 .lang{top:max(14px,env(safe-area-inset-top));right:calc(max(16px,env(safe-area-inset-right)) + 52px)}
 .cap{position:fixed;top:max(8px,env(safe-area-inset-top));left:calc(max(16px,env(safe-area-inset-left)) + 252px);right:calc(max(16px,env(safe-area-inset-right)) + 112px);margin:0;padding:6px 12px;min-height:0;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
 #beat{font-size:15px}#why{font-size:14px}

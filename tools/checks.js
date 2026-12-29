@@ -318,7 +318,7 @@ window.runMap = function () {
 window.layout = function () {
   // buttons and words inside the screen and clear of each other
   const out = [],
-    E = ['.top', '#burger', '.clock', '.bar', '#hint']
+    E = ['.top', '#burger', '.clock', '.bar', '#hint', '.cap']
       .map(q => [q, document.querySelector(q)])
       .filter(([, e]) => e && e.offsetWidth)
       .map(([q, e]) => [q, e.getBoundingClientRect()]);
@@ -329,6 +329,7 @@ window.layout = function () {
   E.forEach(([q, a], i) =>
     E.slice(i + 1).forEach(([p, b]) => {
       if (q === '.top' && p === '#burger') return;
+      if (q === '.clock' && p === '.cap' && getComputedStyle(document.querySelector(p)).position !== 'fixed') return;
       if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom)
         out.push(`layout: ${q} covers ${p} at ${innerWidth} x ${innerHeight}`);
     }),
@@ -340,6 +341,16 @@ window.layout = function () {
   return out;
 };
 
+window.layoutAll = function () {
+  // at every caption, with and without the button that takes the viewer back to the story
+  const out = new Set();
+  __g.pause();
+  for (const b of BEATS) {
+    __g.set(b[0] + 1);
+    layout().forEach(s => out.add(s + ` (“${b[1]}”)`));
+  }
+  return [...out].slice(0, 8);
+};
 window.tapTest = function () {
   // taps on the picture itself, half way up each building
   const { camera, controls, tap } = __g,
