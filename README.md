@@ -1,6 +1,6 @@
 # Gettysburg, July 1863
 
-![The Union line on Cemetery Ridge during the bombardment of 3 July](share.jpg)
+![The Union line at the stone wall during Pickett's Charge, 3 July](share.jpg)
 
 A tabletop model of the Battle of Gettysburg that you can turn while three days of fighting, and the rain of 4 July, play out in about seven minutes. Viewers only watch; it is not a game. Built with three.js 0.128.0; no build step.
 

@@ -92,7 +92,7 @@ const SCENES = [
     shots: [[[0, 364, 24, -48, 312, 0, -92], [9, 360, 21, -54, 310, 0, -92]], [[9, 398, 22, 16, 350, 0, -26], [18, 392, 18, 12, 348, 0, -28]]],
     says: [
       [0, 'The fight for Culp’s Hill starts again before sunrise', 'Union troops fight to take back the lower trenches lost in the night.'],
-      [9, 'By about 11 it is over', 'A last charge across Spangler’s meadow fails, but the hill is held. Both ends of the Union line have held. Lee now turns to its centre.'],
+      [9, 'By about 11 it is over', 'A last charge across Spangler’s meadow fails, but the hill is held. Lee now turns to the Union centre.'],
     ],
   },
   {

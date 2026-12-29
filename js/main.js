@@ -314,7 +314,7 @@
       Object.entries(VIEWS)
         .map(([k, v]) => `<button data-v="${k}">${v.name}</button>`)
         .join('') +
-      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more. The figures are representative: one stands for a dozen men or more in the fighting and for sixty or more elsewhere, one gun for a battery, and most lines for a whole brigade. Phones draw fewer. The sounds are made by the computer.</p><p class="about">Roads, streams and landmarks: © OpenStreetMap contributors. Ground heights: Mapzen terrain tiles.</p>`;
+      `<p class="about">The ground is measured, at one fifth of real distances; hills are drawn two and a half times as steep. Houses and trees are larger than the ground they stand on, and stand for more. The figures are representative: one stands for a dozen men or more in the fighting and for sixty or more elsewhere, one gun for a battery, and most lines for a whole brigade. Phones draw fewer. The sounds are made by the computer.</p><p class="about">Roads, streams and landmarks: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:inherit">OpenStreetMap contributors</a>. Ground heights: Mapzen terrain tiles.</p>`;
     const menu = open => {
       chips.hidden = !open;
       burger.setAttribute('aria-expanded', open);

@@ -208,6 +208,21 @@ async function main() {
       await load('laptop', '?fixed&t=0');
       report();
       await run(checks);
+      // the real thing first: sound on while the story plays into the bombardment
+      const live = x => send('Runtime.evaluate', { expression: x, userGesture: true, returnByValue: true }).then(r => r.result && r.result.value);
+      await live("__g.set(278); document.getElementById('bSound').click(); const p = document.getElementById('bPlay'); if (p.textContent !== 'Pause') p.click()");
+      const f0 = await live('__frames');
+      await wait(5000);
+      const st = await live('JSON.stringify([__g.sound.state(), __frames, __g.clock()])').then(JSON.parse);
+      await live("document.getElementById('bPlay').click()");
+      await wait(400);
+      const off = await live('__g.sound.state().open');
+      const good = st[0].open && st[0].running === 'running' && st[1] > f0 + 60 && st[2] > 281 && !off;
+      if (!good) bad++;
+      console.log(`${good ? '' : 'FAIL '}live: ${JSON.stringify(st)} from frame ${f0}, open after pause: ${off}`);
+      report();
+      await load('laptop', '?fixed&t=0');
+      await run(checks);
       for (const l of (await run('soundChecks()')) || ['FAIL no answer']) {
         if (l.startsWith('FAIL')) bad++;
         console.log(l);

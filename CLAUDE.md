@@ -54,4 +54,4 @@ Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the opt
 `?proof=1` and the charge share the same men at the Angle; `ATTACK.at` shifts all times. `CASTS.charge.fire` = files struck by shells on the way (`underFire`). `wide` in a scene: from then on the view may be empty. `ask "EXPRESSION"` in check.js questions the page.
 
 ## Next
-Waiting for the owner: GitHub repo and publishing. When there is an address, add `og:image` (share.jpg, 1200x630, `node tools/check.js share 297`) and `og:url` to index.html and the link to README.md.
+Waiting for the owner: GitHub repo and publishing. When there is an address, add `og:image` (share.jpg, 1200x630, `node tools/check.js share 365`) and `og:url` to index.html and the link to README.md.
