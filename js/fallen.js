@@ -8,7 +8,7 @@ const TOLL = {
   reynolds: { share: 0.22, more: 2 },
   afternoon: { share: 0.32, more: 2, every: 1 },
   retreat: { share: 0.08, more: 1.5 },
-  left: { share: 0.36, more: 2, every: 1, at: [['Third Corps', 'U', 24, -205, 258, 24, 26], ['Kershaw’s and Semmes’s brigades', 'C', 26, -150, 385, 22, 22]] },
+  left: { share: 0.33, more: 2, every: 1, at: [['Third Corps', 'U', 24, -205, 258, 24, 26], ['Kershaw’s and Semmes’s brigades', 'C', 26, -150, 385, 22, 22]] },
   roundtop: { share: 0.4, more: 2, every: 1 },
   hills: { share: 0.24, more: 2, every: 1 },
   culps: { share: 0.45, more: 2, every: 1 },
