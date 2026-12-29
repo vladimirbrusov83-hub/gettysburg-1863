@@ -127,7 +127,7 @@ function horseBody(harness) {
   return b;
 }
 const HORSE_WEAR = {
-  coat: [0x5a3a28, 0x4a3022, 0x6a4a32, 0x2e2520, 0x7a5638, 0x8a8078, 0x3c2c24],
+  coat: [0x41302a, 0x35281f, 0x4c3a2e, 0x25201d, 0x55432f, 0x77706a, 0x2e2622],
   legs: [0x333333],
   hat: [0x1f1713, 0x2c1f17, 0x1a1512],
   shield: [0x28335a, 0x2c3862],
@@ -150,12 +150,12 @@ Object.assign(KIND, {
   csRider: () => KIND.csGun(),
 });
 KIND.team.beast = KIND.horse.beast = true;
-function farHorse() {
+function farHorse(harness) {
   const b = new Body();
   b.box('barrel', 1.35, 1.5, 4.1, 0, 3.55, 0, 'coat')
     .box('hneck', 0.6, 2.3, 1.2, 0, 0.95, -0.1, 'coat')
     .box('hhead', 0.55, 0.8, 1.9, 0, 0, 0.6, 'coat*.9');
-  b.box('barrel', 1.42, 0.8, 1.6, 0, 4.0, 0.05, 'shield').box('tail', 0.34, 2.1, 0.32, 0, -0.95, 0, 'hat');
+  b.box('barrel', 1.42, 0.8, 1.6, 0, 4.0, 0.05, harness ? 0x2a1d14 : 'shield').box('tail', 0.34, 2.1, 0.32, 0, -0.95, 0, 'hat');
   for (const k of ['FL', 'FR', 'HL', 'HR']) b.box(k + 'u', 0.5, 1.5, 0.6, 0, -0.6, 0, 'coat').box(k + 'l', 0.36, 1.4, 0.4, 0, -0.7, 0, 'hat');
   return b;
 }

@@ -134,6 +134,13 @@ window.runArmy = function (from, to) {
           if (Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z) > 0.02)
             fail('saddle', u.id, `${u.id} rider off his horse at ${t}s by ${Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z).toFixed(2)}`);
         }
+  if (from === 0)
+    for (const row of brigadeRows(BRIGADES_U, 'U').concat(brigadeRows(BRIGADES_C, 'C'))) {
+      const u = __g.units.find(q => q.id === row.id);
+      if (!u) continue;
+      const o = manAt(u.men[0], 0, {});
+      if (overWall(row.x, row.z, o.x, o.z)) fail('side', row.id, `${row.id} was pushed across the wall`);
+    }
   if (from === 0) NOROOM.forEach(n => fail('room', n, n + ' found no place'));
   const n = c => all.filter(q => q.c === c).length,
     far = __g.units.filter(u => u.moved > 16).map(u => `${u.id} ${u.moved}`);

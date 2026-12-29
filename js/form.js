@@ -140,6 +140,12 @@ const blocked = (x, z, road) =>
   TREES.some(q => Math.hypot(q[0] - x, q[1] - z) < q[3] + 0.7) ||
   (inProof(x, z) && [-1, 1].some(s => Math.abs(x - fenceX(z, s)) < 1.1));
 const NOROOM = [];
+function overWall(ax, az, bx, bz) {
+  // does the straight way from a to b cross the stone wall?
+  const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 0.4);
+  for (let i = 1; i <= n; i++) if (lineDist(lerp(ax, bx, i / n), lerp(az, bz, i / n), WALL.pts) < 0.3) return true;
+  return false;
+}
 function settle(row, make, far = 44) {
   // put a unit at its place on the map, or at the nearest place with room for all of it; then remember who stands there
   const u = make(row),
@@ -150,6 +156,7 @@ function settle(row, make, far = 44) {
     for (let a = 0, n = R ? 16 : 1; a < n; a++) {
       const dx = Math.sin((a / n) * TAU) * R,
         dz = Math.cos((a / n) * TAU) * R;
+      if (R && overWall(X, Z, X + dx, Z + dz)) continue; // nobody is pushed to the wrong side of it
       if (P.some(p => trod(p[0] + dx, p[1] + dz, 1.35) || blocked(p[0] + dx, p[1] + dz))) continue;
       P.forEach(p => mark(p[0] + dx, p[1] + dz, row.id));
       for (const m of u.men.concat(u.wheels || []))

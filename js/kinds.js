@@ -126,7 +126,7 @@ const KIND = {
 };
 // far away: a dozen boxes with the same outline
 function farBody(k) {
-  if (KIND[k].beast) return farHorse();
+  if (KIND[k].beast) return farHorse(k === 'team');
   const b = new Body(),
     cs = k.startsWith('cs') && !/Gun|Ram|Rider/.test(k);
   b.box('torso', 1.2, 2.2, 0.66, 0, 0.7, 0, 'coat').box('neck', 1, 1, 1, 0, 0.5, 0, 'skin');
