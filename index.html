@@ -69,7 +69,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .hint.gone{opacity:0}
 @media (max-width:480px){.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 238px)}.cap{min-height:80px;display:grid;align-content:center}#beat,#why{font-size:15.5px}#bSpeed span{display:none}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:48px}}
 @media (max-width:480px) and (orientation:portrait){.bar{flex-wrap:wrap;width:calc(100% - 24px)}#bTour{flex:1 0 100%;font-size:17px;font-weight:700}.bar button:not(#bTour){flex:1 1 auto}.clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 242px)}body:has(#bTour:not([hidden])) .clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 108px)}body:has(#bTour:not([hidden])) .hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 294px)}}
-@media (max-width:360px){.hint.hint{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 72px)}h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
+@media (max-width:360px){.hint.hint{bottom:auto!important;top:calc(max(14px,env(safe-area-inset-top)) + 72px)}h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
 /* a phone on its side: caption at the top, time and buttons in one row, so the scene stays in view */
 @media (max-height:480px) and (orientation:landscape){
