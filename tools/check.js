@@ -174,7 +174,9 @@ async function main() {
       await load(b === 'phone' ? 'phone' : 'laptop', '?fixed&t=0');
       report();
       await run(checks + ';window.__hold = true');
-      const r = await run(`(() => { const s = SCENES.find(q => q.id === '${a}'); __g.set(s.from + 1); return runArmy(0, s.len); })()`),
+      const r = await run(
+          `(() => { const s = SCENES.find(q => q.id === '${a}'); __g.set(s.from + 1); const r = runArmy(0, s.len), n = __g.units.reduce((q, u) => q + u.men.length, 0); if (n > (innerWidth < 500 ? 1200 : 3000)) r.fails.push('crowd: ' + n + ' figures are too many'); return r; })()`,
+        ),
         kinds = {};
       if (r) {
         console.log(a, r.info);

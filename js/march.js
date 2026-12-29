@@ -31,6 +31,7 @@ function underOrders(u, r) {
       );
     }
   }
+  men.forEach((m, i) => (m.core = !m.plain || i % 5 !== 4)); // phones leave out every fifth man in the biggest scenes
   if (u.boss) add(u.boss, ranks === 1 ? -2.9 : -depth - (depth > 2 ? 2.4 : 1.9), gap * 0.5, 0.07);
   let C = { x: u.x, z: u.z, yaw: u.yaw },
     T = 0;

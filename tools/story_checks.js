@@ -43,6 +43,61 @@ window.storyChecks = function () {
       if (a < 1 || +dark.style.opacity < 1) out.push('FAIL cut: not fully dark on both sides of ' + s.id);
     }
   });
+  // what the story's own camera sees, wide and tall: people in reach, no tree in its face, never under the ground
+  const p = new THREE.Vector3(),
+    g = new THREE.Vector3(),
+    v = new THREE.Vector3(),
+    o = {},
+    was = [camera.aspect, camera.fov];
+  for (const tall of [false, true]) {
+    camera.aspect = tall ? 0.46 : 1.6;
+    camera.fov = tall ? 53 : 34;
+    for (const s of SCENES) {
+      let least = 1e9,
+        when = 0;
+      const seen = {};
+      for (let a = 1; a < s.len - 0.5; a++) {
+        const t = s.from + a;
+        if (darkAt(t) > 0.3) continue;
+        set(t);
+        cameraAt(t, tall, p, g);
+        camera.position.copy(p);
+        camera.lookAt(g);
+        camera.updateProjectionMatrix();
+        camera.updateMatrixWorld();
+        if (p.y < groundY(p.x, p.z) + 3 && !seen.low) out.push(`FAIL camera: ${s.id} ${a}s too low${(seen.low = ' ')}`);
+        const near = WOODTREES.concat(TREES).find(([x, z, h]) => {
+          const d = Math.hypot(x - p.x, z - p.z),
+            u = ((x - p.x) * (g.x - p.x) + (z - p.z) * (g.z - p.z)) / g.distanceTo(p) ** 2;
+          return (
+            d < 26 &&
+            u > 0.02 &&
+            u < 0.5 &&
+            Math.hypot(p.x + (g.x - p.x) * u - x, p.z + (g.z - p.z) * u - z) < 2.5 &&
+            lerp(p.y, g.y, u) < groundY(x, z) + (h || 8)
+          );
+        });
+        if (near && !seen.tree)
+          out.push(
+            `FAIL camera: ${s.id} ${a}s${tall ? ' phone' : ''} a tree at ${near[0].toFixed(0)}, ${near[1].toFixed(0)} blocks the view${(seen.tree = ' ')}`,
+          );
+        let n = 0;
+        for (const u of __g.units)
+          for (const m of u.men) {
+            manAt(m, a, o);
+            v.set(o.x, groundY(o.x, o.z) + 1, o.z);
+            if (v.distanceTo(p) > (tall ? 175 : 130)) continue;
+            v.project(camera);
+            if (Math.abs(v.x) < 0.95 && v.y > -0.6 && v.y < 0.9 && v.z < 1) n++;
+          }
+        if (n < least) [least, when] = [n, a];
+      }
+      if (least < 20) out.push(`FAIL view: ${s.id}${tall ? ' phone' : ''} only ${least} people in view at ${when}s`);
+      else out.push(`${s.id}${tall ? ' phone' : ''}: at least ${least} people in view`);
+    }
+  }
+  [camera.aspect, camera.fov] = was;
+  camera.updateProjectionMatrix();
   const thin = TREES_CUT.filter(([, all, cut]) => cut > all / 3);
   thin.forEach(([n, all, cut]) => out.push(`FAIL woods: ${n} loses ${cut} of ${all} trees`));
   out.push(

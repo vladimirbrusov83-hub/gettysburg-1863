@@ -440,3 +440,9 @@ const WORKS = {
     [300, -76],
   ],
 };
+// parts of the woods drawn thinner than they were, so that the fighting under the trees can be seen: x, z, half-width, half-depth
+const THINNED = [
+  [0, 562, 40, 46],
+  [308, -118, 28, 54],
+  [-270, -476, 26, 32],
+];

@@ -10,17 +10,17 @@ const HAZE = { zen: [0.1, 0.19, 0.36], mid: [[0.26, 0.36, 0.48], [0.42, 0.44, 0.
   CLEAR = { zen: [0.08, 0.2, 0.44], mid: [[0.2, 0.38, 0.6], [0.4, 0.5, 0.58]], low: [[0.5, 0.6, 0.66], [0.78, 0.72, 0.6]] }, // prettier-ignore
   LOW = { zen: [0.09, 0.14, 0.29], mid: [[0.25, 0.29, 0.4], [0.5, 0.4, 0.34]], low: [[0.5, 0.42, 0.38], [0.95, 0.58, 0.3]] }, // prettier-ignore
   DUSK = { zen: [0.05, 0.08, 0.19], mid: [[0.14, 0.18, 0.31], [0.42, 0.28, 0.28]], low: [[0.32, 0.28, 0.33], [0.9, 0.42, 0.2]] }; // prettier-ignore
-const NIGHTFALL = { sun: 1.25, sunC: 0xff9058, hemi: 0.42, sky: 0x9aa6cc, fill: 0.26, fog: 0x80757c };
+const NIGHTFALL = { sun: 1.25, sunC: 0xff9058, hemi: 0.72, sky: 0xa4aed0, fill: 0.42, fog: 0x80757c };
 const EVENING = { sun: 2.0, sunC: 0xffb678, hemi: 0.42, sky: 0xaebbdc, fill: 0.26, fog: 0xb0a090 };
 const MORNING = { sun: 2.1, sunC: 0xffe9cc, hemi: 0.42, sky: 0xb4ceef, fill: 0.2, fog: 0xb2bfc6 };
 const AFTERNOON = { sun: 2.1, sunC: 0xffe2b8, hemi: 0.42, sky: 0xb9cdea, fill: 0.22, fog: 0xa9b2b6 };
-/* cam: [second, camera x,y,z, looking at x,y,z]; heights are above sea level of the model, 0 = the ground at the Angle
+/* shots: one list of keys per camera shot, with a short dip to dark between them: [second, camera x,y,z, looking at x,y,z]; the camera's height counts from the ground it looks at
    says: [second, headline, one plain sentence] */
 const SCENES = [
   {
     id: 'buford', no: 1, name: 'Morning, 1 July', date: 'Wednesday 1 July 1863, about 7:30 in the morning', len: 21,
     light: sky(85, 31, Object.assign({}, MORNING, CLEAR)),
-    cam: [[0, -120, 62, -430, -300, -4, -545], [21, -168, 34, -452, -300, -4, -540]],
+    shots: [[[0, -176, 21, -448, -246, -1, -500], [9, -180, 23, -454, -256, -1, -508], [21, -170, 25, -446, -252, -2, -506]]],
     says: [
       [0, 'Cavalry on foot hold the ridges west of the town', 'General Buford’s Union horsemen fight dismounted; one man in four holds the horses.'],
       [10, 'Heth’s Confederate division comes down the Chambersburg Pike', 'Buford means to win time until the infantry arrives.'],
@@ -29,27 +29,27 @@ const SCENES = [
   {
     id: 'reynolds', no: 1, name: 'The First Corps arrives', date: 'Wednesday 1 July 1863, after 10 in the morning', len: 35,
     light: sky(118, 58, Object.assign({}, MORNING, CLEAR)),
-    cam: [[0, -170, 38, -410, -275, -3, -490], [14, -186, 33, -420, -285, -3, -492], [35, -160, 44, -470, -225, -3, -560]],
+    shots: [[[0, -208, 17, -430, -262, 1, -477], [11, -218, 14, -437, -266, 1, -480]], [[12, -160, 25, -490, -218, -1, -545], [35, -170, 19, -506, -222, -2, -556]]],
     says: [
       [0, 'The Union First Corps comes up at a run', 'The Iron Brigade, in black hats, goes straight into Herbst Woods.'],
-      [8, 'General Reynolds is killed at the edge of the woods', 'He led the Union left wing. Doubleday takes over the First Corps on the field.'],
-      [17, 'The fight for the unfinished railroad', 'The 6th Wisconsin and two New York regiments trap men of Davis’s brigade in the deep cut.'],
+      [6.5, 'General Reynolds is killed at the edge of the woods', 'He led the Union left wing. Doubleday takes over the First Corps on the field.'],
+      [12, 'The fight for the unfinished railroad', 'The 6th Wisconsin and two New York regiments trap men of Davis’s brigade in the deep cut.'],
     ],
   },
   {
     id: 'afternoon', no: 2, name: 'Afternoon, 1 July', date: 'Wednesday 1 July 1863, from about 2 to 4 in the afternoon', len: 42,
     light: sky(256, 46, Object.assign({}, AFTERNOON, HAZE)),
-    cam: [[0, -40, 70, -560, -150, -4, -700], [13, -8, 80, -545, 40, -4, -690], [25, 90, 75, -560, 190, -4, -700], [42, -130, 70, -330, -280, -4, -470]],
+    shots: [[[0, -82, 22, -636, -142, -1, -686], [15, -90, 18, -644, -144, -1, -686]], [[15, 136, 25, -668, 190, 0, -728], [28, 126, 23, -650, 176, 0, -706]], [[28, -206, 27, -388, -282, -1, -436], [42, -216, 21, -396, -284, -1, -436]]],
     says: [
       [0, 'Ewell’s Confederates attack from the north', 'Iverson’s North Carolinians walk into the fire of Union men lying behind a wall on Oak Ridge.'],
       [15, 'The Eleventh Corps is outflanked', 'Early’s division arrives on the Harrisburg Road and drives the line from Blocher’s Knoll.'],
-      [29, 'The western ridges are attacked again', 'The 26th North Carolina and the 24th Michigan each lose more than two men in three.'],
+      [28, 'The western ridges are attacked again', 'In and beside Herbst Woods the 26th North Carolina and the 24th Michigan each lose more than two men in three.'],
     ],
   },
   {
     id: 'retreat', no: 2, name: 'Retreat through the town', date: 'Wednesday 1 July 1863, after 4 in the afternoon', len: 30,
     light: sky(272, 33, Object.assign({}, AFTERNOON, HAZE)),
-    cam: [[0, 172, 64, -250, 85, 0, -400], [30, 176, 40, -140, 92, 0, -260]],
+    shots: [[[0, 100, 33, -196, 89, 1, -300], [13, 104, 29, -176, 91, 1, -270], [30, 158, 29, -132, 104, 2, -218]]],
     says: [
       [0, 'Both Union corps fall back through the streets', 'Several thousand men are captured, many of them in and around the town.'],
       [14, 'They rally on Cemetery Hill', 'General Hancock steadies the line there. Lee’s army holds the town.'],
@@ -58,7 +58,7 @@ const SCENES = [
   {
     id: 'left', no: 3, name: 'The Union left, 2 July', date: 'Thursday 2 July 1863, about 4 to 6:30 in the afternoon', len: 60,
     light: sky(284, 21, Object.assign({}, EVENING, LOW)),
-    cam: [[0, -205, 46, 560, -110, -4, 465], [16, -235, 44, 500, -120, -4, 440], [34, -262, 60, 430, -145, -4, 370], [60, -345, 62, 200, -225, -4, 262]],
+    shots: [[[0, -186, 21, 508, -124, 0, 464], [18, -178, 17, 500, -118, 0, 464]], [[18, -198, 33, 350, -138, -1, 390], [38, -190, 27, 344, -134, -1, 384]], [[38, -340, 29, 186, -292, 0, 246], [50, -296, 24, 198, -238, 0, 250], [60, -288, 23, 200, -220, 0, 252]]],
     says: [
       [0, 'Longstreet attacks the Union left', 'Hood’s division strikes first, at the boulders of Devil’s Den. Hood is badly wounded early on.'],
       [18, 'The Wheatfield changes hands again and again', 'Brigade after brigade goes in from both sides.'],
@@ -68,17 +68,17 @@ const SCENES = [
   {
     id: 'roundtop', no: 4, name: 'Little Round Top, 2 July', date: 'Thursday 2 July 1863, early evening', len: 42,
     light: sky(288, 15, Object.assign({}, EVENING, LOW)),
-    cam: [[0, -108, 34, 520, -18, 4, 503], [16, -92, 33, 548, -14, 5, 508], [26, -46, 32, 598, 0, 5, 540], [42, -30, 30, 604, 2, 4, 548]],
+    shots: [[[0, -82, 23, 522, -22, 5, 503], [24, -68, 19, 506, -14, 6, 491]], [[24, -22, 23, 572, 8, 4, 532], [42, -10, 21, 576, 6, 4, 538]]],
     says: [
       [0, 'Four regiments hold the end of the Union line', 'Colonel Vincent’s brigade reached Little Round Top minutes before the Alabamians and Texans.'],
-      [13, 'The 140th New York runs over the crest', 'Colonel O’Rorke is killed at its head. Vincent is mortally wounded.'],
-      [25, 'The 20th Maine charges with the bayonet', 'Almost out of cartridges, Chamberlain’s men swing downhill like a door.'],
+      [10, 'The 140th New York runs over the crest', 'Colonel O’Rorke is killed at its head. Vincent is mortally wounded.'],
+      [24, 'The 20th Maine charges with the bayonet', 'Almost out of cartridges, Chamberlain’s men swing downhill like a door.'],
     ],
   },
   {
     id: 'hills', no: 5, name: 'The hills at dusk, 2 July', date: 'Thursday 2 July 1863, between 7 and 9 in the evening', len: 32, works: true,
     light: sky(297, 9, Object.assign({}, NIGHTFALL, DUSK)),
-    cam: [[0, 250, 46, -285, 150, 3, -196], [13, 262, 40, -262, 160, 2, -196], [32, 382, 44, -205, 298, 2, -116]],
+    shots: [[[0, 208, 23, -264, 158, 3, -206], [15, 196, 20, -258, 154, 3, -204]], [[15, 356, 25, -186, 298, 2, -124], [32, 354, 21, -158, 298, 2, -108]]],
     says: [
       [0, 'Early’s men reach the guns on Cemetery Hill', 'Louisianans and North Carolinians climb the slope at nightfall and are driven off.'],
       [15, 'Johnson’s division attacks Culp’s Hill', 'Greene’s New Yorkers hold the crest behind walls of logs and earth.'],
@@ -87,7 +87,7 @@ const SCENES = [
   {
     id: 'culps', no: 5, name: 'Culp’s Hill, 3 July', date: 'Friday 3 July 1863, morning', len: 18, works: true,
     light: sky(100, 44, Object.assign({}, MORNING, CLEAR)),
-    cam: [[0, 386, 46, -178, 300, 1, -96], [18, 398, 42, -120, 312, 0, -62]],
+    shots: [[[0, 364, 24, -48, 312, 0, -92], [9, 360, 21, -54, 310, 0, -92]], [[9, 398, 22, 16, 350, 0, -26], [18, 392, 18, 12, 348, 0, -28]]],
     says: [
       [0, 'The fight for Culp’s Hill starts again before sunrise', 'Union troops take back the lower trenches lost in the night.'],
       [9, 'By about 11 it is over', 'Both ends of the Union line have held. Lee now turns to its centre.'],
@@ -102,25 +102,30 @@ const sceneAt = t => {
 };
 const FADE = 0.8;
 const darkAt = t => {
-  // how dark the picture is, 0..1: it fades out and in between scenes
+  // how dark the picture is, 0..1: it fades out and in between scenes, and dips between two shots of one scene
   const i = sceneAt(t),
     s = SCENES[i],
     a = t - s.from,
     b = s.len - a;
-  return 1 - Math.min(i ? clamp((a - 0.05) / FADE, 0, 1) : 1, i < SCENES.length - 1 ? clamp((b - 0.05) / FADE, 0, 1) : 1);
+  let light = Math.min(i ? clamp((a - 0.05) / FADE, 0, 1) : 1, i < SCENES.length - 1 ? clamp((b - 0.05) / FADE, 0, 1) : 1);
+  for (let k = 1; k < s.shots.length; k++) light = Math.min(light, clamp((Math.abs(a - s.shots[k][0][0]) - 0.05) / 0.5, 0, 1));
+  return 1 - light;
 };
 function cameraAt(t, tall, pos, tgt) {
-  // one slow, smooth move per scene; narrow screens stand further back
+  // slow, smooth moves; narrow screens stand further back
   const s = SCENES[sceneAt(t)],
-    a = t - s.from,
-    C = s.cam;
+    a = t - s.from;
+  let n = s.shots.length - 1;
+  while (n > 0 && a < s.shots[n][0][0]) n--;
+  const C = s.shots[n];
   let i = 0;
   while (i < C.length - 2 && a > C[i + 1][0]) i++;
   const p = C[i],
     q = C[i + 1],
     u = smooth(clamp((a - p[0]) / (q[0] - p[0]), 0, 1)),
     v = [1, 2, 3, 4, 5, 6].map(k => lerp(p[k], q[k], u)),
-    f = tall ? 1.45 : 1;
-  tgt.set(v[3], v[4], v[5]);
-  pos.set(v[3] + (v[0] - v[3]) * f, v[4] + (v[1] - v[4]) * f, v[5] + (v[2] - v[5]) * f);
+    f = tall ? 1.35 : 1,
+    g = groundY(v[3], v[5]); // heights are measured from the ground the camera looks at
+  tgt.set(v[3], g + 1, v[5]);
+  pos.set(v[3] + (v[0] - v[3]) * f, g + (v[1] - v[4]) * f, v[5] + (v[2] - v[5]) * f);
 }

@@ -109,6 +109,7 @@ function buildWoods(scene, small) {
           !nearHouse(a, b, 2.4) &&
           lineDist(a, b, RAILBED.pts) > 3
         ) {
+          if (THINNED.some(([p, q, m, n]) => ((a - p) / m) ** 2 + ((b - q) / n) ** 2 < 1) && Math.floor(a * 7 + b * 13) % 6) continue;
           all++;
           // in the way of soldiers? then a step or two aside, between their lanes, if there is room
           const at = [
