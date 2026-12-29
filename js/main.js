@@ -1,0 +1,325 @@
+// Puts the model together, runs the clock, the camera and the buttons.
+'use strict';
+(function () {
+  const $ = id => document.getElementById(id),
+    msg = $('msg'),
+    Q = location.search,
+    arg = k => {
+      const m = Q.match(new RegExp('[?&]' + k + '(?:=([\\w.]+))?(?:&|$)'));
+      return m ? m[1] || '1' : null;
+    };
+  if (!window.THREE || !THREE.OrbitControls) {
+    msg.textContent = 'Could not load the 3D library. Check your connection and reload.';
+    return;
+  }
+  function init() {
+    const stage = $('stage'),
+      renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }),
+      touch = matchMedia('(pointer: coarse)').matches,
+      small = touch || Math.min(innerWidth, innerHeight) < 500,
+      calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let ratio = Math.min(devicePixelRatio || 1, 1.5);
+    renderer.setPixelRatio(ratio);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stage.appendChild(renderer.domElement);
+    const scene = new THREE.Scene(),
+      camera = new THREE.PerspectiveCamera(34, 1, 0.5, 1600);
+    scene.fog = new THREE.Fog(0xa9b2b6, 160, 900);
+    const env = makeEnv(renderer, LIGHT);
+    scene.environment = env;
+    const sky = makeSky(scene),
+      L = makeLights(scene, small);
+    setSky(sky.material.uniforms, LIGHT);
+    scene.fog.color.setHex(LIGHT.fog);
+    L.sun.intensity = LIGHT.sun;
+    L.sun.color.setHex(LIGHT.sunC);
+    L.hemi.intensity = LIGHT.hemi;
+    L.hemi.color.setHex(LIGHT.sky);
+    L.hemi.groundColor.setHex(LIGHT.gnd);
+    L.fill.intensity = LIGHT.fill;
+    buildTerrain(scene, small);
+    const kit = new Kit(true);
+    buildFences(kit);
+    buildFarm(kit);
+    kit.build(scene, '');
+    buildWalls(scene);
+    buildTrees(scene);
+    buildGrass(scene, small);
+    const guns = buildGuns(scene);
+    const test = arg('stress'),
+      units = test ? stressUnits(+test > 1 ? +test : 3000) : allUnits(),
+      army = buildArmy(scene, units),
+      smoke = makeSmoke(scene, test ? [] : shotsOf(units), small);
+    scene.traverse(o => {
+      const m = o.material;
+      if (m && m.envMapIntensity !== undefined) m.envMapIntensity = LIGHT.env;
+    });
+    // shadows of everything that stands still are drawn once; only soldiers and guns cast new ones
+    const movers = [];
+    scene.traverse(o => {
+      if (o.userData.casts) movers.push(o);
+    });
+    L.city.shadow.autoUpdate = false;
+    function bake() {
+      const to = new THREE.WebGLRenderTarget(4, 4),
+        c = new THREE.PerspectiveCamera(30, 1, 1, 10);
+      c.position.set(0, 900, 0);
+      c.updateMatrixWorld();
+      movers.forEach(m => {
+        m.castShadow = false;
+      });
+      L.city.shadow.needsUpdate = true;
+      renderer.setRenderTarget(to);
+      renderer.render(scene, c);
+      renderer.setRenderTarget(null);
+      to.dispose();
+      movers.forEach(m => {
+        m.castShadow = true;
+      });
+    }
+    let look = null;
+    try {
+      look = makeLook(renderer, scene, camera, small);
+      look.LOOK.sat = 1.0;
+      look.u.sat.value = 1.04;
+      look.u.contrast.value = 0.24;
+      look.u.exposure.value = 0.8;
+      if (arg('plain')) look.set(false);
+    } catch (e) {
+      console.warn('film look off:', e.message);
+      look = null;
+    }
+    const controls = new THREE.OrbitControls(camera, renderer.domElement);
+    Object.assign(controls, {
+      enableDamping: true,
+      dampingFactor: 0.08,
+      screenSpacePanning: false,
+      minDistance: 6,
+      maxDistance: 420,
+      maxPolarAngle: 1.5,
+    });
+    const tall = () => innerWidth < innerHeight,
+      V = k => {
+        const v = VIEWS[k][tall() ? 'tall' : 'wide'];
+        return { pos: new THREE.Vector3(...v.pos), tgt: new THREE.Vector3(...v.tgt) };
+      };
+    let fly = null,
+      spin = false,
+      speed = 1,
+      playing = !calm && !arg('t'),
+      clock = arg('t') ? +arg('t') : calm ? 33 : 0,
+      dirty = true,
+      drawn = '',
+      lost = false;
+    const start = V(VIEWS[arg('view')] ? arg('view') : 'hero');
+    camera.position.copy(start.pos);
+    controls.target.copy(start.tgt);
+    controls.update();
+    const goTo = v => {
+      if (calm) {
+        camera.position.copy(v.pos);
+        controls.target.copy(v.tgt);
+        return;
+      }
+      fly = { u: 0, p0: camera.position.clone(), t0: controls.target.clone(), v };
+    };
+    function fit() {
+      const w = stage.clientWidth || innerWidth,
+        h = stage.clientHeight || innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.fov = w < h ? 53 : 34;
+      camera.setViewOffset(w, h, 0, h * (h < 480 ? 0.03 : 0.1), w, h);
+      if (look) look.setSize();
+      dirty = true;
+    }
+    fit();
+    addEventListener('resize', fit);
+    // buttons, menu, time bar
+    const bar = $('time'),
+      chips = $('chips'),
+      burger = $('burger'),
+      bPlay = $('bPlay'),
+      bRot = $('bRot'),
+      bSpeed = $('bSpeed');
+    bar.max = END;
+    $('date').textContent = SCENES[0].date;
+    let beat = -1;
+    const setPlay = v => {
+      playing = v;
+      bPlay.textContent = v ? 'Pause' : clock >= END ? 'Again' : 'Play';
+    };
+    bPlay.onclick = () => {
+      if (!playing && clock >= END) clock = 0;
+      setPlay(!playing);
+      dirty = true;
+    };
+    bRot.onclick = () => {
+      spin = !spin;
+      bRot.setAttribute('aria-pressed', spin);
+    };
+    bSpeed.onclick = () => {
+      speed = speed === 1 ? 0.5 : speed === 0.5 ? 2 : 1;
+      bSpeed.innerHTML = `<span>Speed </span>${speed === 0.5 ? '½' : speed}×`;
+      bSpeed.setAttribute('aria-label', `Speed ${speed} times`);
+    };
+    chips.innerHTML =
+      Object.entries(VIEWS)
+        .map(([k, v]) => `<button data-v="${k}">${v.name}</button>`)
+        .join('') + `<p class="about">Figures are representative: each soldier here stands for about fifteen. Distances are shortened.</p>`;
+    const menu = open => {
+      chips.hidden = !open;
+      burger.setAttribute('aria-expanded', open);
+    };
+    burger.onclick = () => menu(chips.hidden);
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape') menu(false);
+    });
+    chips.onclick = e => {
+      const b = e.target.closest('button');
+      if (b) {
+        goTo(V(b.dataset.v));
+        menu(false);
+      }
+    };
+    bar.addEventListener('input', () => {
+      clock = +bar.value;
+      setPlay(false);
+      dirty = true;
+    });
+    // a drag takes the camera; a tap flies to the spot and shows its name
+    const el = renderer.domElement,
+      touchy = makeTap({
+        el,
+        camera,
+        controls,
+        army,
+        goTo,
+        tall,
+        menu,
+        test,
+        clock: () => clock,
+        take: () => {
+          fly = null;
+        },
+      });
+    const quality = makeQuality({ renderer, L, look, smoke, small, fit, ratio, fixed: !!arg('fixed') });
+    function set(t) {
+      clock = clamp(t, 0, END);
+      bar.value = clock;
+      bar.style.setProperty('--p', ((clock / END) * 100).toFixed(2) + '%');
+      const b = beatAt(clock);
+      if (b !== beat) {
+        beat = b;
+        $('beat').textContent = BEATS[b][1];
+        $('why').textContent = BEATS[b][2];
+      }
+    }
+    function draw(dt) {
+      const dist = camera.position.distanceTo(controls.target);
+      L.follow(controls.target, dist);
+      scene.fog.near = 160 + Math.max(0, dist - 135);
+      scene.fog.far = scene.fog.near + 700;
+      army.update(clock, camera, quality.reach() * (camera.fov < 40 ? 1 : 0.65));
+      guns.update(clock);
+      smoke.update(clock);
+      if (look) look.render(dt || 0);
+      else renderer.render(scene, camera);
+    }
+    function floor() {
+      const p = camera.position,
+        inT = p.x > TABLE.x0 && p.x < TABLE.x1 && p.z > TABLE.z0 && p.z < TABLE.z1,
+        g = inT ? groundY(p.x, p.z) + 1.2 : TABLE.base + 1;
+      if (p.y < g) p.y = g;
+    }
+    let last = performance.now();
+    document.addEventListener('visibilitychange', () => {
+      last = performance.now();
+      quality.pause();
+    });
+    function frame() {
+      requestAnimationFrame(frame);
+      const now = performance.now(),
+        raw = (now - last) / 1000,
+        dt = Math.min(0.1, raw);
+      last = now;
+      if (document.hidden || lost || window.__hold) return;
+      quality.watch(raw, dt, playing);
+      if (playing) {
+        set(clock + dt * speed);
+        if (clock >= END) setPlay(false);
+      } else if (dirty) set(clock);
+      if (fly) {
+        fly.u = Math.min(1, fly.u + dt / 1.6);
+        const k = smooth(fly.u);
+        camera.position.lerpVectors(fly.p0, fly.v.pos, k);
+        controls.target.lerpVectors(fly.t0, fly.v.tgt, k);
+        if (fly.u >= 1) fly = null;
+      } else if (spin) {
+        const o = camera.position
+          .clone()
+          .sub(controls.target)
+          .applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.12);
+        camera.position.copy(controls.target).add(o);
+      }
+      controls.update();
+      floor();
+      touchy.placeTag();
+      const p = camera.position,
+        q = camera.quaternion,
+        key = [clock, p.x, p.y, p.z, q.x, q.y, q.z, quality.level(), camera.aspect].map(v => v.toFixed(4)).join();
+      if (key === drawn && !dirty) return;
+      drawn = key;
+      dirty = false;
+      draw(dt);
+      window.__frames = (window.__frames || 0) + 1;
+    }
+    el.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      lost = true;
+      msg.hidden = false;
+      msg.textContent = 'The 3D view stopped. Reload the page to bring it back.';
+    });
+    setPlay(playing);
+    set(clock);
+    army.update(clock, camera, quality.reach());
+    bake();
+    msg.textContent = '';
+    msg.hidden = true;
+    msg.style.display = 'none';
+    frame();
+    window.__g = {
+      army,
+      units,
+      renderer,
+      scene,
+      camera,
+      controls,
+      set,
+      draw,
+      V,
+      L,
+      look,
+      smoke,
+      tap: touchy.tap,
+      level: quality.level,
+      pause: () => setPlay(false),
+      clock: () => clock,
+      playing: () => playing,
+      goTo: k => {
+        const v = V(k);
+        fly = null;
+        camera.position.copy(v.pos);
+        controls.target.copy(v.tgt);
+        controls.update();
+      },
+    };
+  }
+  try {
+    init();
+  } catch (e) {
+    console.error(e);
+    msg.textContent = '3D view could not start on this device: ' + e.message;
+  }
+})();

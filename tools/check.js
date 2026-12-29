@@ -1,0 +1,163 @@
+// node tools/check.js rules      errors and automatic checks on every figure (these three are independent)
+// node tools/check.js picture    same picture by playing, jumping and going back; nothing drawn while paused
+// node tools/check.js time       frame times, laptop size (run this one alone, or the numbers mean nothing)
+// node tools/check.js stress     3,000 moving figures at laptop and phone size
+// node tools/check.js shot NAME "?view=hero&t=33" [phone|side]   one picture into tools/shots/
+'use strict';
+const { spawn } = require('child_process'),
+  fs = require('fs'),
+  os = require('os'),
+  path = require('path');
+const root = path.resolve(__dirname, '..'),
+  CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gb-'));
+const SIZE = { laptop: [1440, 900, 1.5, false], phone: [390, 844, 3, true], side: [844, 390, 3, true], shot: [900, 600, 1, false] };
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function main() {
+  const [mode = 'all', a, b, c] = process.argv.slice(2),
+    port = 9400 + (process.pid % 500),
+    chrome = spawn(
+      CHROME,
+      [
+        '--headless=new',
+        '--remote-debugging-port=' + port,
+        '--user-data-dir=' + dir,
+        '--no-first-run',
+        '--use-angle=metal',
+        '--enable-gpu',
+        '--allow-file-access-from-files',
+        'about:blank',
+      ],
+      { stdio: 'ignore' },
+    );
+  let bad = 0;
+  try {
+    let tab;
+    for (let i = 0; i < 60 && !tab; i++) {
+      await wait(200);
+      try {
+        tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page');
+      } catch (e) {}
+    }
+    const ws = new WebSocket(tab.webSocketDebuggerUrl),
+      open = new Map();
+    await new Promise(r => {
+      ws.onopen = r;
+    });
+    let id = 0;
+    const errs = [];
+    const send = (method, params) =>
+      new Promise(r => {
+        open.set(++id, r);
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+    ws.onmessage = e => {
+      const m = JSON.parse(e.data);
+      if (m.id) {
+        open.get(m.id)(m.result || m.error);
+        return;
+      }
+      if (m.method === 'Runtime.exceptionThrown')
+        errs.push((m.params.exceptionDetails.exception || {}).description || m.params.exceptionDetails.text);
+      if (m.method === 'Runtime.consoleAPICalled' && /error|warning/.test(m.params.type))
+        errs.push(m.params.args.map(q => q.value || q.description).join(' '));
+      if (m.method === 'Log.entryAdded' && m.params.entry.level === 'error') errs.push(m.params.entry.text);
+    };
+    const run = async x => {
+      const r = await send('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true });
+      if (r.exceptionDetails) errs.push('check: ' + (r.exceptionDetails.exception || {}).description);
+      return r.result && r.result.value;
+    };
+    await send('Runtime.enable');
+    await send('Log.enable');
+    await send('Page.enable');
+    const load = async (size, q) => {
+      const [w, h, d, mob] = SIZE[size];
+      await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: d, mobile: mob });
+      await send('Emulation.setTouchEmulationEnabled', { enabled: mob });
+      await send('Page.navigate', { url: 'file://' + root + '/index.html' + q });
+      for (let i = 0; i < 100; i++) {
+        await wait(200);
+        if ((await run('!!window.__g')) || errs.length) break;
+      }
+      await wait(600);
+    };
+    const report = () => {
+        errs.splice(0).forEach(e => {
+          bad++;
+          console.log('ERROR ' + String(e).slice(0, 600));
+        });
+      },
+      checks = fs.readFileSync(path.join(__dirname, 'checks.js'), 'utf8');
+    if (mode === 'shot') {
+      await load(c || 'shot', b + (b.includes('?') ? '&' : '?') + 'fixed');
+      await run('window.__g && document.getElementById("hint").classList.add("gone")');
+      await wait(900);
+      const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 80, captureBeyondViewport: false });
+      fs.mkdirSync(path.join(__dirname, 'shots'), { recursive: true });
+      fs.writeFileSync(path.join(__dirname, 'shots', a + '.jpg'), Buffer.from(r.data, 'base64'));
+    } else if (mode === 'stress') {
+      for (const [size, n] of [
+        ['laptop', 3000],
+        ['phone', 1200],
+        ['phone', 3000],
+      ]) {
+        await load(size, '?fixed&stress=' + n);
+        report();
+        await run(checks + ';window.__hold = true');
+        if (size === 'laptop')
+          console.log(
+            await run(
+              '(g => { const x = g.getExtension("WEBGL_debug_renderer_info"); return x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : "?"; })(__g.renderer.getContext())',
+            ),
+          );
+        for (const v of ['top', 'hero', 'wall']) console.log(size, n, await run(`timeFrames('${v}', 60)`));
+      }
+    } else {
+      await load('laptop', '?fixed');
+      report();
+      await run(checks + ';window.__hold = true');
+      if (mode === 'rules' || mode === 'all') {
+        const r = await run('runChecks()'),
+          kinds = {};
+        if (r) {
+          console.log(r.info);
+          for (const f of r.fails) {
+            bad++;
+            const k = f.split(':')[0];
+            kinds[k] = (kinds[k] || 0) + 1;
+            if (kinds[k] <= 6) console.log('FAIL ' + f);
+          }
+          for (const k in kinds) console.log(`${k}: ${kinds[k]} in all`);
+        }
+      }
+      if (mode === 'picture' || mode === 'all') {
+        ((await run('samePicture()')) || ['picture: no answer']).forEach(f => {
+          bad++;
+          console.log('FAIL ' + f);
+        });
+        const at = await run('__g.goTo("hero"); __g.set(33); __g.draw(0); __g.tap(innerWidth / 2, innerHeight * .45)');
+        if (!at) { bad++; console.log('FAIL tap: nothing found under a tap'); } else console.log('tap names: ' + at);
+        await run('__g.pause(); window.__hold = false');
+        await wait(2500);
+        const f0 = await run('window.__frames');
+        await wait(700);
+        if ((await run('window.__frames')) !== f0) {
+          bad++;
+          console.log('FAIL idle: still drawing while paused');
+        }
+      }
+      if (mode === 'time' || mode === 'all') console.log(await run("timeFrames('hero', 40)"));
+    }
+    report();
+    if (mode !== 'shot') console.log(bad ? bad + ' problem(s)' : 'all clear');
+  } finally {
+    chrome.kill();
+    await wait(300);
+    try {
+      fs.rmSync(dir, { recursive: true, force: true });
+    } catch (e) {}
+  }
+  process.exit(bad ? 1 : 0);
+}
+main();

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gettysburg, July 1863</title>
+<meta name="description" content="A tabletop model of the Battle of Gettysburg, 1 to 3 July 1863.">
+<meta name="theme-color" content="#0c0f16">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* A museum model in a dark room: the 3D scene is the page, the controls stay small and quiet around it. */
+:root{color-scheme:dark;--bg:#0c0f16;--ink:#f3eee2;--mut:#b4b8c2;--acc:#e0ac45;--panel:#151a24eb;--line:#ffffff26}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#msg{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut);pointer-events:none;padding:24px;text-align:center;z-index:9}
+.hud{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:5;pointer-events:none;max-width:calc(100% - 32px)}
+.hud::before{content:'';position:fixed;left:0;right:0;top:0;height:96px;z-index:-1;background:linear-gradient(#0b101cb8,#0b101c66 55%,#0b101c00)}
+.top{display:flex;align-items:center;gap:12px;text-shadow:0 1px 10px #000c}
+h1{font:600 25px/1.05 Alegreya,Georgia,serif;margin:0}
+.top p{margin:3px 0 0;color:#e9e6de;font-size:15px;text-shadow:0 0 3px #000c,0 1px 8px #000c}
+.top>div{padding-right:60px}
+.burger{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);display:grid;place-content:center;gap:4px;cursor:pointer;padding:0}
+.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--ink)}
+.chips{pointer-events:auto;display:flex;flex-direction:column;gap:2px;margin-top:8px;padding:6px;width:270px;max-height:calc(100dvh - 90px);overflow-y:auto;border-radius:12px;background:#1a202d;border:1px solid var(--line);box-shadow:0 10px 30px #0008}
+.chips[hidden]{display:none}
+.chips button{text-align:left;min-height:44px;padding:0 14px;border-radius:8px;border:0;background:none;color:var(--ink);font:inherit;cursor:pointer}
+.chips button:hover{background:#ffffff14}
+.chips .about{margin:6px 0 0;padding:12px 14px 10px;border-top:1px solid var(--line);font-size:15px;line-height:1.4;color:var(--ink)}
+.chips button[aria-pressed=true]{background:var(--ink);color:#151a24}
+.bar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:8px;justify-content:center;width:max-content;max-width:calc(100% - 20px);z-index:4}
+.bar button{min-height:44px;padding:0 17px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;white-space:nowrap}
+.bar button:hover{border-color:#ffffff55}
+.bar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
+.cap{min-height:46px;margin:6px 4px 2px;text-align:center}
+.cap p{margin:0;line-height:1.3;text-wrap:balance}
+#beat{font-size:17px;font-weight:700}
+#why{font-size:16px}
+.sound{position:fixed;right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;z-index:5}
+.sound[hidden]{display:none}
+.lang{top:calc(max(14px,env(safe-area-inset-top)) + 52px);font:700 16px/1 "Alegreya Sans",system-ui,sans-serif}
+.sound .waves,.sound[aria-pressed=true] .cross{display:none}
+.sound[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
+.sound[aria-pressed=true] .waves{display:inline}
+.tag{position:fixed;left:0;top:0;padding:6px 12px;border-radius:9px;background:#1a202d;border:1px solid var(--line);font-size:16px;font-weight:500;white-space:nowrap;pointer-events:none;z-index:3}
+.tag[hidden]{display:none}
+.clock{position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 52px);transform:translateX(-50%);width:min(720px,calc(100% - 24px));padding:4px 18px 4px;border-radius:16px;background:var(--panel);border:1px solid var(--line);z-index:4}
+.marks{position:relative;height:36px;margin:0 9px}
+.marks button{position:absolute;top:0;width:36px;height:36px;margin-left:-18px;padding:0;border:0;border-radius:18px;background:none;color:var(--mut);font-family:inherit;font-size:17px;font-weight:600;line-height:1;cursor:pointer}
+.marks button::after{content:'';position:absolute;inset:-5px -1px -3px}
+.marks button:hover{background:#ffffff14;color:var(--ink)}
+.marks button[aria-pressed=true]{background:var(--acc);color:#1c1508}
+#time{--p:0%;-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:0;background:none;cursor:pointer;touch-action:none}
+#time::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--p),#ffffff33 var(--p))}
+#time::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--acc) var(--p),#ffffff33 var(--p))}
+#time::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7.5px;border-radius:50%;background:var(--ink);border:0;box-shadow:0 1px 5px #0009}
+#time::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ink);border:0}
+#time:focus-visible{outline:2px solid var(--acc);outline-offset:1px;border-radius:8px}
+#bPlay{min-width:78px}#bSpeed{min-width:104px}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.hint{text-wrap:balance;position:fixed;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 206px);transform:translateX(-50%);margin:0;padding:7px 14px;border-radius:16px;background:var(--panel);color:var(--mut);font-size:14px;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;transition:opacity .8s}
+.hint.gone{opacity:0}
+@media (max-width:480px){.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 238px)}.cap{min-height:80px;display:grid;align-content:center}#beat,#why{font-size:15.5px}#bSpeed span{display:none}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:48px}}
+@media (max-width:480px) and (orientation:portrait){.bar{flex-wrap:wrap;width:calc(100% - 24px)}#bTour{flex:1 0 100%;font-size:17px;font-weight:700}.bar button:not(#bTour){flex:1 1 auto}.clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 102px)}.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 288px)}}
+@media (max-width:360px){h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
+@media (prefers-reduced-motion:reduce){.hint{transition:none}}
+/* a phone on its side: caption at the top, time and buttons in one row, so the scene stays in view */
+@media (max-height:480px) and (orientation:landscape){
+.top p{font-size:13px}h1{font-size:18px;white-space:nowrap}.top>div{padding:0}.top{gap:10px}
+.lang{top:max(14px,env(safe-area-inset-top));right:calc(max(16px,env(safe-area-inset-right)) + 52px)}
+.cap{position:fixed;top:max(8px,env(safe-area-inset-top));left:calc(max(16px,env(safe-area-inset-left)) + 252px);right:calc(max(16px,env(safe-area-inset-right)) + 112px);margin:0;padding:6px 12px;min-height:0;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+#beat{font-size:15px}#why{font-size:14px}
+.clock{z-index:6;left:max(12px,env(safe-area-inset-left));transform:none;bottom:max(8px,env(safe-area-inset-bottom));width:calc(100% - 388px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:0 12px 2px;border-radius:14px}
+.marks{height:34px}.marks button{height:34px;width:34px;margin-left:-17px;font-size:16px}#time{height:24px}
+.bar{left:auto;right:max(12px,env(safe-area-inset-right));transform:none;bottom:max(16px,env(safe-area-inset-bottom));gap:5px;max-width:360px}
+.bar button{padding:0 11px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:44px}#bSpeed span{display:none}
+.hud:has(#chips:not([hidden])){z-index:7}.hint{bottom:90px}
+}
+</style>
+</head>
+<body>
+<div id="msg">Setting out the field…</div>
+<div id="stage"></div>
+<div class="hud">
+  <div class="top">
+    <button id="burger" class="burger" aria-label="Views and about" aria-expanded="false" aria-controls="chips"><span></span><span></span><span></span></button>
+    <div><h1>Gettysburg, July 1863</h1><p id="date"></p></div>
+  </div>
+  <nav id="chips" class="chips" aria-label="Views" hidden></nav>
+</div>
+<p id="hint" class="hint">Tap a place to go there. Drag to turn, pinch or scroll to zoom</p>
+<div id="tag" class="tag" role="status" hidden></div>
+<div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><input id="time" type="range" min="0" max="45" step="0.05" value="0" aria-label="Time"></div>
+<div class="bar"><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/core.js"></script>
+<script src="js/look.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/sky.js"></script>
+<script src="js/units.js"></script>
+<script src="js/story.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/pose.js"></script>
+<script src="js/body.js"></script>
+<script src="js/kinds.js"></script>
+<script src="js/orders.js"></script>
+<script src="js/army.js"></script>
+<script src="js/field.js"></script>
+<script src="js/smoke.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
