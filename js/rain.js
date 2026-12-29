@@ -1,7 +1,7 @@
 // Rain: streaks in a box that travels with the camera. Where each drop is depends on the clock and the camera alone.
 'use strict';
 function makeRain(scene, small) {
-  const N = small ? 1500 : 3200,
+  const N = small ? 2200 : 5000,
     r = rng(704),
     P = new Float32Array(N * 6),
     E = new Float32Array(N * 2);
@@ -23,7 +23,7 @@ function makeRain(scene, small) {
       vec3 p = mod(position * box + fall * uT - uEye, box) - box * .5 + uEye;
       p -= fall * .035 * end; vec4 v = viewMatrix * vec4(p, 1.); vA = (1. - end * .8) * smoothstep(36., 12., -v.z) * smoothstep(1.5, 5., -v.z);
       gl_Position = projectionMatrix * v; }`,
-    fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(.74, .79, .84, vA * .34); }`,
+    fragmentShader: `varying float vA; void main(){ gl_FragColor = vec4(.74, .79, .84, vA * .5); }`,
   });
   const o = new THREE.LineSegments(g, m);
   o.frustumCulled = false;

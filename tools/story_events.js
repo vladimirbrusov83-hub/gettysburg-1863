@@ -120,6 +120,8 @@ window.storyTaps = function () {
   if (__g.following() || b.hidden) out.push('FAIL story: a drag does not let go of the story');
   marks[2].click();
   if (!__g.following() || sceneAt(__g.clock()) !== 4) out.push('FAIL story: scene number 3 does not lead to scene 3');
+  const at = [...marks].map(m => parseFloat(m.style.left));
+  if (at.some((x, i) => i && x - at[i - 1] < 10.5) || at[at.length - 1] > 100) out.push('FAIL story: scene numbers touch on a phone');
   if (marks.length !== 7) out.push('FAIL story: ' + marks.length + ' scene numbers');
   if (!out.length) out.push('taps, dragging and scene numbers work');
   return out;

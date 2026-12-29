@@ -259,7 +259,8 @@
         if (marks.length >= s.no) return;
         const b = document.createElement('button');
         b.textContent = s.no;
-        b.style.left = (s.from / END) * 100 + '%';
+        const at = Math.max((s.from / END) * 100, marks.length ? parseFloat(marks[marks.length - 1].style.left) + 10.9 : 0); // never on top of each other on a phone
+        b.style.left = at + '%';
         b.title = s.name;
         b.setAttribute('aria-label', `Scene ${s.no}: ${s.name}`);
         b.onclick = () => {

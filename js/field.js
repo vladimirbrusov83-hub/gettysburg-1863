@@ -80,7 +80,7 @@ function buildFences(kit) {
     }
   };
   worm(-99, 47, fenceX(47, -1) - 1, 47);
-  worm(3, 76, 30, 76);
+  worm(3, 76, 17, 76);
   worm(43, 76, 60, 76);
   worm(20, -61, 20, -28);
   worm(-99, -30, fenceX(-30, -1) - 1, -30);

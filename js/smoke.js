@@ -24,11 +24,11 @@ function makeSmoke(scene, shots, guns, close) {
         z = g.z + q * 2.1,
         y = groundY(g.x, g.z) + 1.2;
       puff(t, x, y, z, f * 0.4, q * 0.4, near ? 1 : 1.5, 0.12, 1);
-      for (let i = 0; i < (near ? 16 : 7); i++) {
+      for (let i = 0; i < (near ? 16 : 8); i++) {
         const v = r.r(1, 8),
           w = r.r(-1.3, 1.3),
           k = near ? 1 : 1.5;
-        puff(t + i * 0.012, x, y + r.r(-0.1, 0.2), z, f * v - q * w, q * v + f * w, r.r(1.0, 2.1) * k, r.r(6, 10), 0);
+        puff(t + i * 0.012, x, y + r.r(-0.1, 0.2), z, f * v - q * w, q * v + f * w, r.r(1.0, 2.1) * k, near ? r.r(6, 10) : r.r(11, 18), 0);
       }
       for (let i = 0; i < (ACTION ? 9 : 0); i++) {
         // canister striking the ground

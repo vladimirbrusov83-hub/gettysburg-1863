@@ -148,7 +148,7 @@ function fieldUnits() {
         };
       Object.assign(b, {
         napoleon: nap === '1',
-        first: signal ? 2 : from + r.r(0, 9),
+        first: signal ? 2 : from + r.r(0, 5),
         every: r.r(8.5, 13),
         last: NOON - 1,
         team: true,
