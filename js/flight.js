@@ -1,5 +1,18 @@
 // The story's camera: slow moves within a shot, and flights like a drone's from one shot or scene to the next. All worked out from the clock.
 'use strict';
+const VIA = {
+  // half way between two scenes: [metres up, metres to the side, tilt], looking down on empty fields while the armies change
+  reynolds: [45, 50, -1.2],
+  afternoon: [45, -50, -1.2],
+  retreat: [45, 0, -1.2],
+  left: [80, 0, -1.2],
+  roundtop: [60, 150, -0.7],
+  hills: [100, 0, -1],
+  culps: [80, -150, -0.7],
+  cannonade: [60, -100, -0.85],
+  charge: [45, 0, -1],
+  rain: [80, 0, -1],
+};
 const HOVER = 1.5; // a flight between scenes begins and ends this many seconds inside them; the rest is time added between the two
 const seat = (s, n, end) => {
     const C = s.shots[n];
@@ -9,7 +22,8 @@ const seat = (s, n, end) => {
 SCENES.forEach((s, i) => {
   // from: when the scene's own clock is at 0. at: when its people take the place of the last scene's, in the middle of the flight
   const w = SCENES[i - 1];
-  s.fly = w ? clamp(4 + apart(seat(w, w.shots.length - 1, true), seat(s, 0)) / 140, 5, 8.5) : 0;
+  s.fly = w ? clamp(4 + apart(seat(w, w.shots.length - 1, true), seat(s, 0)) / 110, 5, 10) : 0;
+  s.via = VIA[s.id];
   s.gap = w ? s.fly - 2 * HOVER : 0;
   s.from = w ? w.from + w.len + s.gap : 0;
   s.at = s.from - s.gap / 2;
@@ -63,17 +77,18 @@ function poseOf(x, y, z, tx, ty, tz) {
   const h = Math.hypot(tx - x, tz - z);
   return { x, y, z, yaw: Math.atan2(tx - x, tz - z), tilt: Math.atan2(ty - y, h), d: Math.hypot(h, ty - y) };
 }
-function between(A, B, u, up, sky) {
-  // part of the way along a flight: over the top by `up` metres; `sky` lifts the view towards the horizon half way
+function between(A, B, u, up, via) {
+  // part of the way along a flight: over the top by `up` metres; via = [_, metres to one side, tilt half way]
   const k = smooth(u),
     top = Math.sin(PI * k),
-    w = sky === undefined ? 0 : sstep(0.05, 0.4, u) * (1 - sstep(0.6, 0.95, u));
+    side = via ? via[1] * top : 0,
+    w = via ? sstep(0, 0.4, u) * (1 - sstep(0.6, 1, u)) : 0;
   return {
-    x: lerp(A.x, B.x, k),
+    x: lerp(A.x, B.x, k) + Math.cos(A.yaw) * side,
     y: lerp(A.y, B.y, k) + up * top,
-    z: lerp(A.z, B.z, k),
+    z: lerp(A.z, B.z, k) - Math.sin(A.yaw) * side,
     yaw: turnTo(A.yaw, B.yaw, k),
-    tilt: lerp(lerp(A.tilt, B.tilt, k), sky || 0, w),
+    tilt: lerp(lerp(A.tilt, B.tilt, k), via ? via[2] : 0, w),
     d: lerp(A.d, B.d, k),
   };
 }
@@ -102,7 +117,7 @@ function cameraAt(t, tall, pos, tgt, cuts) {
     w = SCENES[f[0] - 1],
     A = storyPose(w, t - w.from, tall),
     B = storyPose(s, t - s.from, tall);
-  lookFrom(between(A, B, f[1], clamp(apart([0, A.x, 0, A.z], [0, B.x, 0, B.z]) * 0.1, 30, 62), tall ? 0.21 : 0.17), pos, tgt);
+  lookFrom(between(A, B, f[1], s.via[0], s.via), pos, tgt);
 }
 // ---------- the light ----------
 const HEXES = ['sunC', 'sky', 'gnd', 'fog'],
@@ -126,7 +141,7 @@ function lightAt(t) {
   ['zen', 'mid', 'low', 'glow'].forEach(q => (o[q] = mixList(a[q], b[q], k)));
   const g = Math.hypot(...o.glow) || 1;
   o.glow = o.glow.map(v => v / g);
+  o.hemi += (1 - cloud) * o.sun * 0.6; // bright cloud, not dusk
   o.sun *= cloud;
-  o.env *= 0.5 + 0.5 * cloud;
   return o;
 }

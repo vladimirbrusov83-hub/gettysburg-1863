@@ -188,12 +188,14 @@ window.flightChecks = function () {
         for (const u of __g.units)
           for (const m of u.men) {
             manAt(m, a, o);
-            const far = v.set(o.x, o.ground + 1, o.z).distanceTo(camera.position);
-            v.project(camera);
-            if (far < 160 && v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1.1) n++;
+            v.set(o.x, o.ground + 1, o.z).project(camera);
+            if (v.z < 1 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1.1) n++;
           }
       }
-      if (n > 12) out.push(`FAIL flight: ${n} people in view when the scene changes to ${s.id}${tall ? ' phone' : ''}`);
+      let sky = 0;
+      for (const x of [-0.9, 0, 0.9]) for (const y of [-0.9, -0.3, 0.3, 0.9]) if (v.set(x, y, 0.5).unproject(camera).sub(camera.position).y > 0) sky++;
+      if (sky > 4) out.push(`FAIL flight: mostly sky when the scene changes to ${s.id}`);
+      if (n > 6) out.push(`FAIL flight: ${n} people in view when the scene changes to ${s.id}${tall ? ' phone' : ''}`);
       return n;
     });
     out.push(`flights${tall ? ' phone' : ''}: fastest ${(fast * 30).toFixed(0)} m/s at ${where}s, turn ${((turn * 30 * 180) / PI).toFixed(0)} degrees/s, least clearance ${low.toFixed(1)} m, people at changes ${seen}`);

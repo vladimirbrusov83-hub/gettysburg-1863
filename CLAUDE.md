@@ -2,7 +2,6 @@
 
 Static site, three.js 0.128.0 from a CDN, no build step. Open `index.html`. Viewers watch; it is not a game.
 Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, never change it).
-
 ## Conventions
 - +x east, +z south, 1 unit = 1 metre. Origin = corner of the wall at the Angle. Ground distances are 1/5 (`K` in plan.js), hills 1/2 (`up` in heights.js); people and buildings about 1.2x life size.
 - Everything is a function of the clock. No wall time, no Math.random, no state carried between frames.
@@ -49,12 +48,12 @@ Timing: `pace` · `pace phone` · `start` · `load` · `load phone` · `table` �
 Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State
-All six milestones are built: seven scenes as eleven parts, 471 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
-Each scene has its own men, drawn, tapped and checked alone. The change happens in mid-flight (`s.at`), with the camera looking at the sky and the sun dimmed; the next cast is made 7 s early. Viewers who hold the camera, or ask for less motion, get a fade.
+All six milestones are built: seven scenes as eleven parts, 479 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
+Each scene has its own men, drawn, tapped and checked alone. The change happens in mid-flight (`s.at`), with the camera high and looking down on empty fields (`VIA`) and the sun dimmed; the next cast is made 7 s early. Viewers who hold the camera, or ask for less motion, get a fade.
 Scenery is cleared for everybody of every scene (`tread`), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
 `THINNED` in map.js thins woods where the fighting must be seen. Scene switches: `works` (breastworks), `burned` (Bliss farm), `rain`, `far` (lighter smoke, fewer units).
 Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the option `climb` climb them (`fencePast`, `goOver`). The wall is climbed only at the Angle.
 `?proof=1` and the charge share the same men at the Angle; `ATTACK.at` shifts all times. `CASTS.charge.fire` = files struck by shells on the way (`underFire`). `wide` in a scene: from then on the view may be empty. `ask "EXPRESSION"` in check.js questions the page.
 
 ## Next
-Nothing planned; feedback only. Share image: `node tools/check.js share 365` writes share.jpg.
+Nothing planned; feedback only. Share image: `node tools/check.js share 402` writes share.jpg.
