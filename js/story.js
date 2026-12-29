@@ -63,5 +63,5 @@ const VIEWS = {
   fences: { name: 'The road and its fences', wide: { pos: [-24, 9, 34], tgt: [-54, -1, 14] }, tall: { pos: [-20, 16, 36], tgt: [-52, -1, 16] } },
   south: { name: 'From the Virginians’ side', wide: { pos: [-94, 13, 6], tgt: [-24, -3, 15] }, tall: { pos: [-98, 24, 4], tgt: [-28, -3, 15] } },
   farm: { name: 'Codori farm', wide: { pos: [-30, 11, 78], tgt: [-57, 0, 54] }, tall: { pos: [-24, 17, 86], tgt: [-57, 0, 54] } },
-  top: { name: 'From above', wide: { pos: [-19, 190, 40], tgt: [-19, 0, 16] }, tall: { pos: [-19, 285, 40], tgt: [-19, 0, 16] } },
+  top: { name: 'The Angle from above', wide: { pos: [-19, 190, 40], tgt: [-19, 0, 16] }, tall: { pos: [-19, 285, 40], tgt: [-19, 0, 16] } },
 };

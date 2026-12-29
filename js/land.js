@@ -100,6 +100,7 @@ function buildWoods(scene, small) {
           onTable(a, b, 2) &&
           !onRoad(a, b, 1.6) &&
           !nearStream(a, b, 1) &&
+          lineDist(a, b, WALL.pts) > 1.2 &&
           !nearHouse(a, b, 2.4) &&
           lineDist(a, b, RAILBED.pts) > 3
         )
@@ -161,7 +162,13 @@ function buildFieldFences(scene) {
   const r = rng(99),
     SETS = { worm: new Bucket(panel('worm'), null), post: new Bucket(panel('post'), null) };
   const ok = (x, z) =>
-    !inProof(x, z) && onTable(x, z, 1.5) && !onRoad(x, z, 0.9) && !nearHouse(x, z, 0.8) && !nearStream(x, z, 0.8) && lineDist(x, z, RAILBED.pts) > 2.4;
+    !inProof(x, z) &&
+    lineDist(x, z, WALL.pts) > 1 &&
+    onTable(x, z, 1.5) &&
+    !onRoad(x, z, 0.9) &&
+    !nearHouse(x, z, 0.8) &&
+    !nearStream(x, z, 0.8) &&
+    lineDist(x, z, RAILBED.pts) > 2.4;
   const run = (ax, az, bx, bz, kind, far) => {
     const L = Math.hypot(bx - ax, bz - az),
       n = Math.max(1, Math.round(L / 2.7)),

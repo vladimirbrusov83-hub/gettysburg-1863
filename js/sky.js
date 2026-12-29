@@ -48,7 +48,7 @@ THREE.ShaderChunk.lights_fragment_maps = THREE.ShaderChunk.lights_fragment_maps.
 	${m}`);
 function makeLights(scene, small){
   const D = new THREE.Vector3(...SUN_DIR), mk = (w, h, size, bias, nb) => { const l = new THREE.DirectionalLight(0xffbe8a, 0); l.castShadow = true; Object.assign(l.shadow.camera, {left:-w, right:w, top:h, bottom:-h, near:20, far:1040}); l.shadow.mapSize.set(...size); l.shadow.bias = bias; l.shadow.normalBias = nb; scene.add(l, l.target); return l; };
-  const sun = mk(104, 50, small ? [2048, 1024] : [4096, 2048], -.0005, .07), city = mk(780, 330, small ? [2048, 1024] : [4096, 2048], -.0014, .5); sun.intensity = 2.1; sun.shadow.camera.far = 620;
+  const sun = mk(104, 50, small ? [2048, 1024] : [4096, 2048], -.0005, .07), city = mk(780, 375, small ? [2048, 1024] : [4096, 2048], -.0014, .5); sun.intensity = 2.1; sun.shadow.camera.far = 620;
   city.target.position.set(TABLE.cx, 0, TABLE.cz); city.position.copy(city.target.position).addScaledVector(D, 520);
   const hemi = new THREE.HemisphereLight(0x8fb4ec, 0x8a94a8, .27), fill = new THREE.DirectionalLight(0xc2cfe6, .34); fill.position.set(-90, 55, 25);   // cool light off the open sky and snow, so the white stone still reads in shade
   scene.add(hemi, fill); const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), D).normalize(), up = new THREE.Vector3().crossVectors(D, right), c = new THREE.Vector3(); let size = 0;

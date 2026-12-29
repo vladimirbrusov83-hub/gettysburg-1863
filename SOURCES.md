@@ -8,7 +8,7 @@ Milestones 1 and 2: the Angle, 3 July 1863, and the battlefield itself.
 - The wall was a farm wall, two to three feet high. [NPS, The Angle](https://www.nps.gov/places/the-angle.htm)
 - The Codori farm stood on the east side of the Emmitsburg Road. The brick wing of the house (1877) is left out, and the barn there now is a later one. [Stone Sentinels](https://gettysburg.stonesentinels.com/emmitsburg-road-codori-farm/)
 - Landmarks, road lines and streams: OpenStreetMap (openstreetmap.org, ODbL), modern highways left out.
-- Ground heights: public elevation tiles (Mapzen/Tilezen terrain tiles on AWS), one point every 80 m.
+- Ground heights: public elevation tiles (Mapzen/Tilezen terrain tiles on AWS), one point every 80 m. A modern quarry by Rock Creek is filled in by rule.
 - Herbst (McPherson's) Woods, Pitzer's Woods and Rose Woods stood in 1863. [First day](https://en.wikipedia.org/wiki/Battle_of_Gettysburg,_First_Day), [Rose Woods](https://en.wikipedia.org/wiki/Rose_Woods)
 - Cemetery gatehouse finished 1855; about 2,400 people lived in the town. [Gatehouse](https://en.wikipedia.org/wiki/Evergreen_Cemetery_gatehouse), [Census Bureau](https://www.census.gov/about/history/stories/monthly/2018/july-2018.html)
 

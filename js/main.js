@@ -204,6 +204,7 @@
         army,
         goTo,
         tall,
+        proof,
         menu,
         test,
         clock: () => clock,

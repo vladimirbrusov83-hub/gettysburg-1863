@@ -121,6 +121,7 @@ async function main() {
         report();
         await run(checks);
         const r = await run('runMap()');
+        if (r) r.fails.push(...((await run('tapTest()')) || ['tap: no answer']));
         if (r) {
           console.log(r.info);
           r.fails.forEach(f => {
@@ -194,13 +195,18 @@ async function main() {
         }
       }
       if (mode === 'picture' || mode === 'all')
-        for (const size of ['laptop', 'phone']) {
+        for (const [size, q0] of [
+          ['laptop', '?'],
+          ['phone', '?'],
+          ['phone', '?proof'],
+          ['laptop', '?view=table&proof'],
+        ]) {
           // the page as a visitor opens it, pushed through every quality step
-          await load(size, '?');
+          await load(size, q0);
           const q = await run(
-            '__hold = true; for (let i = 0; i < 200; i++) { __g.quality.watch(0.1, 0.1, true); __g.draw(0); } [__g.level(), __g.quality.steps]',
+            '__hold = true; for (let i = 0; i < 200; i++) { __g.quality.watch(0.1, 0.1, true); __g.draw(0); } [__g.level(), __g.quality.steps, !!__g.L.sun.shadow.map]',
           );
-          if (!q || q[0] !== q[1]) {
+          if (!q || q[0] !== q[1] || !q[2]) {
             bad++;
             console.log(`FAIL quality steps on ${size}: ${q}`);
           } else console.log(`${size}: all ${q[1]} quality steps work`);

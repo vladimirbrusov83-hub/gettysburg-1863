@@ -2,6 +2,7 @@
 'use strict';
 const $id = id => document.getElementById(id);
 function makeTap(o) {
+  const proof = o.proof;
   const { el, camera, controls, army } = o,
     tag = $id('tag'),
     hint = $id('hint'),
@@ -43,7 +44,13 @@ function makeTap(o) {
     ray.setFromCamera({ x: ((cx - b.left) / b.width) * 2 - 1, y: 1 - ((cy - b.top) / b.height) * 2 }, camera);
     for (let d = 2; d < 4500; d += 0.4 + d * 0.002) {
       ray.ray.at(d, p);
-      if (onTable(p.x, p.z, 0) && p.y <= groundY(p.x, p.z)) return p;
+      if (!onTable(p.x, p.z, 0)) continue;
+      const h = p.y - groundY(p.x, p.z);
+      if (h > 16) continue;
+      if (h <= 0) return p;
+      const b = BUILT.find(q => (q.h || STYLE[q.style].h || 7) + 2 > h && insideBox(p.x, p.z, q, 0)); // a tap can land on a wall or a roof, or on the treetops
+      if (b) return new THREE.Vector3(b.x, groundY(b.x, b.z), b.z);
+      if (h < 6.5 && inWood(p.x, p.z)) return p.setY(p.y - h);
     }
     return null;
   }
@@ -58,7 +65,7 @@ function makeTap(o) {
         best = n;
       }
     }; // the closest named thing wins; small things beat the hill they stand on
-    for (const [a, c, R, n] of PLACES) if (R < 12) near(n, Math.hypot(a - x, c - z) / R / 2);
+    for (const [a, c, R, n] of PLACES) if (R < 12 && (proof || !/battery/.test(n))) near(n, Math.hypot(a - x, c - z) / R / 2);
     if (best) return best;
     const w = onRoad(x, z, 1.5),
       f = FARMS.find(q => Math.hypot(q[2] - x, q[3] - z) < 13),
@@ -138,6 +145,7 @@ function makeQuality(o) {
       s.map.dispose();
       s.map = null;
     }
+    s.needsUpdate = true;
   };
   const STEPS = [
     () => {

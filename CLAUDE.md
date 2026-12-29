@@ -42,4 +42,6 @@ Known simplification: the 71st Pennsylvania holds; in fact part of it was driven
 ## Next
 Milestone 3: all regiments as data, formations, artillery, cavalry, smoke.
 Men may not walk through `PANELS`, `BUILT`, `WOODTREES` or streams: either route along lanes that miss them, climb fences as at the Angle, or add clearings to the tables.
+Sun shadows freeze when the camera is over 500 away (`draw` in main.js): with moving armies they would go stale and break play vs scrub, so change that.
+The info panel must say again that figures are representative (it does in milestone 1's text in git history).
 Seminary Ridge to the Angle is 240 units, about 85 s at quick time: plan scene 6 around that.

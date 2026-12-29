@@ -251,6 +251,25 @@ window.runMap = function () {
       if (nearHouse(x, z, 0)) fail('fence', `through a building at ${x.toFixed(0)}, ${z.toFixed(0)}`);
       if (onRoad(x, z, 0)) fail('fence', `across a road at ${x.toFixed(0)}, ${z.toFixed(0)}`);
     }
+  for (let i = 0; i < WALL.pts.length - 1; i++)
+    for (let u = 0; u <= 1; u += 0.02) {
+      const x = lerp(WALL.pts[i][0], WALL.pts[i + 1][0], u),
+        z = lerp(WALL.pts[i][1], WALL.pts[i + 1][1], u),
+        at = `at ${x.toFixed(0)}, ${z.toFixed(0)}`;
+      if (onRoad(x, z, 1)) fail('wall', 'on a road ' + at);
+      if (nearHouse(x, z, 0.5)) fail('wall', 'in a building ' + at);
+      if (WOODTREES.concat(TREES).some(t => Math.hypot(t[0] - x, t[1] - z) < 0.8)) fail('wall', 'in a tree ' + at);
+      if (
+        PANELS.some(
+          p =>
+            lineDist(x, z, [
+              [p[0], p[1]],
+              [p[2], p[3]],
+            ]) < 0.5,
+        )
+      )
+        fail('wall', 'through a fence ' + at);
+    }
   const peak = (x, z, R) => {
       let m = -99;
       for (let i = -R; i <= R; i += 4) for (let j = -R; j <= R; j += 4) m = Math.max(m, groundY(x + i, z + j));
@@ -318,5 +337,35 @@ window.layout = function () {
     const r = b.getBoundingClientRect();
     if (r.width && r.height < 43.5 && !b.closest('.marks')) out.push(`layout: button ${b.id} is only ${r.height.toFixed(0)} high`);
   });
+  return out;
+};
+
+window.tapTest = function () {
+  // taps on the picture itself, half way up each building
+  const { camera, controls, tap } = __g,
+    out = [],
+    v = new THREE.Vector3();
+  for (const [name, h] of [
+    ['Lutheran Seminary', 4],
+    ['Evergreen Cemetery gatehouse', 4],
+    ['McPherson barn', 3],
+    ['Codori farmhouse', 2.5],
+  ]) {
+    const b = BUILT.find(q => q.name === name),
+      y = groundY(b.x, b.z);
+    for (const [dx, dz] of [
+      [40, 40],
+      [-45, 35],
+      [30, -50],
+    ]) {
+      camera.position.set(b.x + dx, y + 26, b.z + dz);
+      controls.target.set(b.x, y, b.z);
+      camera.lookAt(controls.target);
+      camera.updateMatrixWorld();
+      v.set(b.x, y + h, b.z).project(camera);
+      const n = tap(((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight);
+      if (n !== name) out.push(`tap: ${name} is called ${n}`);
+    }
+  }
   return out;
 };

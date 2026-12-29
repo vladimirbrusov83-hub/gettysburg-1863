@@ -24,7 +24,7 @@ const LANDMARKS = {
 };
 const markXZ = k => geo(LANDMARKS[k][1], LANDMARKS[k][2]);
 
-const TABLE = { x0: -504, x1: 360, z0: -848, z1: 672, cx: -72, cz: -88, base: -26 };
+const TABLE = { x0: -504, x1: 440, z0: -848, z1: 672, cx: -32, cz: -88, base: -26 };
 const ROAD = {
   pts: [
     [89, -236],
@@ -58,7 +58,7 @@ const WALL = {
     [0, 0],
     [13, 0],
     [13, -62],
-    [15, -118],
+    [14, -82],
   ],
   h: 0.95,
   w: 0.8,
@@ -70,6 +70,7 @@ const GUNS = [
   { x: 3.1, z: 16.9, first: 6.6, every: 7, last: 28 },
 ]; // muzzles point west over the wall
 const PLACES = [
+  [377, -279, 45, 'Benner’s Hill'],
   // what a tap on the ground is called: x, z, reach, name
   [0, 0, 5, 'The Angle'],
   [10, 27, 7, 'The copse of trees'],
