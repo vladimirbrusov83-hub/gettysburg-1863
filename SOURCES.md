@@ -109,10 +109,26 @@ Pages opened and read for the cards in `js/explore-data.js`:
 - Cushing: [Wikipedia](https://en.wikipedia.org/wiki/Alonzo_Cushing) only.
 - Haynes: [New York State Library](https://nysl.nysed.gov/node/3120), extracts of his letter of 19 July 1863; [monument of the 125th New York](https://gettysburg.stonesentinels.com/union-monuments/new-york/new-york-infantry/125th-new-york/) for the charge on the evening of 2 July and the place at the wall on 3 July.
 - Morris: [Library of Virginia](https://uncommonwealth.lva.virginia.gov/?p=8721), letter of 10 July 1863. The library's own readings in brackets are left out of the quote.
-- Why the charge failed: Peyton's report (800 to 1,000 yards, fences) and Wikipedia, Pickett's Charge (guns on Cemetery Hill and north of Little Round Top, the road, the Vermont brigade).
+- Why the charge failed, first version: Peyton's report (800 to 1,000 yards, fences) and Wikipedia, Pickett's Charge (guns on Cemetery Hill and north of Little Round Top, the road, the Vermont brigade).
 Picture: Hancock, Library of Congress, LC-DIG-cwpb-05828, "No known restrictions on publication". The Library's own site did not open for the program; the rights line was read in [Wikimedia Commons' copy of the record](https://commons.wikimedia.org/wiki/File:Portrait_of_Maj._Gen._Winfield_S._Hancock,_officer_of_the_Federal_Army_LOC_cwpb.05828.jpg).
 Not confirmed, so left out:
 - Reuse terms of the letter scans (no scans shown). Haynes's life after July 1863. Where Haynes and Morris stood in their regiments. Morris's rank.
 - A free portrait of Armistead. The Library of Congress has a group photograph that names Cushing, but not which man he is.
 - Haynes puts a two-hour bombardment on "the 2d", which may be a slip for the 3rd; that passage is not quoted.
 Artistic choices: the key moments in the list are moments of this model, not clock times from the sources; Garnett's and Cushing's markers go out where the model takes them to have been killed. Arrows and shaded areas are sketches. Arrows from the two flanks start nearer than the guns stood. The tactics view moves the battle's clock from step to step; the battle goes on from there when the card closes.
+
+## Explore: more people, facts, "then and now" and seven tactics steps (30 December 2026)
+Pages opened and read for `js/explore-data2.js` and `js/explore-steps.js`:
+- [Wikipedia, Pickett's Charge](https://en.wikipedia.org/wiki/Pickett%27s_Charge): three of eleven brigades, Longstreet's doubts, Hunt's cease-fire, overshooting, Pettigrew's wound, 2,700 lost in his division, the 8th Ohio and Brockenbrough, the reserves at the Angle.
+- [American Battlefield Trust, Pickett's Charge](https://www.battlefields.org/learn/articles/picketts-charge): about 12,500 men, about half lost.
+- [American Battlefield Trust, A Picket Line against Pickett's Charge](https://www.battlefields.org/learn/articles/picket-line-against-picketts-charge): Sawyer, 209 men, 101 lost, Galwey's story of the drink of water.
+- Haskell: [his account](https://gutenberg.org/cache/epub/33121/pg33121-images.html), quoted from the 1908 edition; [Wikipedia](https://en.wikipedia.org/wiki/Frank_A._Haskell). The Philadelphia Brigade's [reply](https://www.gutenberg.org/ebooks/33585) is linked but was not read in full.
+- Elizabeth Thorn: [Wikipedia](https://en.wikipedia.org/wiki/Elizabeth_Thorn) (burials counted from 91 to 105). Gatehouse, seminary, Leister house: [Park Service, Buildings and Farms Then and Now](https://www.nps.gov/gett/learn/photosmultimedia/buildings-and-farms-then-and-now.htm).
+Photographs, all from Wikimedia Commons, public domain or CC0, cropped; the pages are linked on the cards. None shows the dead:
+- The older picture of the Leister house is cropped because dead horses lie in the yard. Its record gives no photographer and only "between 1861 and 1865".
+- The gatehouse of 1863 is credited to Brady, O'Sullivan or Gardner's team, depending on the source. The two pictures of the seminary and of the Leister house are not from the same spot.
+Left out:
+- Sergeant John Moseley's last letter: he was in the 4th Alabama, which was not in this charge, although the page found says so.
+- Jeremiah Gage's last letter (11th Mississippi): the archive's transcript did not open, and other copies differ in the first line.
+Disputed: the size of the 8th Ohio (160 to 209), total losses (the parts do not add up to 6,555), Haskell's account of the 71st and 72nd Pennsylvania.
+Artistic choices: arrows are sketches; Pettigrew, Sawyer and Haskell have no figures, their markers stand over regiments.

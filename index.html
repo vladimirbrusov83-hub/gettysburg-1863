@@ -104,7 +104,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .xgo{display:block;width:calc(100% - 16px);margin:10px 8px 4px;min-height:44px;border:0;border-radius:22px;background:var(--acc);color:#1c1508;font:inherit;font-weight:700;cursor:pointer}.xgo[hidden]{display:none}
 .xface{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;overflow:hidden;border:4px solid #8d9197;background:#e9e4d6;color:#1c1f27;font-size:16px;font-weight:700;line-height:1}
 .xface.union{border-color:#2f6fd0}.xface.group{border-color:var(--acc);font-size:19px}
-.xface.letter,.xface.view{border-color:#ffffff40;background:#2a3140;color:var(--ink);font-size:20px}
+.xface.letter,.xface.view,.xface.fact{border-color:#ffffff40;background:#2a3140;color:var(--ink);font-size:20px}
 .xface img{width:100%;height:100%;object-fit:cover}
 .away .xface{filter:grayscale(1);opacity:.45}
 .xmark{position:fixed;left:0;top:0;width:48px;height:62px;padding:0 2px;border:0;background:none;font:inherit;cursor:pointer;z-index:3;transition:opacity .25s}
@@ -121,6 +121,11 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .xcard .xrole{color:var(--mut);margin-top:4px}.xcard .xday{font-weight:700}
 .xcard blockquote{margin:12px 0;font:600 19px/1.35 Alegreya,Georgia,serif}
 .xcard figure{margin:0 44px 12px 0}.xcard img{display:block;height:180px;width:auto;border-radius:8px}
+.xpair{display:grid;gap:8px;margin:12px 0 4px}.xcard .xpair figure{position:relative;margin:0}.xcard .xpair img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
+.xpair figcaption{position:absolute;left:6px;bottom:6px;padding:2px 9px 3px;border-radius:8px;background:#151a24e6;font-size:14px;font-weight:700}
+.xname{position:fixed;left:0;top:0;padding:2px 9px 3px;border-radius:8px;background:#151a24e0;color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2}
+.xcard .xkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut)}.xkey i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:4px;vertical-align:-2px}.xkey .red{background:#c2452d}.xkey .blue{background:#2f6fd0}.xkey .pale{background:#fff3d6}
+.xview .cap,.xview .hint{display:none}
 .xcard .xnote{font-size:15px;color:var(--mut)}.xcard .xsource{font-size:14px;color:var(--mut)}.xcard a{color:var(--ink)}
 .xclose{position:sticky;top:0;float:right;width:44px;height:44px;margin:-8px -10px 0 0;border:1px solid var(--line);border-radius:10px;background:#2a3140;color:var(--ink);font:inherit;font-size:26px;line-height:1;cursor:pointer;z-index:1}
 .xfoot{position:sticky;bottom:-16px;display:flex;justify-content:space-between;gap:10px;margin:12px -20px -16px;padding:8px 20px 12px;background:#1a202d;border-top:1px solid var(--line)}
@@ -129,7 +134,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .xsteps button,.xfoot button{padding:0 14px;min-height:44px;min-width:78px;border-radius:22px;border:1px solid var(--line);background:#2a3140;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
 .xsteps button[aria-disabled=true]{opacity:.45;cursor:default}
 @media (max-width:1099px){.xlist{left:auto;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 104px);width:320px;max-height:calc(100dvh - 134px);z-index:6}}
-@media (max-width:640px) and (orientation:portrait){.xbtn{top:calc(max(14px,env(safe-area-inset-top)) + 94px)}.xpeople{top:calc(max(14px,env(safe-area-inset-top)) + 144px)}.xcard,.xlist.xlist{left:0;right:0;top:auto;bottom:0;width:auto;max-height:56dvh;border-radius:18px 18px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}.xfoot{bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));margin-bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));padding-bottom:max(12px,env(safe-area-inset-bottom))}.xcard img{height:130px}}
+@media (max-width:640px) and (orientation:portrait){.xpair{grid-template-columns:1fr 1fr}.xbtn{top:calc(max(14px,env(safe-area-inset-top)) + 94px)}.xpeople{top:calc(max(14px,env(safe-area-inset-top)) + 144px)}.xcard,.xlist.xlist{left:0;right:0;top:auto;bottom:0;width:auto;max-height:56dvh;border-radius:18px 18px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}.xfoot{bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));margin-bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));padding-bottom:max(12px,env(safe-area-inset-bottom))}.xcard img{height:130px}}
 @media (max-height:480px) and (orientation:landscape){.xcard,.xlist.xlist{top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));max-height:none;width:min(330px,44vw);z-index:8}.xbtn{top:calc(max(14px,env(safe-area-inset-top)) + 118px)}.xpeople{top:calc(max(14px,env(safe-area-inset-top)) + 168px)}}
 /* until the armies arrive the table is still: no clock */
 .still .clock,.still #bPlay,.still #bSpeed{display:none}.still .hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}
@@ -203,8 +208,11 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/sound.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/explore-data.js"></script>
+<script src="js/explore-data2.js"></script>
+<script src="js/explore-steps.js"></script>
 <script src="js/explore-ground.js"></script>
 <script src="js/explore-people.js"></script>
+<script src="js/explore-tactics.js"></script>
 <script src="js/explore.js"></script>
 <script src="js/main.js"></script>
 </body>

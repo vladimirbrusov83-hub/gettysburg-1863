@@ -1,5 +1,5 @@
 // "Explore": the button, the list's comings and goings, the card and the camera. Content: explore-data.js; list and markers: explore-people.js;
-// drawings on the ground: explore-ground.js
+// drawings on the ground: explore-ground.js; the tactics view: explore-tactics.js
 'use strict';
 function makeExplore(o) {
   // o: what main.js lends (camera, clock, buttons). Nothing here runs or draws until the button is pressed
@@ -28,6 +28,16 @@ function makeExplore(o) {
     pick: show,
     zoom,
     back: () => goThere(open),
+  });
+  const tactics = makeExploreTactics({
+    ground,
+    camera: o.camera,
+    walls: people.walls,
+    fly: goThere,
+    seek: t => {
+      held = HOME.from + t;
+      o.seek(held);
+    },
   });
   btn.hidden = false;
 
@@ -100,10 +110,21 @@ function makeExplore(o) {
     h.id = 'xname';
     h.tabIndex = -1;
     add('p', 'xrole', e.side ? `${e.side}. ${e.role}` : e.role);
+    if (e.pair) {
+      // then and now: the older photograph first
+      const both = card.appendChild(make('div', 'xpair'));
+      for (const p of e.pair) {
+        const f = both.appendChild(make('figure')),
+          im = f.appendChild(make('img'));
+        im.alt = p.alt;
+        im.src = p.file;
+        f.append(make('figcaption', '', p.when));
+      }
+    }
     add('p', 'xday', e.day || e.place);
     add('blockquote', '', e.quote);
     add('p', '', e.text);
-    if (e.steps) steps(e, add);
+    if (e.steps) tactics.open(e, card, add);
     add('p', 'xnote', e.note);
     if (e.after) {
       add('h3', '', 'What happened after');
@@ -118,6 +139,7 @@ function makeExplore(o) {
       a.rel = 'noopener';
     });
     if (e.pic) add('p', 'xsource', 'Picture: ' + e.pic.credit);
+    for (const p of e.pair || []) add('p', 'xsource', `Photograph, ${p.when}: ${p.credit}`);
     const foot = card.appendChild(make('div', 'xfoot')),
       n = EXPLORE.length;
     [['‹ Previous', -1], ['Next ›', 1]].forEach(([word, d]) => {
@@ -128,31 +150,6 @@ function makeExplore(o) {
     });
     card.scrollTop = 0;
     return h;
-  }
-  function steps(e, add) {
-    // the tactics view: one drawing and one sentence at a time
-    const say = card.appendChild(make('p', 'xsay')),
-      row = card.appendChild(make('div', 'xsteps')),
-      back = add('button', '', 'Back', row),
-      count = row.appendChild(make('span')),
-      next = add('button', '', 'Next step', row);
-    let step = 0;
-    say.setAttribute('aria-live', 'polite');
-    const turnTo = n => {
-      step = clamp(n, 0, e.steps.length - 1);
-      const s = e.steps[step];
-      say.textContent = s.say;
-      count.textContent = `${step + 1} of ${e.steps.length}`;
-      back.setAttribute('aria-disabled', step === 0);
-      next.setAttribute('aria-disabled', step === e.steps.length - 1);
-      held = HOME.from + s.when;
-      o.seek(held);
-      ground.wipe();
-      e.steps.slice(0, step + 1).forEach(k => k.draw.forEach(ground.draw));
-    };
-    back.onclick = () => turnTo(step - 1);
-    next.onclick = () => turnTo(step + 1);
-    turnTo(0);
   }
 
   // ---------- camera ----------
@@ -182,12 +179,12 @@ function makeExplore(o) {
       return fly(pos, tgt, true);
     }
     const p = people.placeOf(e);
-    stand(p, p.r > 3 ? 42 : 31);
+    stand(p, e.far ? e.far * (o.tall() ? 1.25 : 1) : p.r > 3 ? 42 : 31, e.from);
   }
-  function stand(p, far) {
-    // from the south-east and above, whoever it is
+  function stand(p, far, from = [0.66, 0.6, 0.5]) {
+    // from the south-east and above, unless the entry says from where
     const tgt = new THREE.Vector3(p.x, p.y + 1.5, p.z),
-      pos = new THREE.Vector3(0.66, 0.6, 0.5).normalize().multiplyScalar(far).add(tgt);
+      pos = new THREE.Vector3(...from).normalize().multiplyScalar(far).add(tgt);
     fly(pos, tgt);
   }
   function zoom(places) {
@@ -208,6 +205,7 @@ function makeExplore(o) {
     before = before || { play: o.playing(), follow: o.following() };
     o.setPlay(false);
     ground.wipe();
+    tactics.wipe();
     if (stay !== true) o.seek(HOME.from + e.at);
     held = o.clock();
     open = e;
@@ -227,6 +225,7 @@ function makeExplore(o) {
       was = before;
     open = before = null;
     ground.wipe();
+    tactics.wipe();
     card.textContent = '';
     layout();
     if (!back) return;
@@ -252,6 +251,7 @@ function makeExplore(o) {
       list.querySelector('.xgo').hidden = here;
     }
     people.tick(open, performance.now() < landing);
+    tactics.tick();
   }
-  return { tick, show, hide, turnOn, zoom, people, open: () => open, drawn: ground.drawn, halo: ground.halo };
+  return { tick, show, hide, turnOn, zoom, people, open: () => open, drawn: ground.drawn, names: tactics.names, halo: ground.halo };
 }

@@ -1,11 +1,13 @@
 // What "Explore" shows in Pickett's Charge. Only content, no code: a new person or letter is one more entry.
-// kind: person, letter or view. at = his key moment, second of the scene: choosing him moves the clock there. to (may be left out) = last second on the field.
+// More entries (facts, then and now, tactics): explore-data2.js, explore-steps.js.
+// kind: person, letter, fact, place or view.
+// at = his key moment, second of the scene: choosing him moves the clock there. to (may be left out) = last second on the field.
 // on = the figure or regiment he stands with (id in day3.js, units.js or angle.js); over = the marker stands over the whole regiment, not one man.
 // side: Union or Confederate. face = his initials, used where there is no confirmed portrait. line = 8 words at most, for the list.
 // a letter: of = id of the person who wrote it. text: 60 words at most; quote: 45 at most, spelled as in the letter; after: one sentence.
 // sources: pages that were opened and read. pic (may be left out): { file, face, alt, credit }, in img/, under 60 KB; face = a small square of the head.
 // view: spot = [x, z] on the ground; camera for wide and tall screens; steps = [{ when: second of the scene, say: one sentence, draw: [shapes] }],
-// shape = { area: four corners } or { line: points } or { arrow: points }, color sand, blue or green, width in metres.
+// shape = { area: four corners } or { line: points } or { arrow: points }, color red, blue or pale, width in metres.
 'use strict';
 const EXPLORE = [
   {
@@ -107,38 +109,5 @@ const EXPLORE = [
     text: 'The spelling is his own. “Peases” is pieces, and “tha” is there.',
     after: 'He also told his father that John W. Morris, one of the family, had not been seen since the fight.',
     sources: [{ label: 'Library of Virginia: the letters of John R. Morris', url: 'https://uncommonwealth.lva.virginia.gov/?p=8721' }],
-  },
-  {
-    id: 'why', kind: 'view', at: 27, spot: [-70, 60],
-    line: 'Four steps, drawn on the field',
-    name: 'Why the charge failed', role: 'Four things that worked against the attack',
-    camera: { wide: { pos: [100, 290, 410], tgt: [-50, 0, 15] }, tall: { pos: [-20, 560, 350], tgt: [-45, 0, 10] } },
-    steps: [
-      {
-        when: 27, say: 'The attackers had to cross about 800 to 1,000 yards of open ground.',
-        draw: [{ area: [[-200, -135], [-4, -135], [-8, 125], [-200, 125]], color: 'sand' }],
-      },
-      {
-        when: 44, say: 'Fences along the Emmitsburg Road slowed the men, and many went no farther than the road.',
-        draw: [{ line: [[31, -131], [14.7, -101], [-19.8, -38], [-66, 45.5], [-140, 125]], color: 'sand', width: 10 }],
-      },
-      {
-        when: 52, say: 'Union cannon fired from the front and from both sides: Cemetery Hill to the north, and guns near Little Round Top to the south.',
-        draw: [
-          { arrow: [[12, 8], [-62, 4]], color: 'blue', width: 7 },
-          { arrow: [[92, -174], [-52, -92]], color: 'blue', width: 7 },
-          { arrow: [[-2, 192], [-66, 92]], color: 'blue', width: 7 },
-        ],
-      },
-      {
-        when: 63, say: 'Vermont regiments marched out from the Union line, turned north and fired into the side of Kemper’s brigade.',
-        draw: [{ arrow: [[-2, 126], [-30, 124], [-38, 112], [-38, 84]], color: 'green', width: 9 }],
-      },
-    ],
-    sources: [
-      { label: 'Report of Major Charles Peyton, National Park Service',
-        url: 'https://home.nps.gov/gett/learn/historyculture/official-report-of-major-charles-s-peyton.htm' },
-      { label: 'Wikipedia: Pickett’s Charge', url: 'https://en.wikipedia.org/wiki/Pickett%27s_Charge' },
-    ],
   },
 ]; // prettier-ignore

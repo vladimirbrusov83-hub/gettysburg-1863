@@ -313,7 +313,7 @@ async function main() {
     } else if (mode === 'explore') {
       // node tools/check.js explore [laptop|phone|tiny|side|low] [second of the charge]: content, pins, cards, and the page with Explore off
       const size = a || 'laptop',
-        want = fs.readFileSync(path.join(root, 'js', 'explore-data.js'), 'utf8').match(/img\/[\w.-]+/g) || [];
+        want = ['explore-data.js', 'explore-data2.js'].flatMap(f => fs.readFileSync(path.join(root, 'js', f), 'utf8').match(/img\/[\w.-]+/g) || []);
       for (const f of want.filter(f => f !== 'img/')) {
         const at = path.join(root, f);
         if (!fs.existsSync(at) || fs.statSync(at).size > 60000) console.log(`FAIL explore: ${f} is missing or over 60 KB`, ++bad);

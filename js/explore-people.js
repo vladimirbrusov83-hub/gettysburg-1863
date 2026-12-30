@@ -61,16 +61,16 @@ function makeExplorePeople(o) {
     // a small round portrait, or his initials
     const f = xmake('span', `xface ${cls || ''} ${(e.side || e.kind).toLowerCase()}`);
     f.setAttribute('aria-hidden', 'true');
-    if (e.pic) {
+    if (e.pic || e.pair) {
       const im = f.appendChild(xmake('img'));
       im.alt = '';
-      im.src = e.pic.face;
-    } else f.textContent = e.face || (e.kind === 'letter' ? '✉' : '➶');
+      im.src = e.pic ? e.pic.face : e.face;
+    } else f.textContent = e.face || { letter: '✉', view: '➶', fact: 'i' }[e.kind];
     return f;
   }
   function fill(to) {
     // the list, in the order of explore-data.js
-    for (const [kind, title] of [['person', 'People'], ['letter', 'Letters'], ['view', 'Tactics']]) {
+    for (const [kind, title] of EXPLORE_KINDS) {
       const ul = xmake('ul');
       to.append(xmake('h3', '', title), ul);
       EXPLORE.filter(e => e.kind === kind).forEach(e => {
@@ -220,5 +220,5 @@ function makeExplorePeople(o) {
     return { x: (l + r) / 2, y: t + (b - t) * 0.5 };
   }
   const hide = () => [...marks.values(), ...groups, arrow].forEach(b => b && swap(b, true));
-  return { build, fill, tick, hide, face, placeOf, present, personOf, middle, items, marks, groups, arrow: () => arrow, again: () => (last = '') };
+  return { build, fill, tick, walls, hide, face, placeOf, present, personOf, middle, items, marks, groups, arrow: () => arrow, again: () => (last = '') };
 }

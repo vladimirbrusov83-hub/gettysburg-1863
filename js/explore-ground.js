@@ -1,7 +1,7 @@
 // "Explore": what is drawn on the ground: shaded areas, bands and arrows of the tactics view, and the soft ring of light round the chosen person.
 'use strict';
 function makeExploreGround(scene) {
-  const INK = { sand: 0xe6bd6a, blue: 0x4f8fd0, green: 0x3f9f8c },
+  const INK = { pale: 0xfff3d6, blue: 0x2f6fd0, red: 0xc2452d },
     drawn = [],
     halo = [];
   const add = (m, list) => {
@@ -10,8 +10,10 @@ function makeExploreGround(scene) {
     list.push(m);
     scene.add(m);
   };
-  function draw(s) {
+  function draw(s, old) {
+    // old: a drawing of an earlier step, fainter
     const P = [],
+      A = [],
       I = [],
       put = (x, z) => P.push(x, groundY(x, z) + 0.7, z),
       quads = (n, m) => {
@@ -24,6 +26,7 @@ function makeExploreGround(scene) {
         for (let j = 0; j <= N; j++) {
           const at = k => lerp(lerp(a[k], b[k], i / N), lerp(d[k], c[k], i / N), j / N);
           put(at(0), at(1));
+          A.push(1, 1, 1, i % N && j % N ? 0.26 : 1); // a clear edge, a light middle
         }
       quads(N, N);
     } else {
@@ -47,11 +50,13 @@ function makeExploreGround(scene) {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+    if (s.area) g.setAttribute('color', new THREE.Float32BufferAttribute(A, 4));
     g.setIndex(I);
     const m = new THREE.Mesh(
       g,
       new THREE.MeshBasicMaterial({
-        color: INK[s.color], transparent: true, opacity: s.area ? 0.34 : 0.82, side: THREE.DoubleSide, depthWrite: false, fog: false,
+        color: INK[s.color], transparent: true, vertexColors: !!s.area,
+        opacity: (s.color === 'pale' ? 0.7 : 0.86) * (old ? 0.4 : 1), side: THREE.DoubleSide, depthWrite: false, fog: false,
       }), // prettier-ignore
     );
     add(m, drawn);

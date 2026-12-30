@@ -25,7 +25,7 @@ window.exploreChecks = async function (at) {
     const no = m => bad(`${e.id}: ${m}`);
     if (!e.id || ids.has(e.id)) no('needs an id of its own');
     ids.add(e.id);
-    if (!/^(person|letter|view)$/.test(e.kind) || !e.name || !e.role) no('kind, name or role missing');
+    if (!/^(person|letter|fact|place|view)$/.test(e.kind) || !e.name || !e.role) no('kind, name or role missing');
     if (!(e.at >= 0 && e.at <= S.len)) no('no key moment inside the scene');
     if (!e.line || words(e.line) > 8) no('the line for the list is missing or longer than 8 words');
     if (e.kind === 'person' && !(/^(Union|Confederate)$/.test(e.side) && e.face && e.on)) no('side, initials or place missing');
@@ -35,6 +35,8 @@ window.exploreChecks = async function (at) {
     if (words(e.text) > 60) no(words(e.text) + ' words of text');
     if (words(e.quote) > 45) no(words(e.quote) + ' words quoted');
     if (e.kind === 'letter' && !(e.quote && e.day)) no('a letter needs its quote and the day it is about');
+    if (e.kind === 'place' && !(e.face && (e.pair || []).length === 2 && e.pair.every(p => p.file && p.when && p.alt && p.credit))) no('needs two photographs with dates, descriptions and credits');
+    if (/^(fact|place)$/.test(e.kind) && !(e.spot && e.from && e.far)) no('no place on the ground, or no camera');
     if (e.kind === 'view' ? !(e.steps || []).length || !e.camera : !e.text || !e.after) no('text missing');
     if (e.after && /[a-z\d][.!?]”?\s+[A-Z]/.test(e.after)) no('“What happened after” is more than one sentence');
     (e.steps || []).forEach((s, i) => (words(s.say) > 30 || !s.draw.length || s.when > S.len) && no(`step ${i + 1}`));
@@ -128,8 +130,12 @@ window.exploreChecks = async function (at) {
     if (camera.position.y < groundY(camera.position.x, camera.position.z) + 3) no('the camera is in the ground');
     if (e.kind === 'view') {
       const [back, next] = all('.xsteps button');
-      e.steps.forEach((s, k) => {
-        const n = e.steps.slice(0, k + 1).flatMap(q => q.draw).length;
+      if (all('.cap, .hint').some(b => box(b).width)) no('the story’s caption shows during the tactics view');
+      for (const [k, s] of e.steps.entries()) {
+        if (s.camera) await fly();
+        else await wait(120);
+        if (!explore.names.length || explore.names.every(n => n.el.style.visibility === 'hidden')) no(`step ${k + 1}: no name can be seen`);
+        const n = (s.camera ? [s] : e.steps.slice(0, k + 1)).flatMap(q => q.draw).length;
         if (explore.drawn.length !== n) no(`step ${k + 1} draws ${explore.drawn.length}, not ${n}`);
         if (!card.textContent.includes(s.say)) no(`step ${k + 1} has no sentence`);
         for (const d of s.draw)
@@ -138,9 +144,14 @@ window.exploreChecks = async function (at) {
             if (q.x < 0 || q.y < 60 || q.x > innerWidth || q.y > innerHeight || (q.x > r.left && q.y > r.top)) no(`step ${k + 1}: the arrow at ${p} is out of view (${Math.round(q.x)}, ${Math.round(q.y)})`);
           }
         if (k < e.steps.length - 1) next.click();
-      });
+      }
       back.click();
       if (explore.drawn.length !== e.steps.slice(0, -1).flatMap(q => q.draw).length) no('Back does not take a drawing away');
+    } else if (e.spot) {
+      const q = px(e.spot);
+      if (q.x < 0 || q.y < 0 || q.x > innerWidth || q.y > innerHeight || (q.x > r.left && q.y > r.top)) no('its place is outside the picture or behind the card');
+      const P = all('#xcard .xpair img');
+      if (P.length !== (e.pair || []).length || P.some(i => !i.complete || !i.naturalWidth || i.naturalWidth / i.naturalHeight !== 1.5)) no('a photograph is missing or has the wrong shape');
     } else {
       const who = people.personOf(e),
         m = people.marks.get(who),
@@ -160,9 +171,9 @@ window.exploreChecks = async function (at) {
           const [lx, ly, lz] = [lerp(c.x, p.x, u), lerp(c.y, p.y + 1, u), lerp(c.z, p.z, u)];
           if (Math.hypot(lx - tx, lz - tz) < 2.5 && ly < groundY(tx, tz) + (h || 8)) no(`a tree at ${Math.round(tx)}, ${Math.round(tz)} is in the way`);
         }
-      if (i === 0 || i === 4) {
+      if (e.id === 'armistead' || e.id === 'haynes') {
         // dragged out of the picture: an arrow at the edge leads back
-        const away = v.copy(c).sub(g).setY(0).normalize().multiplyScalar(i ? -90 : 0).add({ x: i ? 0 : 0, y: 0, z: i ? 0 : 90 }).clone(); // prettier-ignore
+        const away = v.copy(c).sub(g).setY(0).normalize().multiplyScalar(e.id === 'haynes' ? -90 : 0).add({ x: 0, y: 0, z: e.id === 'haynes' ? 0 : 90 }).clone(); // prettier-ignore
         c.add(away);
         g.add(away);
         await wait(400);
