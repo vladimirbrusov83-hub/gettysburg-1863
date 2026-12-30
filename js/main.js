@@ -237,7 +237,7 @@
         if (!STORY || v === follow) return;
         follow = v;
         fly = null;
-        home = v ? { u: calm ? 1 : 0, p: poseOf(...camera.position.toArray(), ...controls.target.toArray()) } : null;
+        home = v ? { u: calm ? 1 : 0, lens: camera.zoom, p: poseOf(...camera.position.toArray(), ...controls.target.toArray()) } : null;
         $('bTour').hidden = v;
         dirty = true;
         turn.reset();
@@ -461,20 +461,29 @@
         if (clock >= END) setPlay(false);
       } else if (dirty) set(clock);
       sound.tick(STORY ? SCENES[act].id : MODE, made[Math.max(0, act)].noise, local(), playing, STORY ? 1 - darkAt(clock) : 1);
+      let lean = 0;
+      if (!follow && camera.zoom !== 1) {
+        camera.zoom = Math.abs(camera.zoom - 1) < 0.002 ? 1 : lerp(1, camera.zoom, Math.exp(-dt * 3));
+        dirty = true;
+      }
       const w = follow && !home ? free() : 0,
         mine = follow && !home;
       if (follow) {
         if (mine) turn.before(w);
         if (mine && spin && w >= 1) turn.me.yaw += dt * 0.12;
+        lean = calm ? 0 : leanAt(clock, tall());
         cameraAt(clock, tall(), camera.position, controls.target, calm);
+        let lens = cameraAt.lens;
         if (home) {
           const to = poseOf(...camera.position.toArray(), ...controls.target.toArray()),
             far = Math.hypot(to.x - home.p.x, to.z - home.p.z);
           home.u = Math.min(1, home.u + dt / clamp(1.6 + far / 200, 1.8, 5));
           lookFrom(between(home.p, to, home.u, clamp(far * 0.12, 0, 80)), camera.position, controls.target);
+          lens = lerp(home.lens, lens, smooth(home.u));
           if (home.u >= 1) home = null;
           dirty = true;
         }
+        camera.zoom = lens;
       } else if (fly) {
         fly.u = Math.min(1, fly.u + dt / 1.6);
         const k = smooth(fly.u);
@@ -489,7 +498,10 @@
         camera.position.copy(controls.target).add(o);
       }
       controls.maxPolarAngle = follow ? 1.95 : Math.max(1.5, controls.maxPolarAngle - dt * 0.6); // only the story's own camera looks up at the sky
-      if (mine) turn.settle(w, dt);
+      if (mine) {
+        turn.settle(w, dt);
+        camera.rotateZ(lean * (1 - w * Math.min(1, Math.abs(turn.me.yaw) + Math.abs(turn.me.tilt) + Math.abs(turn.me.zoom)))); // into the turn, like a drone
+      }
       else controls.update();
       floor();
       turn.after();

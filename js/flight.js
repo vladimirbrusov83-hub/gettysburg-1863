@@ -4,37 +4,53 @@ const VIA = {
   // between two scenes: see = the place [x, z] the camera flies past and looks at while the armies change, out and into = metres it drifts along
   // its view when it leaves (minus: backing away) and when it arrives, up = metres higher on the way,
   // at = how far along (0..1) the armies change
-  reynolds: { see: [0, -600], out: -100, into: 40, up: 12, at: 0.42 }, // the fields north of the town
-  afternoon: { see: [-120, -280], out: -100, into: 150, up: 45, at: 0.42 }, // along Seminary Ridge
-  retreat: { see: [-195, -200], out: -100, into: 40, up: 12, at: 0.42 }, // Seminary Ridge
-  left: { see: [300, 60], out: -100, into: 40, up: 45, at: 0.42 }, // the country behind the Union line
-  roundtop: { see: [-480, 340], out: -50, into: 150, up: 12, at: 0.42 }, // the fields behind the Peach Orchard
-  hills: { see: [-100, 220], out: 100, into: 40, up: 45, at: 0.47 }, // over the fields below Cemetery Ridge
-  culps: { see: [110, -408], out: -100, into: 40, up: 12, at: 0.42 }, // the town
-  cannonade: { see: [300, 450], out: -60, into: 90, up: 25, at: 0.47 }, // the country south-east of the hills
-  charge: { see: [-460, 160], out: 100, into: 150, up: 45, at: 0.52 }, // the woods the attack comes from
-  rain: { see: [100, -500], out: 100, into: 90, up: 25, at: 0.52 }, // the town
+  reynolds: { see: [-30, -380], out: -110, into: 150, up: 18, at: 0.42 }, // the west side of the town
+  afternoon: { see: [270, -270], out: -110, into: 150, up: 10, at: 0.47 }, // over the town to the hills behind it
+  retreat: { see: [-520, -120], out: -110, into: 30, up: 10, at: 0.52 }, // the western ridges
+  left: { see: [130, 370], out: 110, into: 110, up: 10, at: 0.52 }, // night over the Union line: from 1 to 2 July
+  roundtop: { see: [-40, 700], out: 110, into: 150, up: 10, at: 0.57 }, // the road south
+  hills: { see: [370, 510], out: 150, into: 110, up: 10, at: 0.47 }, // over the crest and round the back of the Union line
+  culps: { see: [-20, -600], out: -80, into: 150, up: 48, at: 0.42 }, // the town at night: from 2 to 3 July
+  cannonade: { see: [220, 330], out: 110, into: 150, up: 18, at: 0.47 }, // the country behind Cemetery Ridge
+  charge: { see: [-520, 60], out: -110, into: 150, up: 10, at: 0.57 }, // across the open ground to the woods the attack comes from
+  rain: { see: [90, -500], out: 110, into: 80, up: 26, at: 0.52 }, // the town at night: from 3 to 4 July
 };
 const STEEP = -0.4; // between scenes the camera never looks further down than this
 const HOVER = 1.5; // a flight between scenes begins and ends this many seconds inside them; the rest is time added between the two
-const seat = (s, n, end) => {
+const headOf = k => (k[4] * PI) / 180,
+  placeOf = k => [k[1] - Math.sin(headOf(k)) * k[5], k[2] + Math.cos(headOf(k)) * k[5]], // where the camera of a key stands
+  seat = (s, n, end) => {
     const C = s.shots[n];
-    return C[end ? C.length - 1 : 0];
+    return placeOf(C[end ? C.length - 1 : 0]);
   },
-  apart = (p, q) => Math.hypot(p[1] - q[1], p[3] - q[3]);
+  apart = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]),
+  turned = a => a - TAU * Math.round(a / TAU),
+  ease = k => k * k * k * (k * (k * 6 - 15) + 10); // starts and stops with no jolt at all
 SCENES.forEach((s, i) => {
   // from: when the scene's own clock is at 0. at: when its people take the place of the last scene's, in the middle of the flight
   const w = SCENES[i - 1];
-  s.fly = w ? clamp(4 + apart(seat(w, w.shots.length - 1, true), seat(s, 0)) / 45, 9.5, 16) : 0;
+  s.fly = w ? clamp(5 + apart(seat(w, w.shots.length - 1, true), seat(s, 0)) / 40, 14.5, 20) : 0;
   s.via = VIA[s.id];
+  if (w) {
+    // all turns of the flight are counted from the heading towards the place it passes, settled once, so the camera never changes its mind about the way round
+    const last = w.shots[w.shots.length - 1],
+      P = seat(w, w.shots.length - 1, true),
+      Q = seat(s, 0),
+      ref = Math.atan2(s.via.see[0] - (P[0] + Q[0]) / 2, s.via.see[1] - (P[1] + Q[1]) / 2),
+      from = yaw => ref + turned(yaw - ref);
+    s.via.turns = [from(PI - headOf(last[last.length - 1])), ref, from(PI - headOf(s.shots[0][0]))];
+  }
   s.gap = w ? s.fly - 2 * HOVER : 0;
   s.from = w ? w.from + w.len + s.gap : 0;
   s.land = w ? s.from + HOVER : 0;
   s.at = w ? s.land - s.fly * (1 - (s.via.at || 0.5)) : 0;
   s.hops = s.shots.slice(1).map((C, k) => {
-    const d = apart(seat(s, k, true), C[0]),
-      len = clamp(2.4 + d / 80, 2.8, 5);
-    return { a: C[0][0] - len * 0.35, b: C[0][0] + len * 0.65, up: clamp(d * 0.12, 9, 30) };
+    const d = apart(seat(s, k, true), seat(s, k + 1)),
+      last = s.shots[k],
+      mid = (last[last.length - 1][0] + C[0][0]) / 2,
+      swing = Math.abs(turned(headOf(C[0]) - headOf(last[last.length - 1]))),
+      len = clamp(Math.max(3.6 + d / 58, 2 + swing * 2.4), 4, 10);
+    return { a: mid - len / 2, b: mid + len / 2, mid, up: clamp(d * 0.1, 5, 34) };
   });
 });
 const sceneAt = t => {
@@ -69,37 +85,67 @@ const darkAt = t => {
   for (const s of SCENES) if (s.gap) d = Math.max(d, 1 - clamp((Math.abs(t - s.at) - 0.05) / FADE, 0, 1));
   return d;
 };
+const DRIFT = 2.2;
+function glide(T, V, a) {
+  // one smooth curve through the values V at the times T: it never halts at a key, and past either end it drifts on and slowly dies away
+  const n = T.length - 1,
+    slope = i => {
+      if (!n) return 0;
+      if (i === 0) return (V[1] - V[0]) / (T[1] - T[0]);
+      if (i === n) return (V[n] - V[n - 1]) / (T[n] - T[n - 1]);
+      const p = T[i] - T[i - 1],
+        q = T[i + 1] - T[i];
+      return (((V[i] - V[i - 1]) / p) * q + ((V[i + 1] - V[i]) / q) * p) / (p + q);
+    };
+  if (a <= T[0]) return V[0] - slope(0) * DRIFT * (1 - Math.exp((a - T[0]) / DRIFT));
+  if (a >= T[n]) return V[n] + slope(n) * DRIFT * (1 - Math.exp((T[n] - a) / DRIFT));
+  let i = 0;
+  while (a > T[i + 1]) i++;
+  const h = T[i + 1] - T[i],
+    u = (a - T[i]) / h,
+    w = 1 - u;
+  return w * w * (1 + 2 * u) * V[i] + u * u * (3 - 2 * u) * V[i + 1] + h * u * w * (w * slope(i) - u * slope(i + 1));
+}
+const TRACKS = new Map();
+function trackOf(C) {
+  // the columns of a shot: times, look-at x, z and height, heading, distance, camera height. Heights are taken from the ground once, at the keys
+  let q = TRACKS.get(C);
+  if (!q) {
+    const g = C.map(k => groundY(k[1], k[2]));
+    q = { T: C.map(k => k[0]), V: [1, 2, 0, 0, 5, 0].map(i => C.map(k => k[i])), lens: C.map(k => k[7] || 1) };
+    q.V[2] = C.map((k, i) => g[i] + k[3]);
+    q.V[3] = C.map(headOf);
+    q.V[5] = C.map((k, i) => g[i] + k[6]);
+    TRACKS.set(C, q);
+  }
+  return q;
+}
 function shotPose(s, n, a, tall) {
   // where the camera stands during one shot: place, heading, tilt and distance. Narrow screens stand further back
-  const C = s.shots[n];
-  let i = 0;
-  while (i < C.length - 2 && a > C[i + 1][0]) i++;
-  const p = C[i],
-    q = C[i + 1],
-    u = smooth(clamp((a - p[0]) / (q[0] - p[0]), 0, 1)),
-    v = [1, 2, 3, 4, 5, 6].map(k => lerp(p[k], q[k], u)),
-    f = tall ? 1.35 : 1,
-    g = groundY(v[3], v[5]); // heights are measured from the ground the camera looks at
-  return poseOf(v[3] + (v[0] - v[3]) * f, g + (v[1] - v[4]) * f, v[5] + (v[2] - v[5]) * f, v[3], g + 1, v[5]);
+  const { T, V, lens } = trackOf(s.shots[n]),
+    [x, z, y, h, d, up] = V.map(v => glide(T, v, a)),
+    f = tall ? 1.18 : 1;
+  return Object.assign(poseOf(x - Math.sin(h) * d * f, y + (up - y) * f, z + Math.cos(h) * d * f, x, y, z), { lens: clamp(glide(T, lens, a), 0.75, 1.3) });
 }
 function poseOf(x, y, z, tx, ty, tz) {
   const h = Math.hypot(tx - x, tz - z);
   return { x, y, z, yaw: Math.atan2(tx - x, tz - z), tilt: Math.atan2(ty - y, h), d: Math.hypot(h, ty - y) };
 }
 function between(A, B, u, up) {
-  // part of the way along a flight: over the top by `up` metres
-  const k = smooth(u);
+  // part of the way along a flight: over the top by `up` metres. The eyes go ahead of the body, and lift to the horizon on a long way
+  const k = ease(u),
+    e = ease(clamp(u * 1.18, 0, 1));
   return {
     x: lerp(A.x, B.x, k),
-    y: lerp(A.y, B.y, k) + up * Math.sin(PI * k),
+    y: lerp(A.y, B.y, k) + up * Math.sin(PI * k) ** 2,
     z: lerp(A.z, B.z, k),
-    yaw: turnTo(A.yaw, B.yaw, k),
-    tilt: lerp(A.tilt, B.tilt, k),
+    yaw: turnTo(A.yaw, B.yaw, e),
+    tilt: lerp(A.tilt, B.tilt, e) + Math.min(up * 0.004, 0.1) * Math.sin(PI * e) ** 2,
     d: lerp(A.d, B.d, k),
+    lens: lerp(A.lens || 1, B.lens || 1, k),
   };
 }
-const turned = a => a - TAU * Math.round(a / TAU),
-  bend = (a, b, c, d, k) => (1 - k) ** 3 * a + 3 * (1 - k) ** 2 * k * b + 3 * (1 - k) * k * k * c + k ** 3 * d;
+const bend = (a, b, c, d, k) => (1 - k) ** 3 * a + 3 * (1 - k) ** 2 * k * b + 3 * (1 - k) * k * k * c + k ** 3 * d;
 function flyBy(A, B, u, v) {
   // from one scene to the next: away from the old one, past a landmark, then eyes on the new one, coming in from behind its first view
   const path = k => [
@@ -107,36 +153,39 @@ function flyBy(A, B, u, v) {
       bend(A.y, A.y + v.up, B.y + v.up, B.y, k),
       bend(A.z, A.z + Math.cos(A.yaw) * v.out, B.z - Math.cos(B.yaw) * v.into, B.z, k),
     ],
-    [x, y, z] = path(smooth(u)),
-    [mx, , mz] = path(0.5),
+    [x, y, z] = path(ease(u)),
     [sx, sz] = v.see,
     far = Math.cos(B.tilt) * B.d,
     bx = B.x + Math.sin(B.yaw) * far,
     bz = B.z + Math.cos(B.yaw) * far,
-    ref = Math.atan2(sx - mx, sz - mz), // all turns are counted from here, so the camera never changes its mind about the way round
-    toSee = ref + turned(Math.atan2(sx - x, sz - z) - ref),
-    end = ref + turned(B.yaw - ref),
-    toB = end + turned(Math.atan2(bx - x, bz - z) - end),
+    [ya, ys, yb] = v.turns,
+    near = (yaw, k) => k + turned(yaw - k),
+    toSee = near(Math.atan2(sx - x, sz - z), ys),
+    toB = near(Math.atan2(bx - x, bz - z), yb),
     low = (h, m) => clamp(Math.atan2(h - y, m), STEEP, 0.03),
-    p = sstep(0.04, 0.42, u),
-    q = sstep(0.52, 0.86, u);
+    p = ease(clamp((u - 0.02) / 0.42, 0, 1)),
+    q = ease(clamp((u - 0.48) / 0.42, 0, 1));
   return {
     x,
     y,
     z,
-    yaw: lerp(lerp(ref + turned(A.yaw - ref), toSee, p), toB, q),
+    yaw: lerp(lerp(near(A.yaw, ya), toSee, p), toB, q),
     tilt: lerp(lerp(A.tilt, low(groundY(sx, sz) + 6, Math.hypot(sx - x, sz - z)), p), lerp(low(B.y + Math.sin(B.tilt) * B.d, Math.hypot(bx - x, bz - z)), B.tilt, sstep(0.8, 1, u)), q),
-    d: lerp(A.d, B.d, smooth(u)),
+    d: lerp(A.d, B.d, ease(u)),
+    lens: u < 0.5 ? lerp(A.lens, 1, ease(u * 2)) : lerp(1, B.lens, ease(u * 2 - 1)),
   };
 }
 function storyPose(s, a, tall, cuts) {
-  let n = s.shots.length - 1;
-  while (n > 0 && a < s.shots[n][0][0]) n--;
-  if (!cuts)
-    for (let k = 0; k < s.hops.length; k++) {
-      const h = s.hops[k];
-      if (a > h.a && a < h.b) return between(shotPose(s, k, a, tall), shotPose(s, k + 1, a, tall), (a - h.a) / (h.b - h.a), h.up * (tall ? 1.35 : 1));
-    }
+  // cuts: for viewers who asked for less motion the camera all but stands still in each shot, and there are no flights
+  let n = 0;
+  while (n < s.hops.length && a >= s.hops[n].mid) n++;
+  if (cuts) {
+    const C = s.shots[n],
+      m = (C[0][0] + C[C.length - 1][0]) / 2;
+    return shotPose(s, n, m + (a - m) * 0.25, tall);
+  }
+  const k = s.hops.findIndex(h => a > h.a && a < h.b);
+  if (k >= 0) return between(shotPose(s, k, a, tall), shotPose(s, k + 1, a, tall), (a - s.hops[k].a) / (s.hops[k].b - s.hops[k].a), s.hops[k].up * (tall ? 1.35 : 1));
   return shotPose(s, n, a, tall);
 }
 function lookFrom(p, pos, tgt) {
@@ -144,24 +193,59 @@ function lookFrom(p, pos, tgt) {
   pos.set(p.x, p.y, p.z);
   tgt.set(p.x + Math.sin(p.yaw) * c, p.y + Math.sin(p.tilt) * p.d, p.z + Math.cos(p.yaw) * c);
 }
-function cameraAt(t, tall, pos, tgt, cuts) {
-  const f = !cuts && flightAt(t);
+function rawPose(t, tall) {
+  const f = flightAt(t);
   if (!f) {
     const s = SCENES[sceneAt(t)];
-    return lookFrom(storyPose(s, t - s.from, tall, cuts), pos, tgt);
+    return storyPose(s, t - s.from, tall);
   }
   const s = SCENES[f[0]],
-    w = SCENES[f[0] - 1],
-    A = storyPose(w, t - w.from, tall),
-    B = storyPose(s, t - s.from, tall);
-  lookFrom(flyBy(A, B, f[1], s.via), pos, tgt);
+    w = SCENES[f[0] - 1];
+  return flyBy(storyPose(w, t - w.from, tall), storyPose(s, t - s.from, tall), f[1], s.via);
+}
+const HAND = 0.7, // seconds before and after that are averaged, like the weight of a real camera
+  BELL = [-3, -2, -1, 0, 1, 2, 3].map(i => [(i / 3.5) * HAND, (1 + Math.cos((PI * i) / 3.5)) / 7]),
+  _hp = typeof THREE === 'undefined' ? null : new THREE.Vector3(),
+  _ht = typeof THREE === 'undefined' ? null : new THREE.Vector3();
+function cameraAt(t, tall, pos, tgt, cuts) {
+  cameraAt.lens = 1;
+  if (cuts) {
+    const s = SCENES[sceneAt(t)];
+    return lookFrom(storyPose(s, t - s.from, tall, true), pos, tgt);
+  }
+  pos.set(0, 0, 0);
+  tgt.set(0, 0, 0);
+  let lens = 0;
+  for (const [q, w] of BELL) {
+    const p = rawPose(clamp(t + q, 0, END), tall);
+    lookFrom(p, _hp, _ht);
+    lens += p.lens * w;
+    pos.addScaledVector(_hp, w);
+    tgt.addScaledVector(_ht, w);
+  }
+  cameraAt.lens = lens; // less than 1 = a wider view
+}
+const _ra = _hp && _hp.clone(),
+  _rb = _hp && _hp.clone(),
+  LEAN = 0.07; // about 4 degrees, the most the camera leans into a turn
+function leanAt(t, tall) {
+  const yaw = q => {
+    cameraAt(clamp(q, 0, END), tall, _ra, _rb);
+    return Math.atan2(_rb.x - _ra.x, _rb.z - _ra.z);
+  };
+  const a = yaw(t - 0.35),
+    b = yaw(t + 0.35);
+  return LEAN * Math.tanh((turned(b - a) / 0.7) * 2.2);
 }
 // ---------- the light ----------
 const HEXES = ['sunC', 'sky', 'gnd', 'fog'],
   NUMS = ['sun', 'hemi', 'fill', 'env', 'stars'],
-  _ca = typeof THREE === 'undefined' ? null : new THREE.Color(),
-  _cb = typeof THREE === 'undefined' ? null : new THREE.Color();
+  mixHex = (a, b, k) => [16, 8, 0].reduce((n, q) => n | (Math.round(lerp((a >> q) & 255, (b >> q) & 255, k)) << q), 0);
 const mixList = (a, b, k) => (Array.isArray(a) ? a.map((v, i) => mixList(v, b[i], k)) : lerp(a, b, k));
+const NIGHT = {
+  sun: 0.2, hemi: 0.46, fill: 0.28, env: 0.24, stars: 1, sky: 0x7288c4, gnd: 0x2c3040, fog: 0x1c2438,
+  zen: [0.008, 0.014, 0.04], mid: [[0.02, 0.032, 0.075], [0.03, 0.04, 0.085]], low: [[0.05, 0.065, 0.12], [0.09, 0.085, 0.12]],
+}; // prettier-ignore
 function lightAt(t) {
   // one scene's light melts into the next while the camera flies; the sun goes behind a cloud for the moment in which it changes place
   const f = flightAt(t),
@@ -173,11 +257,18 @@ function lightAt(t) {
     k = smooth(clamp((t - s.at) / (s.fly * 0.7) + 0.5, 0, 1)),
     o = { dir: now.dir },
     cloud = sstep(0.1, 1.5, Math.abs(t - s.at));
-  HEXES.forEach(q => (o[q] = _ca.setHex(a[q]).lerp(_cb.setHex(b[q]), k).getHex()));
+  HEXES.forEach(q => (o[q] = mixHex(a[q], b[q], k)));
   NUMS.forEach(q => (o[q] = lerp(a[q], b[q], k)));
   ['zen', 'mid', 'low', 'glow'].forEach(q => (o[q] = mixList(a[q], b[q], k)));
   const g = Math.hypot(...o.glow) || 1;
   o.glow = o.glow.map(v => v / g);
+  if (s.date.split(',')[0].slice(0, 12) !== SCENES[f[0] - 1].date.split(',')[0].slice(0, 12)) {
+    // from one day to the next: night falls and the stars come out while the camera is on its way
+    const n = 1 - ease(clamp((Math.abs(t - s.at) - 0.6) / (s.fly * 0.33), 0, 1));
+    ['fog', 'sky', 'gnd'].forEach(q => (o[q] = mixHex(o[q], NIGHT[q], n)));
+    NUMS.forEach(q => (o[q] = lerp(o[q], NIGHT[q], n)));
+    ['zen', 'mid', 'low'].forEach(q => (o[q] = mixList(o[q], NIGHT[q], n)));
+  }
   o.hemi += (1 - cloud) * o.sun * 0.6; // bright cloud, not dusk
   o.sun *= cloud;
   return o;

@@ -18,7 +18,7 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/map.js | roads, streets, streams, woods, orchards, fields, farms as tables |
 | js/units.js | regiments and the attack's timings |
 | js/scenes.js | the story: `SCENES` (date, length, light, camera shots, captions) |
-| js/flight.js | `cameraAt`: moves, drone flights between shots (`hops`) and scenes (`fly`, `gap`); `sceneAt`, `lightAt`, `darkAt` |
+| js/flight.js | the camera, a pure function of the clock: `glide` (one curve through a shot's keys, never halts), `BELL` (averages 1.4 s, the weight of the hand), `leanAt` (banks into turns), `NIGHT` (falls between two days); `cameraAt`: moves, drone flights between shots (`hops`) and scenes (`fly`, `gap`); `sceneAt`, `lightAt`, `darkAt` |
 | js/day1.js, day1pm.js, day2.js, day3.js | who fights where, one text table per scene; format in cast.js and march.js |
 | js/cast.js, march.js | tables to men: `layOut` lays out each scene alone, in steps; `STAGE` does the scenes to come a few ms per frame while the story plays; `underOrders`, `columnOn`, `applyFalls` |
 | js/crowd.js | more people: `CROWD` = further lines behind every regiment of a scene (`furtherLines`: same orders, metres behind), `waiting` = the field3.js armies standing by |
@@ -45,12 +45,12 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/core.js, look.js, sky.js | from Vladimir, small edits |
 
 ## Checks (all in the first line can run together; the timing ones must run alone)
-`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `flights` · `turn` · `turn phone` (real drags and pinches) · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
+`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `flights` · `film` (speed, turning, jolts and what comes near the camera, every shot, wide and tall) · `turn` · `turn phone` (real drags and pinches) · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
 Timing: `pace` · `pace phone` · `start` · `load` · `load phone` · `table` · `time` · `stress`. One picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
 Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State
-All six milestones are built: seven scenes as eleven parts, 530 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
+All six milestones are built: seven scenes as eleven parts, 569 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
 Each scene has its own men, drawn, tapped and checked alone. The change happens in mid-flight (`s.at`), while the camera flies past and looks at a place with no soldiers in view (`VIA`: `see`, never down at the ground, `STEEP`), then turns to the next fight; the sun is dimmed at that moment; the next cast is made 7 s early. Viewers who hold the camera, or ask for less motion, get a fade.
 Turning, tilting and zooming (drag, pinch, wheel, Rotate button) are laid over the story's camera by `makeTurn` in controls.js and do not let go of it; `freeAt` in flight.js takes them back to zero before the armies change. Only right-drag, a tap on a place or the menu lets go.
 Scenery is cleared for everybody of every scene (`tread`, kept in taken.js), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
@@ -58,5 +58,9 @@ Scenery is cleared for everybody of every scene (`tread`, kept in taken.js), so 
 Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the option `climb` climb them (`fencePast`, `goOver`). The wall is climbed only at the Angle.
 `?proof=1` and the charge share the same men at the Angle; `ATTACK.at` shifts all times. `CASTS.charge.fire` = files struck by shells on the way (`underFire`). `wide` in a scene: from then on the view may be empty. `ask "EXPRESSION"` in check.js questions the page.
 
+## Camera
+Shots in scenes.js are written round what they look at: `[second, x, z, look height, heading, distance, camera height]`. One clear move each: a high opening, a low pass (7 to 15 m), an arc, a pull-back.
+After changing the first or last key of a scene, run `flights` and `film`: the place each flight passes (`VIA`) was searched for smooth turns, no soldiers in view at the change and no map edge.
+
 ## Next
-All eleven parts are filled (1,500 to 5,900 figures, up to 2,750 on phones; limits 6,200 and 2,800 in the checks). Nothing planned; feedback only. Share image: `node tools/check.js share 402` writes share.jpg.
+All eleven parts are filled (1,500 to 5,900 figures, up to 2,750 on phones; limits 6,200 and 2,800 in the checks). Nothing planned; feedback only. Share image: `node tools/check.js share SECOND` writes share.jpg.

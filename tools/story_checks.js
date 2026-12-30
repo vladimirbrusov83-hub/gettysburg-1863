@@ -207,3 +207,62 @@ window.flightChecks = function () {
   camera.updateProjectionMatrix();
   return out.length > 40 ? out.slice(0, 40) : out;
 };
+
+window.filmChecks = function () {
+  // the camera's hand, thirty times a second over the whole film: how fast it goes and turns, how gently it changes its mind, and what comes too close
+  const out = [],
+    { set } = __g,
+    [p, g, d, e, f, d1] = Array.from({ length: 6 }, () => new THREE.Vector3()),
+    TALL = WOODTREES.concat(TREES).map(([x, z, h]) => [x, z, groundY(x, z) + (h || 8) * 1.05]),
+    dt = 1 / 30,
+    o = {};
+  for (const tall of [false, true]) {
+    const spans = SCENES.flatMap((s, i) => [...(i ? [['to ' + s.id, s.land - s.fly, s.land]] : []), [s.id, s.land, s.from + s.len - (i + 1 < SCENES.length ? HOVER : 0)]]),
+      name = tall ? ' phone' : '';
+    for (const [id, t0, t1] of spans) {
+      const M = { speed: 0, turn: 0, push: 0, twist: 0, steep: 0, clear: 1e9, man: 1e9 },
+        W = {},
+        P = [],
+        D = [],
+        far = (k, v, t, less) => (less ? v < M[k] : v > M[k]) && ((M[k] = v), (W[k] = t - (SCENES.find(s => s.id === id) || { from: 0 }).from));
+      for (let t = t0; t <= t1; t += dt) {
+        cameraAt(t, tall, p, g);
+        d.subVectors(g, p).normalize();
+        P.push(p.clone());
+        D.push(d.clone());
+        const n = P.length - 1;
+        far('steep', -Math.asin(d.y), t);
+        if (n > 0) {
+          far('speed', P[n].distanceTo(P[n - 1]) / dt, t);
+          far('turn', (D[n].angleTo(D[n - 1]) / dt) * 57.3, t);
+        }
+        if (n > 7) {
+          // over an eighth of a second, so that rounding does not count
+          e.subVectors(P[n], P[n - 4]).sub(f.subVectors(P[n - 4], P[n - 8]));
+          far('push', e.length() / (4 * dt) ** 2, t);
+          d1.subVectors(D[n], D[n - 4]).sub(f.subVectors(D[n - 4], D[n - 8]));
+          far('twist', (d1.length() / (4 * dt) ** 2) * 57.3, t);
+        }
+        let top = groundY(p.x, p.z);
+        for (const [x, z, h] of TALL) if (Math.abs(x - p.x) < 5 && Math.abs(z - p.z) < 5) top = Math.max(top, h);
+        if (houseAt(p.x, p.z, 1.5)) top = Math.max(top, groundY(p.x, p.z) + 13);
+        far('clear', p.y - top, t, true);
+        if (n % 10) continue;
+        set(t);
+        const a = t - SCENES[sceneAt(t)].from;
+        for (const u of __g.units)
+          for (const m of u.men) {
+            if (Math.abs(m.x - p.x) > 260) continue;
+            manAt(m, a, o);
+            const q = Math.hypot(o.x - p.x, o.z - p.z, o.ground + 1.5 - p.y);
+            if (q < M.man) far('man', q, t, true);
+          }
+      }
+      const L = id.startsWith('to ') ? [122, 46, 40, 38] : [92, 38, 40, 34],
+        bad = [M.speed > L[0] && 'speed', M.turn > L[1] && 'turn', M.push > L[2] && 'push', M.twist > L[3] && 'twist', M.clear < 2 && 'clear', M.man < 4.5 && 'man'].filter(Boolean);
+      const say = k => `${k} ${M[k].toFixed(k === 'steep' ? 2 : 0)}@${(W[k] || 0).toFixed(0)}`;
+      out.push(`${bad.length ? 'FAIL film: ' + bad.join('+') + ' ' : ''}${id}${name}: ${Object.keys(M).map(say).join(', ')}`);
+    }
+  }
+  return out;
+};

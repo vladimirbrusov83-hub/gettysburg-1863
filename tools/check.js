@@ -104,7 +104,8 @@ async function main() {
       const url =
         await run(`(() => { __hold = true; const T = [${b}], W = innerWidth, H = innerHeight, n = ${c === 'phone' ? 4 : 2}, w = 900 / n, h = Math.round(w * H / W),
         c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 900; c.height = h * Math.ceil(T.length / n);
-        T.forEach((t, i) => { __g.set(t); cameraAt(t, W < H, __g.camera.position, __g.controls.target); __g.controls.update(); __g.draw(0); __g.draw(0);
+        T.forEach((t, i) => { __g.set(t); cameraAt(t, W < H, __g.camera.position, __g.controls.target); __g.controls.update();
+          __g.camera.zoom = cameraAt.lens; __g.camera.rotateZ(leanAt(t, W < H)); __g.draw(0); __g.draw(0);
           x.drawImage(__g.renderer.domElement, (i % n) * w, Math.floor(i / n) * h, w, h); });
         return c.toDataURL('image/jpeg', 0.82); })()`);
       report();
@@ -245,7 +246,7 @@ async function main() {
       await go(await run('SCENES[1].at - 0.5'));
       await run("__g.playing() || document.getElementById('bPlay').click()");
       const w5 = await me();
-      await wait(8000);
+      await wait(1000 * (await run('SCENES[1].land - SCENES[1].at')) + 2200);
       const m5 = await me();
       say(w5.w === 0 && m5.on && m5.w === 1 && m5.yaw > 0.05, 'the view is the story’s own while the armies change, and turning goes on after landing');
       await run("document.getElementById('bRot').click()");
@@ -318,6 +319,15 @@ async function main() {
         if (l.startsWith('FAIL')) bad++;
         console.log(l);
       }
+    } else if (mode === 'film') {
+      // node tools/check.js film: speed (m/s), turning (degrees/s), jolts (push, twist) and what comes near the camera, shot by shot
+      await load('laptop', '?fixed&t=0');
+      await run(checks);
+      report();
+      for (const l of (await run('filmChecks()')) || ['FAIL no answer']) {
+        if (l.startsWith('FAIL')) bad++;
+        console.log(l);
+      }
     } else if (mode === 'why') {
       // node tools/check.js why SCENE UNIT,UNIT: what stands in the way of a unit at the place the table gives it
       await load('laptop', '?fixed&t=0');
@@ -330,14 +340,14 @@ async function main() {
       await run(checks);
       // the real thing first: sound on while the story plays into the bombardment
       const live = x => send('Runtime.evaluate', { expression: x, userGesture: true, returnByValue: true }).then(r => r.result && r.result.value);
-      await live("__g.set(278); document.getElementById('bSound').click(); const p = document.getElementById('bPlay'); if (p.textContent !== 'Pause') p.click()");
+      await live("__g.set(SCENES.find(s => s.id === 'cannonade').from - 2); document.getElementById('bSound').click(); const p = document.getElementById('bPlay'); if (p.textContent !== 'Pause') p.click()");
       const f0 = await live('__frames');
       await wait(5000);
       const st = await live('JSON.stringify([__g.sound.state(), __frames, __g.clock()])').then(JSON.parse);
       await live("document.getElementById('bPlay').click()");
       await wait(400);
       const off = await live('__g.sound.state().open');
-      const good = st[0].open && st[0].running === 'running' && st[1] > f0 + 60 && st[2] > 281 && !off;
+      const good = st[0].open && st[0].running === 'running' && st[1] > f0 + 60 && st[2] > (await live("SCENES.find(s => s.id === 'cannonade').from")) + 1 && !off;
       if (!good) bad++;
       console.log(`${good ? '' : 'FAIL '}live: ${JSON.stringify(st)} from frame ${f0}, open after pause: ${off}`);
       report();
