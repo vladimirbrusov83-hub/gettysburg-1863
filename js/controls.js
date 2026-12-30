@@ -12,8 +12,8 @@ function makeTap(o) {
   let moved = false,
     named = null,
     nameOff = 0;
-  const take = () => {
-    o.take();
+  const take = slide => {
+    o.take(slide === true); // slide: the right button moves the whole view sideways, so the story lets go
     hint.classList.add('gone');
   };
   el.addEventListener('pointerdown', e => {
@@ -25,13 +25,13 @@ function makeTap(o) {
     }
     o.menu(false);
   });
-  el.addEventListener('wheel', take, { passive: true });
+  el.addEventListener('wheel', () => take(), { passive: true });
   setTimeout(() => hint.classList.add('gone'), 8000);
   addEventListener('pointermove', e => {
     const q = down.get(e.pointerId);
     if (q && !moved && Math.hypot(e.clientX - q[0], e.clientY - q[1]) > 6) {
       moved = true;
-      take();
+      take(!!(e.buttons & 2));
     }
   });
   addEventListener('pointercancel', e => down.delete(e.pointerId));
@@ -137,6 +137,76 @@ function makeTap(o) {
     tag.style.transform = `translate(${clamp(((tp.x + 1) / 2) * innerWidth - w / 2, 8, innerWidth - w - 8)}px,${clamp(((1 - tp.y) / 2) * innerHeight - 40, 70, innerHeight - 60)}px)`;
   }
   return { tap, placeTag, nameAt };
+}
+function makeTurn(camera, controls) {
+  // the viewer's own turn, tilt and zoom round whatever the story's camera looks at; the story goes on underneath
+  const was = { p: new THREE.Vector3(), t: new THREE.Vector3() },
+    a = new THREE.Spherical(),
+    b = new THREE.Spherical(),
+    v = new THREE.Vector3(),
+    me = { yaw: 0, tilt: 0, zoom: 0, lift: 0 };
+  const round = (s, p, t) => s.setFromVector3(v.copy(p).sub(t));
+  const wrap = q => q - TAU * Math.round(q / TAU);
+  function learn(p, t, w) {
+    // what the fingers have changed since the camera stood at p and looked at t
+    round(a, p, t);
+    round(b, camera.position, controls.target);
+    const y = wrap(b.theta - a.theta),
+      h = b.phi - a.phi,
+      z = Math.log(b.radius / a.radius);
+    if (Math.abs(y) + Math.abs(h) + Math.abs(z) < 1e-5) return;
+    me.yaw += y * w;
+    me.tilt += h * w;
+    me.zoom += z * w;
+  }
+  function room(p, t) {
+    // how much higher the camera must stand to be clear of hills, trees and houses, and to see past those close to it
+    let up = 0;
+    for (const k of [0, 0.12, 0.25, 0.4, 0.6, 0.75, 0.86]) {
+      const x = lerp(p.x, t.x, k),
+        z = lerp(p.z, t.z, k),
+        y = lerp(p.y, t.y, k);
+      let top = groundY(x, z) + (k ? 1.5 : 6);
+      if (k < 0.5) {
+        for (const L of [WOODTREES, TREES]) for (const q of L) if (Math.abs(q[0] - x) < 5 && Math.abs(q[1] - z) < 5) top = Math.max(top, groundY(q[0], q[1]) + (q[2] || 8) + 1.5);
+        if (houseAt(x, z, 2)) top = Math.max(top, groundY(x, z) + 13);
+      }
+      up = Math.max(up, (top - y) / (1 - k));
+    }
+    return Math.min(up, 60);
+  }
+  return {
+    me,
+    reset: () => Object.assign(me, { yaw: 0, tilt: 0, zoom: 0, lift: 0 }),
+    before: w => learn(was.p, was.t, w), // drags move the camera between two frames
+    after: () => {
+      was.p.copy(camera.position);
+      was.t.copy(controls.target);
+    },
+    settle(w, dt) {
+      // the story's camera stands where it wants to; the controls add what is left of the last push; then the viewer's turn is laid over it
+      const p = camera.position.clone(),
+        t = controls.target.clone();
+      controls.update();
+      learn(p, t, w);
+      controls.target.copy(t);
+      camera.position.copy(p);
+      if (w >= 1) me.yaw = wrap(me.yaw);
+      const mine = Math.min(1, (Math.abs(me.yaw) + Math.abs(me.tilt) + Math.abs(me.zoom)) * 4) * w;
+      if (mine > 0) {
+        round(a, p, t);
+        me.tilt = clamp(a.phi + me.tilt, Math.min(0.12, a.phi), Math.max(1.45, a.phi)) - a.phi;
+        me.zoom = clamp(me.zoom, Math.log(12 / a.radius), Math.log(4));
+        a.theta += me.yaw * w;
+        a.phi += me.tilt * w;
+        a.radius *= Math.exp(me.zoom * w);
+        camera.position.copy(t).add(v.setFromSpherical(a));
+        me.lift += (room(camera.position, t) - me.lift) * (1 - Math.exp(-dt * 2.5));
+        camera.position.y += me.lift * mine;
+      } else me.lift = 0;
+      camera.lookAt(t);
+    },
+  };
 }
 function makeQuality(o) {
   const { renderer, L, look, smoke } = o,

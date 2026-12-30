@@ -186,6 +186,8 @@
       maxDistance: 2600,
       maxPolarAngle: STORY ? 1.95 : 1.5,
     });
+    const turn = makeTurn(camera, controls),
+      free = () => (calm ? 1 : freeAt(clock));
     const tall = () => innerWidth < innerHeight,
       V = k => {
         const v = VIEWS[k][tall() ? 'tall' : 'wide'];
@@ -196,6 +198,7 @@
       if (now) [now.army, now.guns, now.smoke].forEach(q => q.hide());
       now = castNo(i);
       act = i;
+      turn.reset(); // every scene opens on its own view
       works.visible = STORY ? !!SCENES[i].works : MODE === 'field';
       if (STORY) BLISS.burn(!!SCENES[i].burned);
       rain.o.visible = STORY && !!SCENES[i].rain;
@@ -226,6 +229,8 @@
       controls.target.copy(start.tgt);
     }
     controls.update();
+    controls.enablePan = !follow;
+    turn.after();
     const setFollow = v => {
         if (!STORY || v === follow) return;
         follow = v;
@@ -233,10 +238,9 @@
         home = v ? { u: calm ? 1 : 0, p: poseOf(...camera.position.toArray(), ...controls.target.toArray()) } : null;
         $('bTour').hidden = v;
         dirty = true;
-        if (v) {
-          spin = false;
-          $('bRot').setAttribute('aria-pressed', false);
-        }
+        turn.reset();
+        turn.after();
+        controls.enablePan = !v; // a pinch must not slide the story's view
       },
       goTo = v => {
         setFollow(false);
@@ -315,7 +319,6 @@
     };
     bRot.onclick = () => {
       spin = !spin;
-      if (spin) setFollow(false);
       bRot.setAttribute('aria-pressed', spin);
     };
     bSpeed.onclick = () => {
@@ -363,9 +366,10 @@
         menu,
         test,
         clock: local,
-        take: () => {
+        take: slide => {
+          // turning and zooming go together with the story; only sliding the view lets go of it
           fly = null;
-          setFollow(false);
+          if (slide) setFollow(false);
         },
       });
     const quality = makeQuality({
@@ -454,7 +458,11 @@
         if (clock >= END) setPlay(false);
       } else if (dirty) set(clock);
       sound.tick(STORY ? SCENES[act].id : MODE, made[Math.max(0, act)].noise, local(), playing, STORY ? 1 - darkAt(clock) : 1);
+      const w = follow && !home ? free() : 0,
+        mine = follow && !home;
       if (follow) {
+        if (mine) turn.before(w);
+        if (mine && spin && w >= 1) turn.me.yaw += dt * 0.12;
         cameraAt(clock, tall(), camera.position, controls.target, calm);
         if (home) {
           const to = poseOf(...camera.position.toArray(), ...controls.target.toArray()),
@@ -478,8 +486,10 @@
         camera.position.copy(controls.target).add(o);
       }
       controls.maxPolarAngle = follow ? 1.95 : Math.max(1.5, controls.maxPolarAngle - dt * 0.6); // only the story's own camera looks up at the sky
-      controls.update();
+      if (mine) turn.settle(w, dt);
+      else controls.update();
       floor();
+      turn.after();
       touchy.placeTag();
       const p = camera.position,
         q = camera.quaternion,
@@ -539,6 +549,8 @@
       clock: () => clock,
       playing: () => playing,
       following: () => follow,
+      turn,
+      free,
       goTo: k => {
         const v = V(k);
         fly = null;

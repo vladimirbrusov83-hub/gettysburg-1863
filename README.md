@@ -10,7 +10,8 @@ Live: https://gettysburg-1863.vercel.app/
 Or double-click `index.html`. It needs an internet connection for three.js and the fonts.
 
 ## Controls
-- Drag to turn, pinch or scroll to zoom, two fingers (or right-drag) to slide.
+- Drag to turn and pinch or scroll to zoom, also while the story plays: the camera keeps following it. Between scenes the view swings back by itself.
+- Right-drag slides the view and lets go of the story; so does tapping a place. Then two fingers slide too.
 - The camera follows the story until you take hold of it. "Follow the story" gives it back.
 - Tap any place, regiment or officer to go there and see the name.
 - Drag the time bar to any moment, or tap a number from 1 to 7 to jump to a scene.

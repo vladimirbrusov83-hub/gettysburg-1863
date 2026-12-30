@@ -43,13 +43,14 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/core.js, look.js, sky.js | from Vladimir, small edits |
 
 ## Checks (all in the first line can run together; the timing ones must run alone)
-`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `flights` · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
+`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `flights` · `turn` · `turn phone` (real drags and pinches) · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
 Timing: `pace` · `pace phone` · `start` · `load` · `load phone` · `table` · `time` · `stress`. One picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
 Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State
 All six milestones are built: seven scenes as eleven parts, 530 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
 Each scene has its own men, drawn, tapped and checked alone. The change happens in mid-flight (`s.at`), while the camera flies past and looks at a place with no soldiers in view (`VIA`: `see`, never down at the ground, `STEEP`), then turns to the next fight; the sun is dimmed at that moment; the next cast is made 7 s early. Viewers who hold the camera, or ask for less motion, get a fade.
+Turning, tilting and zooming (drag, pinch, wheel, Rotate button) are laid over the story's camera by `makeTurn` in controls.js and do not let go of it; `freeAt` in flight.js takes them back to zero before the armies change. Only right-drag, a tap on a place or the menu lets go.
 Scenery is cleared for everybody of every scene (`tread`), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
 `THINNED` in map.js thins woods where the fighting must be seen. Scene switches: `works` (breastworks), `burned` (Bliss farm), `rain`, `far` (lighter smoke, fewer units).
 Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the option `climb` climb them (`fencePast`, `goOver`). The wall is climbed only at the Angle.

@@ -198,6 +198,96 @@ async function main() {
         if (l.startsWith('FAIL')) bad++;
         console.log(l);
       }
+    } else if (mode === 'turn') {
+      // node tools/check.js turn [phone]: real drags, pinches, the wheel and the Rotate button while the story plays; then the view from every side
+      const phone = a === 'phone',
+        say = (ok, text) => {
+          if (!ok) bad++;
+          console.log((ok ? 'ok ' : 'FAIL ') + text);
+        },
+        me = () => run('({ yaw: __g.turn.me.yaw, zoom: __g.turn.me.zoom, on: __g.following(), t: __g.clock(), w: __g.free() })'),
+        touch = (type, pts) => send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) }),
+        mouse = (type, x, y, o) => send('Input.dispatchMouseEvent', Object.assign({ type, x, y, button: 'left', buttons: 1, clickCount: 1 }, o)),
+        go = t => run(`(() => { const b = document.getElementById('time'); b.value = ${t}; b.dispatchEvent(new Event('input')); document.getElementById('bPlay').click(); })()`);
+      await load(phone ? 'phone' : 'laptop', '?fixed&t=2');
+      await go(2);
+      const [cx, cy] = phone ? [180, 330] : [700, 350];
+      if (phone) await touch('touchStart', [[cx, cy]]);
+      else await mouse('mousePressed', cx, cy);
+      for (let i = 1; i <= 15; i++) {
+        if (phone) await touch('touchMove', [[cx + i * 8, cy]]);
+        else await mouse('mouseMoved', cx + i * 12, cy);
+        await wait(16);
+      }
+      if (phone) await touch('touchEnd', []);
+      else await mouse('mouseReleased', cx + 180, cy, { buttons: 0 });
+      await wait(900);
+      const m1 = await me();
+      await wait(700);
+      const m2 = await me();
+      say(m1.on && Math.abs(m1.yaw) > 0.4, `a drag turns the view ${m1.yaw.toFixed(2)} rad and the story keeps the camera`);
+      say(m2.t > m1.t + 0.3 && Math.abs(m2.yaw - m1.yaw) < 0.02, `the turn stays (${(m2.yaw - m1.yaw).toFixed(3)} rad later) while the story runs on`);
+      if (phone) {
+        await touch('touchStart', [[150, 330], [230, 330]]); // prettier-ignore
+        for (let i = 1; i <= 10; i++) {
+          await touch('touchMove', [[150 - i * 5, 330], [230 + i * 5, 330]]); // prettier-ignore
+          await wait(16);
+        }
+        await touch('touchEnd', []);
+      } else for (let i = 0; i < 4; i++) await mouse('mouseWheel', cx, cy, { button: 'none', buttons: 0, deltaX: 0, deltaY: -120 });
+      await wait(600);
+      const m3 = await me();
+      say(m3.on && m3.zoom < -0.1, `${phone ? 'a pinch' : 'the wheel'} comes nearer (${m3.zoom.toFixed(2)}) and the story keeps the camera`);
+      await run("document.getElementById('bRot').click()");
+      await wait(1500);
+      const m4 = await me();
+      say(m4.on && m4.yaw - m3.yaw > 0.1, 'the Rotate button turns the view while the story runs');
+      await go(await run('SCENES[1].at - 0.5'));
+      await run("__g.playing() || document.getElementById('bPlay').click()");
+      const w5 = await me();
+      await wait(8000);
+      const m5 = await me();
+      say(w5.w === 0 && m5.on && m5.w === 1 && m5.yaw > 0.05, 'the view is the story’s own while the armies change, and turning goes on after landing');
+      await run("document.getElementById('bRot').click()");
+      report();
+      const r = await run(`(() => {
+        window.__hold = true;
+        const { camera, controls, turn, set } = __g, tall = innerWidth < innerHeight, out = [], p = new THREE.Vector3(), g = p.clone(), d = p.clone(), e = p.clone();
+        let views = 0, low = 1e9, fast = 0;
+        const step = (t, dt) => { cameraAt(t, tall, camera.position, controls.target); turn.settle(freeAt(t), dt); };
+        for (const s of SCENES) for (let a = 1; a < s.len; a += 4) {
+          const t = s.from + a;
+          if (freeAt(t) < 1) continue;
+          set(t);
+          for (let k = 1; k < 8; k++) {
+            turn.reset(); turn.me.yaw = k * PI / 4; step(t, 50);
+            p.copy(camera.position); g.copy(controls.target); views++;
+            low = Math.min(low, p.y - groundY(p.x, p.z));
+            let block = '';
+            for (let u = 0; u < 0.9; u += 0.02) {
+              const x = lerp(p.x, g.x, u), z = lerp(p.z, g.z, u), y = lerp(p.y, g.y, u);
+              if (y < groundY(x, z)) block = block || 'hill';
+              if (u < 0.45 && WOODTREES.concat(TREES).some(q => Math.hypot(q[0] - x, q[1] - z) < 2 && y < groundY(q[0], q[1]) + (q[2] || 8))) block = block || 'tree';
+              if (u < 0.45 && houseAt(x, z, 0) && y < groundY(x, z) + 9) block = block || 'house';
+            }
+            if (block) out.push(s.id + ' ' + a + 's turned ' + k * 45 + ': ' + block);
+          }
+        }
+        for (const s of SCENES.slice(1)) for (const y0 of [PI / 2, PI * 0.98]) {
+          turn.reset(); turn.me.yaw = y0; let n = 0;
+          for (let t = s.land - s.fly - 3; t < s.at; t += 1 / 30) { step(t, 1 / 30); d.subVectors(controls.target, camera.position).normalize(); if (n++) fast = Math.max(fast, d.angleTo(e) * 30 * 57.3); e.copy(d); }
+          cameraAt(s.at, tall, p, g); step(s.at, 1 / 30);
+          if (camera.position.distanceTo(p) > 0.01) out.push(s.id + ': still turned when the armies change');
+        }
+        return { views, low, fast, out };
+      })()`);
+      report();
+      if (r) {
+        say(r.low > 3, `${r.views} turned views, lowest ${r.low.toFixed(1)} m above the ground`);
+        say(r.fast < 110, `swinging back before a flight: ${r.fast.toFixed(0)} degrees/s at most`);
+        say(r.out.length < r.views * 0.02, `${r.out.length} turned views blocked`);
+        r.out.slice(0, 12).forEach(q => console.log('  ' + q));
+      } else say(false, 'turned views: no answer');
     } else if (mode === 'flights') {
       // node tools/check.js flights: the camera between shots and scenes, wide and tall
       await load('laptop', '?fixed&t=0');

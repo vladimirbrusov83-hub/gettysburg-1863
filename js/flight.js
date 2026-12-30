@@ -56,6 +56,12 @@ const flying = t => {
     a = t - s.from;
   return !!flightAt(t) || s.hops.some(h => a > h.a && a < h.b);
 };
+const freeAt = t => {
+  // 0..1: how much of the viewer's own turn is kept. None in the middle of a flight, so nobody sees the armies change places
+  let w = 1;
+  for (const s of SCENES) if (s.fly) w = Math.min(w, Math.max(1 - sstep(s.land - s.fly - 2, s.land - s.fly * 0.65, t), sstep(s.land - s.fly * 0.35, s.land, t)));
+  return w;
+};
 const FADE = 0.8;
 const darkAt = t => {
   // 0..1: the hush between two scenes; also a real fade of the picture for viewers who hold the camera themselves or asked for less motion

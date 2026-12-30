@@ -128,7 +128,7 @@ window.storyTaps = function () {
       n = __g.tap(((v.x + 1) / 2) * innerWidth, ((1 - v.y) / 2) * innerHeight);
     if (n !== u.name) out.push(`FAIL tap: ${s} ${id} gives ${n}`);
   }
-  // the camera: a drag lets go of the story, the button and the scene numbers take it back
+  // the camera: a drag turns the view and the story goes on; sliding with the right button lets go, the button and the scene numbers take it back
   const el = __g.renderer.domElement,
     b = document.getElementById('bTour'),
     marks = document.querySelectorAll('#marks button');
@@ -138,7 +138,11 @@ window.storyTaps = function () {
   ev('pointerdown', 300);
   ev('pointermove', 360);
   ev('pointerup', 360);
-  if (__g.following() || b.hidden) out.push('FAIL story: a drag does not let go of the story');
+  if (!__g.following()) out.push('FAIL story: a drag lets go of the story');
+  el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 1, clientX: 300, clientY: 300, bubbles: true, button: 2, buttons: 2 }));
+  el.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: 360, clientY: 300, bubbles: true, buttons: 2 }));
+  el.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, clientX: 360, clientY: 300, bubbles: true, button: 2 }));
+  if (__g.following() || b.hidden) out.push('FAIL story: sliding does not let go of the story');
   marks[2].click();
   if (!__g.following() || sceneAt(__g.clock()) !== 4) out.push('FAIL story: scene number 3 does not lead to scene 3');
   if (marks.length !== 7) out.push('FAIL story: ' + marks.length + ' scene numbers');
