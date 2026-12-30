@@ -253,6 +253,12 @@
         }
         fly = { u: 0, p0: camera.position.clone(), t0: controls.target.clone(), v };
       };
+    const toScene = s => {
+      clock = s.land;
+      setFollow(false); // fly there from wherever the camera is
+      setFollow(true);
+      dirty = true;
+    };
     function placeMarks() {
       // each number stands where its scene starts; only where two would touch do they make room for each other
       if (!marks.length) return;
@@ -294,12 +300,7 @@
         b.textContent = s.no;
         b.title = s.name;
         b.setAttribute('aria-label', `Scene ${s.no}: ${s.name}`);
-        b.onclick = () => {
-          clock = s.land;
-          setFollow(false); // fly there from wherever the camera is
-          setFollow(true);
-          dirty = true;
-        };
+        b.onclick = () => toScene(s);
         row.appendChild(b);
         marks.push(b);
       });
@@ -374,6 +375,20 @@
           if (slide) setFollow(false);
         },
       });
+    const explore = STORY
+      ? makeExplore({
+          scene, camera, tall, goTo, setFollow, setPlay, toScene, menu,
+          following: () => follow,
+          playing: () => playing,
+          clock: () => clock,
+          seek: t => {
+            clock = t;
+            dirty = true;
+          },
+          sceneNow: () => SCENES[act],
+          units: () => now.units,
+        }) // prettier-ignore
+      : { tick() {} };
     const quality = makeQuality({
       renderer,
       L,
@@ -506,6 +521,7 @@
       floor();
       turn.after();
       touchy.placeTag();
+      explore.tick();
       const p = camera.position,
         q = camera.quaternion,
         key = [clock, p.x, p.y, p.z, q.x, q.y, q.z, quality.level(), camera.aspect].map(v => v.toFixed(4)).join();
@@ -532,6 +548,7 @@
     performance.mark('ready');
     window.__g = {
       sound,
+      explore,
       noise: () => made[Math.max(0, act)].noise(),
       get army() {
         return now.army;

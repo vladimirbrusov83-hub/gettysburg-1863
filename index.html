@@ -87,6 +87,32 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bar button{padding:0 11px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:44px}#bSpeed span{display:none}
 .hud:has(#chips:not([hidden])){z-index:7}.hint{bottom:90px}
 }
+/* Explore: numbered pins in Pickett's Charge and the card they open */
+.xbtn{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 52px);height:44px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;z-index:5}
+.xbtn[hidden],.xpanel[hidden],.xcard[hidden],.xpin[hidden]{display:none}
+.xbtn[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#1c1508}
+.xpanel{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 104px);z-index:5;padding:5px;border-radius:12px;background:#1a202d;border:1px solid var(--line);max-height:calc(100dvh - 330px);min-height:56px;overflow-y:auto}
+.xpanel button,.xpanel summary{display:block;width:100%;min-height:44px;padding:10px 12px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.xpanel button:hover,.xpanel summary:hover{background:#ffffff14}
+.xpanel ol{margin:0;padding:0 0 0 30px;color:var(--acc)}
+.xpin{position:fixed;left:0;top:0;width:36px;height:36px;padding:0;border-radius:50%;border:2px solid #1c1508;background:var(--acc);color:#1c1508;font:inherit;font-size:17px;font-weight:700;line-height:1;cursor:pointer;z-index:3;box-shadow:0 2px 8px #0009}
+.xpin::after{content:'';position:absolute;inset:-6px}
+.xpin.letter{border-radius:8px;background:var(--ink)}.xpin.view{background:#a9cdf2}
+.xcard{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 104px);width:350px;max-height:calc(100dvh - 134px);overflow-y:auto;overscroll-behavior:contain;padding:18px 20px 16px;border-radius:14px;background:#1a202d;border:1px solid var(--line);box-shadow:0 10px 30px #0008;z-index:6;font-size:17px}
+.xcard h2{font:600 24px/1.1 Alegreya,Georgia,serif;margin:0 44px 0 0}.xcard h2:focus{outline:none}
+.xcard h3{font:inherit;font-weight:700;margin:12px 0 0}
+.xcard p{margin:8px 0 0}.xcard h3+p{margin-top:2px}
+.xcard .xrole{color:var(--mut);margin-top:4px}.xcard .xday{font-weight:700}
+.xcard blockquote{margin:12px 0;font:600 19px/1.35 Alegreya,Georgia,serif}
+.xcard figure{margin:0 44px 12px 0}.xcard img{display:block;height:180px;width:auto;border-radius:8px}
+.xcard .xnote{font-size:15px;color:var(--mut)}.xcard .xsource{font-size:14px;color:var(--mut)}.xcard a{color:var(--ink)}
+.xclose{position:sticky;top:0;float:right;width:44px;height:44px;margin:-8px -10px 0 0;border:1px solid var(--line);border-radius:10px;background:#2a3140;color:var(--ink);font:inherit;font-size:26px;line-height:1;cursor:pointer;z-index:1}
+.xsay{font-weight:700;min-height:4.2em}
+.xsteps{display:flex;align-items:center;gap:12px;margin-top:10px}.xsteps span{color:var(--mut)}
+.xsteps button{min-height:44px;min-width:78px;border-radius:22px;border:1px solid var(--line);background:#2a3140;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
+.xsteps button[aria-disabled=true]{opacity:.45;cursor:default}
+@media (max-width:640px) and (orientation:portrait){.xbtn{top:calc(max(14px,env(safe-area-inset-top)) + 94px)}.xpanel{top:calc(max(14px,env(safe-area-inset-top)) + 144px);max-height:calc(100dvh - 460px)}.xcard{left:0;right:0;top:auto;bottom:0;width:auto;max-height:56dvh;border-radius:18px 18px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}.xcard img{height:130px}}
+@media (max-height:480px) and (orientation:landscape){.xcard{top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));max-height:none;width:min(330px,44vw);z-index:8}.xbtn{top:calc(max(14px,env(safe-area-inset-top)) + 118px)}.xpanel{right:calc(max(16px,env(safe-area-inset-right)) + 92px);top:calc(max(14px,env(safe-area-inset-top)) + 118px);max-height:calc(100dvh - 232px)}}
 /* until the armies arrive the table is still: no clock */
 .still .clock,.still #bPlay,.still #bSpeed{display:none}.still .hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}
 </style>
@@ -104,9 +130,13 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </div>
 <p id="hint" class="hint">Drag to look around while the story plays, pinch or scroll to zoom. Tap a place to go there</p>
 <button id="bSound" class="sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="waves" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/><path class="cross" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+<button id="bExplore" class="xbtn" aria-pressed="false" hidden>Explore</button>
+<section id="xpanel" class="xpanel" aria-label="Explore Pickett’s Charge" hidden></section>
+<div id="xpins"></div>
 <div id="tag" class="tag" role="status" hidden></div>
 <div class="clock"><div class="cap" aria-live="polite"><p id="beat"></p><p id="why"></p></div><div id="marks" class="marks" hidden></div><input id="time" type="range" min="0" max="45" step="0.05" value="0" aria-label="Time"></div>
 <div class="bar"><button id="bTour" hidden>Follow the story</button><button id="bPlay">Pause</button><button id="bRot" aria-pressed="false">Rotate</button><button id="bSpeed" aria-label="Speed 1 times"><span>Speed </span>1×</button></div>
+<section id="xcard" class="xcard" role="dialog" aria-labelledby="xname" hidden></section>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="js/core.js"></script>
@@ -153,6 +183,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/rain.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/controls.js"></script>
+<script src="js/explore-data.js"></script>
+<script src="js/explore.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

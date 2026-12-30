@@ -310,6 +310,32 @@ async function main() {
         fs.writeFileSync(file, text);
         console.log(`taken.js: ${text.length} bytes${was === text ? ', unchanged' : ''}`);
       }
+    } else if (mode === 'explore') {
+      // node tools/check.js explore [laptop|phone|tiny|side|low] [second of the charge]: content, pins, cards, and the page with Explore off
+      const size = a || 'laptop',
+        want = fs.readFileSync(path.join(root, 'js', 'explore-data.js'), 'utf8').match(/img\/[\w.-]+/g) || [];
+      for (const f of want.filter(f => f !== 'img/')) {
+        const at = path.join(root, f);
+        if (!fs.existsSync(at) || fs.statSync(at).size > 60000) console.log(`FAIL explore: ${f} is missing or over 60 KB`, ++bad);
+      }
+      await load(size, '?fixed&t=0');
+      await run(fs.readFileSync(path.join(__dirname, 'explore_checks.js'), 'utf8'));
+      report();
+      for (const l of (await run(`exploreChecks(${+b || 62})`)) || ['FAIL no answer']) {
+        if (l.startsWith('FAIL')) bad++;
+        console.log(l);
+      }
+    } else if (mode === 'card') {
+      // node tools/check.js card NAME ID[:STEP] [phone|side]: a picture of one open card, into tools/shots/
+      const [who, n] = b.split(':');
+      await load(c || 'laptop', '?fixed&t=0');
+      await run(`__g.set(SCENES.find(s => s.id === 'charge').from + 62); document.getElementById('bExplore').click()`);
+      await wait(4000);
+      await run(`__g.explore.show(EXPLORE.find(e => e.id === '${who}')); for (let i = 1; i < ${+n || 1}; i++) document.querySelectorAll('.xsteps button')[1].click()`);
+      await wait(2500);
+      report();
+      const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
+      fs.writeFileSync(path.join(__dirname, 'shots', a + '.jpg'), Buffer.from(r.data, 'base64'));
     } else if (mode === 'flights') {
       // node tools/check.js flights: the camera between shots and scenes, wide and tall
       await load('laptop', '?fixed&t=0');

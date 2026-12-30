@@ -100,3 +100,19 @@ All CC0, from Poly Haven; they add grain to the colours, they do not show the re
 
 ## The fallen
 How many men lie on the field, and where, is representative: figures are placed near the lines where their units fought, more where losses were heaviest (Herbst Woods, the Wheatfield, the fields before the Angle). No figure marks a known man's place, except the officers named in the captions.
+
+## Explore: the cards in Pickett's Charge (30 December 2026)
+Pages opened and read for the cards in `js/explore-data.js`:
+- Armistead: [American Battlefield Trust](https://www.battlefields.org/learn/biographies/lewis-armistead). His words to his men are "reputed" there, so they are not quoted.
+- Garnett: [Major Peyton's report](https://home.nps.gov/gett/learn/historyculture/official-report-of-major-charles-s-peyton.htm) for his death and the 941 lost; [Wikipedia](https://en.wikipedia.org/wiki/Richard_B._Garnett) for the burial. It also says the photographs said to be of him probably show a cousin: no picture is used.
+- Hancock: [American Battlefield Trust](https://www.battlefields.org/learn/biographies/winfield-scott-hancock); [Wikipedia, Pickett's Charge](https://en.wikipedia.org/wiki/Pickett%27s_Charge) for his refusal to leave.
+- Cushing: [Wikipedia](https://en.wikipedia.org/wiki/Alonzo_Cushing) only.
+- Haynes: [New York State Library](https://nysl.nysed.gov/node/3120), extracts of his letter of 19 July 1863; [monument of the 125th New York](https://gettysburg.stonesentinels.com/union-monuments/new-york/new-york-infantry/125th-new-york/) for the charge on the evening of 2 July and the place at the wall on 3 July.
+- Morris: [Library of Virginia](https://uncommonwealth.lva.virginia.gov/?p=8721), letter of 10 July 1863. The library's own readings in brackets are left out of the quote.
+- Why the charge failed: Peyton's report (800 to 1,000 yards, fences) and Wikipedia, Pickett's Charge (guns on Cemetery Hill and north of Little Round Top, the road, the Vermont brigade).
+Picture: Hancock, Library of Congress, LC-DIG-cwpb-05828, "No known restrictions on publication". The Library's own site did not open for the program; the rights line was read in [Wikimedia Commons' copy of the record](https://commons.wikimedia.org/wiki/File:Portrait_of_Maj._Gen._Winfield_S._Hancock,_officer_of_the_Federal_Army_LOC_cwpb.05828.jpg).
+Not confirmed, so left out:
+- Reuse terms of the letter scans (no scans shown). Haynes's life after July 1863. Where Haynes and Morris stood in their regiments. Morris's rank.
+- A free portrait of Armistead. The Library of Congress has a group photograph that names Cushing, but not which man he is.
+- Haynes puts a two-hour bombardment on "the 2d", which may be a slip for the 3rd; that passage is not quoted.
+Artistic choices: arrows and shaded areas are sketches. Arrows from the two flanks start nearer than the guns stood. The tactics view moves the battle's clock from step to step and puts it back when the card closes.

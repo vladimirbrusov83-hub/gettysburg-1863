@@ -40,14 +40,15 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/land.js | woods, field and road fences (`PANELS`), boulders, detail by distance |
 | js/field.js, smoke.js, rain.js | the Angle: wall, fences, farm, copse, guns; grass; smoke and dust; rain from the clock |
 | js/sound.js | `AIR` (steady sounds and drums per scene), `noiseList` (guns, muskets, shells from the same data as the smoke), the button |
+| js/explore-data.js, explore.js | "Explore" in the `charge` scene, off by default: pins, cards, tactics view. **A new person or letter = one entry in explore-data.js** (format at its top) and its source in SOURCES.md, then `check.js explore`; pictures in `img/`, under 60 KB, loaded when a card opens |
 | js/controls.js, main.js | tap and automatic quality; start-up, buttons, main loop |
 | js/photo.js, textures/ | photographed surfaces: `photoMat(kind)`; one photo pack is loaded, the small one on phones |
 | js/core.js, look.js, sky.js | from Vladimir, small edits |
 
 ## Checks (all in the first line can run together; the timing ones must run alone)
-`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `flights` · `film` (speed, turning, jolts and what comes near the camera, every shot, wide and tall) · `turn` · `turn phone` (real drags and pinches) · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
+`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `flights` · `film` (speed, turning, jolts and what comes near the camera, every shot, wide and tall) · `explore SIZE SECOND` (SIZE: laptop, phone, tiny, side, low; SECOND of the charge) · `turn` · `turn phone` (real drags and pinches) · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
 Timing: `pace` · `pace phone` · `start` · `load` · `load phone` · `table` · `time` · `stress`. One picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
-Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
+One open card: `card NAME ID[:STEP] [phone]`. Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State
 All six milestones are built: seven scenes as eleven parts, 569 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
