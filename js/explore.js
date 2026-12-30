@@ -177,7 +177,8 @@ function makeExplore(o) {
     if (e.camera) {
       const c = e.camera[o.tall() ? 'tall' : 'wide'];
       tgt.set(...c.tgt);
-      pos.set(...c.pos).sub(tgt).multiplyScalar(sheet() ? clamp(1000 / innerHeight, 1, 1.7) : clamp(860 / innerHeight, 1, 1.5)).add(tgt); // low screens stand further back
+      const back = sheet() ? clamp(1000 / innerHeight, 1, 1.7) : clamp(860 / innerHeight, 1, 1.5); // low screens stand further back
+      pos.set(...c.pos).sub(tgt).multiplyScalar(back).add(tgt);
       return fly(pos, tgt, true);
     }
     const p = people.placeOf(e);

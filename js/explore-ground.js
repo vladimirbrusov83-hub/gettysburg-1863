@@ -67,7 +67,7 @@ function makeExploreGround(scene) {
       for (let j = 0; j <= M; j++) {
         const a = (TAU * i) / N,
           k = j / M,
-          d = r * (0.55 + 0.9 * k),
+          d = r + (k - 0.5) * (0.9 + r * 0.12),
           g = Math.sin(PI * k) ** 2,
           [px, pz] = [x + Math.cos(a) * d, z + Math.sin(a) * d];
         P.push(px, groundY(px, pz) + 0.12, pz);

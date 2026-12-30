@@ -127,7 +127,7 @@ const EXPLORE = [
         draw: [
           { arrow: [[12, 8], [-62, 4]], color: 'blue', width: 7 },
           { arrow: [[92, -174], [-52, -92]], color: 'blue', width: 7 },
-          { arrow: [[0, 215], [-66, 92]], color: 'blue', width: 7 },
+          { arrow: [[-2, 192], [-66, 92]], color: 'blue', width: 7 },
         ],
       },
       {
