@@ -34,7 +34,7 @@ window.storyChecks = function () {
       if (a || b) out.push(`FAIL picture: ${s.id} at ${t.toFixed(1)}s differs, played/jumped ${a}, forward/back ${b}`);
     }
     set(s.from + 1.1);
-    if (__g.units.reduce((n, u) => n + u.men.length, 0) > 3000) out.push('FAIL crowd: more than 3,000 in ' + s.id);
+    if (__g.units.reduce((n, u) => n + u.men.length, 0) > 6200) out.push('FAIL crowd: more than 6,200 in ' + s.id);
   });
   // what the story's own camera sees, wide and tall: people in reach, no tree in its face, never under the ground
   const p = new THREE.Vector3(),

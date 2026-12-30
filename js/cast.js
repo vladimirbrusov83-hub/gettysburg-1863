@@ -27,13 +27,16 @@ function castGun(line, core) {
     [x, z] = at.split(',').map(Number);
   return { id, name, side, x, z, yaw: heading(+h), first: +first, every: +every, last: +last, napoleon: /nap/.test(opts), team: /team/.test(opts), core };
 }
-function castOf(s, seed) {
+function castOf(s, seed, field) {
   const C = CASTS[s.id],
     r = rng(1863 + seed * 17),
     out = [],
+    rows = new Map(),
     put = (row, make, far) => {
-      const u = settle(row, make, far);
+      const was = [row.x, row.z],
+        u = settle(row, make, far);
       if (u) out.push(u);
+      if (u) rows.set(row.id, [row, was]);
     };
   USED.clear();
   const lost = NOROOM.length;
@@ -43,6 +46,8 @@ function castOf(s, seed) {
   if (C.guns) C.guns.trim().split('\n').forEach((l, i) => put(castGun(l, i % 2 === 0), q => batteryOf(q, r), 30)); // prettier-ignore
   const lines = (C.units + (C.back || '')).trim().split('\n');
   lines.forEach(l => put(castUnit(l, s.len), q => underOrders(Object.assign(q, { toll: TOLL[s.id] }), r), 42));
+  if (C.more) out.push(...furtherLines(C.more, rows, s.len, TOLL[s.id], out));
+  if (C.waiting && field) out.push(...waiting(field, out, C.waiting));
   if (C.fire) underFire(out, C.fire);
   applyFalls(out);
   out.push(...fallenOf(s, out));
@@ -60,7 +65,7 @@ function storyCasts(field) {
   for (const p of WORKS.pts) mark(p[0], p[1], 'works');
   for (let i = 0; i < WORKS.pts.length - 1; i++)
     for (let k = 0; k <= 16; k++) mark(lerp(WORKS.pts[i][0], WORKS.pts[i + 1][0], k / 16), lerp(WORKS.pts[i][1], WORKS.pts[i + 1][1], k / 16), 'works');
-  const all = SCENES.map((s, i) => (CASTS[s.id].ready ? field.concat(fallenAmong(s, field)) : castOf(s, i)));
+  const all = SCENES.map((s, i) => (CASTS[s.id].ready ? field.concat(fallenAmong(s, field)) : castOf(s, i, field)));
   USED.clear();
   return all;
 }

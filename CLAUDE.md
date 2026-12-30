@@ -21,6 +21,7 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/flight.js | `cameraAt`: moves, drone flights between shots (`hops`) and scenes (`fly`, `gap`); `sceneAt`, `lightAt`, `darkAt` |
 | js/day1.js, day1pm.js, day2.js, day3.js | who fights where, one text table per scene; format in cast.js and march.js |
 | js/cast.js, march.js | tables to men: `castOf` lays out each scene alone; `underOrders`, `columnOn`, `applyFalls` |
+| js/crowd.js | more people where a scene has room: `more` (further lines behind a regiment, same orders) and `waiting` (the field3.js armies standing by); only the charge uses it so far |
 | js/fallen.js | `TOLL`: per scene, men already down when it opens (`share`, `at`) and how many more fall (`more`, `every`) |
 | js/story.js | `MODE` (from the address), captions of the other pages, menu views |
 | js/roster.js, july3.js | every regiment by brigade (generated); brigade and battery places on 3 July |
@@ -57,4 +58,4 @@ Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the opt
 `?proof=1` and the charge share the same men at the Angle; `ATTACK.at` shifts all times. `CASTS.charge.fire` = files struck by shells on the way (`underFire`). `wide` in a scene: from then on the view may be empty. `ask "EXPRESSION"` in check.js questions the page.
 
 ## Next
-Nothing planned; feedback only. Share image: `node tools/check.js share 402` writes share.jpg.
+Pickett's Charge has about 5,600 figures (2,250 on phones; limits 6,200 and 2,600 in the checks). If Vladimir likes it, the other ten parts follow; watch `start`, every scene adds to the loading time. Share image: `node tools/check.js share 402` writes share.jpg.

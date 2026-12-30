@@ -4,7 +4,8 @@ const MARCH_IN = 37.5; // seconds from Seminary Ridge to the place where the sce
 CASTS.cannonade = { ready: true }; // the armies of field3.js
 CASTS.charge = {
   // unit: files struck down on the open ground, between these two moments
-  fire: { va56: [1, 34, 50], va28: [1, 30, 48], va19: [1, 30, 50], va18: [1, 32, 50], va8: [1, 28, 48], kem1: [2, 22, 46], kem2: [2, 24, 46], kem3: [2, 24, 46], fry1: [2, 24, 46], fry2: [2, 23, 44], mar1: [2, 22, 42], mar2: [2, 23, 44], dav1: [2, 22, 44], dav2: [2, 20, 40], bro1: [1, 20, 30], low1: [1, 24, 46], low2: [1, 24, 46], lan1: [1, 26, 46], lan2: [1, 24, 46] }, // prettier-ignore
+  fire: { low1c: [2, 24, 50], low2d: [2, 24, 50], lan1d: [2, 24, 50], lan2d: [2, 24, 50], fry3: [1, 24, 48], fry4: [1, 24, 48], mar3: [1, 24, 48], sup1d: [2, 24, 44], sup2d: [2, 24, 44], sup3d: [2, 24, 44], sup4d: [2, 24, 44], kem2d: [2, 24, 46], kem5d: [2, 24, 46],
+    va56: [1, 34, 50], va28: [1, 30, 48], va19: [1, 30, 50], va18: [1, 32, 50], va8: [1, 28, 48], kem1: [2, 22, 46], kem2: [2, 24, 46], kem3: [2, 24, 46], fry1: [2, 24, 46], fry2: [2, 23, 44], mar1: [2, 22, 42], mar2: [2, 23, 44], dav1: [2, 22, 44], dav2: [2, 20, 40], bro1: [1, 20, 30], low1: [1, 24, 46], low2: [1, 24, 46], lan1: [1, 26, 46], lan2: [1, 24, 46] }, // prettier-ignore
   first: () => angleUnits(MARCH_IN),
   guns: `
 arnold|Woodruff’s battery, 1st U.S. Artillery, I|U|27,-72|268|22|6|90|nap
@@ -33,6 +34,10 @@ dav1|11th Mississippi|Davis’s brigade|C|-146,-105|92|9|climb|s 5; m -26,-105 4
 dav2|2nd Mississippi|Davis’s brigade|C|-144,-116|92|9|climb|s 5; m -32,-116 4; f 5 3; b -100,-116 1; s *
 bro1|55th Virginia|Brockenbrough’s brigade, the first to give way|C|-140,-128|94|9||s 6; m -62,-128 4; f 4 2; b -132,-128 1; s *
 bro2|47th Virginia|Brockenbrough’s brigade, the first to give way|C|-138,-139|94|9||s 6; m -66,-139 4; f 3 2; b -132,-139 1; s *
+sup1|Armistead’s brigade|Men who got no further than the road|C|-216,-4|90|9|p2.8|m -84,-4 1; s 14; b -170,-4; s *
+sup2|Armistead’s brigade|Men who got no further than the road|C|-216,8|90|9|p2.8|m -84,8 1; s 14; b -170,8; s *
+sup3|Garnett’s brigade|Men who got no further than the road|C|-216,20|90|9|p2.8|m -84,20 1; s 14; b -170,20; s *
+sup4|Garnett’s brigade|Men who got no further than the road|C|-216,32|90|9|p2.8|m -84,32 1; s 14; b -170,32; s *
 low1|38th North Carolina|Lowrance’s (Scales’s) brigade, under Trimble|C|-176,-19|90|6|climb|s 4; m -14,-19 1; s 9; b -100,-19; s *
 low2|13th North Carolina|Lowrance’s (Scales’s) brigade, under Trimble|C|-174,-39|90|6|climb|s 4; m -14,-39 1; s 8; b -100,-39; s *
 lan1|37th North Carolina|Lane’s brigade, under Trimble|C|-170,-50|90|6|climb|s 4; m -15,-50 1; s 7; b -100,-50; s *
@@ -59,6 +64,64 @@ lang|Lang’s brigade|Florida regiments, sent forward too late|C|-196,168|90|11|
 14vt|14th Vermont|Stannard’s brigade, First Corps, in reserve|U|-4,131|270|12||l *
 hays|General Alexander Hays|He commanded this part of the wall|U|24,-36|270|1|officer|s *
 hanc|General Hancock|Badly wounded near Stannard’s men during the attack|U|4,97|270|1|officer h62.5|s 60`,
+  // further lines (crowd.js): behind which regiment | id | name | about | metres
+  more: `
+kem1|kem1b||Kemper’s brigade, Pickett’s division|6
+kem2|kem2b||Kemper’s brigade, Pickett’s division|6
+kem2|kem2c||Kemper’s brigade, Pickett’s division|12
+kem2|kem2d||Kemper’s brigade, Pickett’s division|18
+kem3|kem3c||Kemper’s brigade, Pickett’s division|12
+kem3|kem3d||Kemper’s brigade, Pickett’s division|18
+kem4|kem4b||Kemper’s brigade, Pickett’s division|7.5
+kem5|kem5b||Kemper’s brigade, Pickett’s division|6
+kem5|kem5c||Kemper’s brigade, Pickett’s division|12
+kem5|kem5d||Kemper’s brigade, Pickett’s division|18
+fry1|fry3|7th Tennessee|Fry’s (Archer’s) brigade|5.5
+fry2|fry4|1st Tennessee|Fry’s (Archer’s) brigade|5.5
+mar1|mar3|47th North Carolina|Marshall’s (Pettigrew’s) brigade|5.5
+dav1|dav1b|42nd Mississippi|Davis’s brigade|6
+dav1|dav1c|11th Mississippi|Davis’s brigade|12
+dav1|dav1d|42nd Mississippi|Davis’s brigade|18
+dav2|dav2b|55th North Carolina|Davis’s brigade|6
+dav2|dav2c|2nd Mississippi|Davis’s brigade|12
+dav2|dav2d|55th North Carolina|Davis’s brigade|18
+bro1|bro1b|40th Virginia|Brockenbrough’s brigade, the first to give way|6
+bro1|bro1c|55th Virginia|Brockenbrough’s brigade, the first to give way|12
+bro1|bro1d|40th Virginia|Brockenbrough’s brigade, the first to give way|18
+bro2|bro2b|22nd Virginia Battalion|Brockenbrough’s brigade, the first to give way|6
+bro2|bro2c|47th Virginia|Brockenbrough’s brigade, the first to give way|12
+bro2|bro2d|22nd Virginia Battalion|Brockenbrough’s brigade, the first to give way|18
+low1|low1b|34th North Carolina|Lowrance’s (Scales’s) brigade, under Trimble|6
+low1|low1c|22nd North Carolina|Lowrance’s (Scales’s) brigade, under Trimble|12
+low2|low2b|16th North Carolina|Lowrance’s (Scales’s) brigade, under Trimble|6
+low2|low2c|34th North Carolina|Lowrance’s (Scales’s) brigade, under Trimble|12
+low2|low2d|13th North Carolina|Lowrance’s (Scales’s) brigade, under Trimble|18
+lan1|lan1b|28th North Carolina|Lane’s brigade, under Trimble|6
+lan1|lan1c|7th North Carolina|Lane’s brigade, under Trimble|12
+lan1|lan1d|37th North Carolina|Lane’s brigade, under Trimble|18
+lan2|lan2b|18th North Carolina|Lane’s brigade, under Trimble|6
+lan2|lan2c|28th North Carolina|Lane’s brigade, under Trimble|12
+lan2|lan2d|33rd North Carolina|Lane’s brigade, under Trimble|18
+wil1|wil1b|Wilcox’s brigade|Alabama regiments, sent forward too late|6
+lang|langb|Lang’s brigade|Florida regiments, sent forward too late|6
+lang|langc|Lang’s brigade|Florida regiments, sent forward too late|12
+lang|langd|Lang’s brigade|Florida regiments, sent forward too late|18
+sup1|sup1b||Men who got no further than the road|6
+sup1|sup1c||Men who got no further than the road|12
+sup1|sup1d||Men who got no further than the road|18
+sup2|sup2b||Men who got no further than the road|6
+sup2|sup2c||Men who got no further than the road|12
+sup2|sup2d||Men who got no further than the road|18
+sup3|sup3b||Men who got no further than the road|6
+sup3|sup3c||Men who got no further than the road|12
+sup3|sup3d||Men who got no further than the road|18
+sup4|sup4b||Men who got no further than the road|6
+sup4|sup4c||Men who got no further than the road|12
+sup4|sup4d||Men who got no further than the road|18`,
+  waiting: {
+    leave: /^(hancock|cowan|cushing|brown|wagon|sk|bU0|bU2|II-2-2|I-3-3|CS-(Garnett|Kemper|Armistead|Archer|Pettigrew|Davis|Brockenbrough|Scales|Lane|Wilcox|Perry))/,
+    lines: [3, 1],
+  },
 };
 CASTS.rain = {
   first: (r, len) => {
