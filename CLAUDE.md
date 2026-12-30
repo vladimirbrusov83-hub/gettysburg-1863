@@ -60,7 +60,7 @@ Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the opt
 
 ## Camera
 Shots in scenes.js are written round what they look at: `[second, x, z, look height, heading, distance, camera height]`. One clear move each: a high opening, a low pass (7 to 15 m), an arc, a pull-back.
-After changing the first or last key of a scene, run `flights` and `film`: the place each flight passes (`VIA`) was searched for smooth turns, no soldiers in view at the change and no map edge.
+After changing the first or last key of a scene, run `flights` and `film`: the place each flight passes (`VIA`) was searched for smooth turns, no soldiers in view at the change and no map edge. It must also lie on the way to the next scene (no spinning away from it, no flying backwards); the checks do not test that.
 
 ## Next
 All eleven parts are filled (1,500 to 5,900 figures, up to 2,750 on phones; limits 6,200 and 2,800 in the checks). Nothing planned; feedback only. Share image: `node tools/check.js share SECOND` writes share.jpg.

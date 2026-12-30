@@ -3,10 +3,12 @@
 const VIA = {
   // between two scenes: see = the place [x, z] the camera flies past and looks at while the armies change, out and into = metres it drifts along
   // its view when it leaves (minus: backing away) and when it arrives, up = metres higher on the way,
-  // at = how far along (0..1) the armies change
-  reynolds: { see: [-30, -380], out: -110, into: 150, up: 18, at: 0.42 }, // the west side of the town
+  // at = how far along (0..1) the armies change, fly = seconds the flight takes (left out: worked out from the distance),
+  // turns = when the look at the place is reached, when the look at the next scene begins and when it is reached (0..1).
+  // see must lie on the way to the next scene, or the camera seems to set off in the wrong direction
+  reynolds: { see: [-420, -260], out: -70, into: 40, up: 16, at: 0.47, fly: 11 }, // a short look over the fields south-west of the ridge, then back to the fight
   afternoon: { see: [270, -270], out: -110, into: 150, up: 10, at: 0.47 }, // over the town to the hills behind it
-  retreat: { see: [-520, -120], out: -110, into: 30, up: 10, at: 0.52 }, // the western ridges
+  retreat: { see: [25, 40], out: -150, into: 130, up: 14, at: 0.41, fly: 19, turns: [0.41, 0.4, 0.96] }, // eyes ahead: round over the open fields, then the town
   left: { see: [130, 370], out: 110, into: 110, up: 10, at: 0.52 }, // night over the Union line: from 1 to 2 July
   roundtop: { see: [-40, 700], out: 110, into: 150, up: 10, at: 0.57 }, // the road south
   hills: { see: [370, 510], out: 150, into: 110, up: 10, at: 0.47 }, // over the crest and round the back of the Union line
@@ -29,7 +31,7 @@ const headOf = k => (k[4] * PI) / 180,
 SCENES.forEach((s, i) => {
   // from: when the scene's own clock is at 0. at: when its people take the place of the last scene's, in the middle of the flight
   const w = SCENES[i - 1];
-  s.fly = w ? clamp(5 + apart(seat(w, w.shots.length - 1, true), seat(s, 0)) / 40, 14.5, 20) : 0;
+  s.fly = w ? VIA[s.id].fly || clamp(5 + apart(seat(w, w.shots.length - 1, true), seat(s, 0)) / 40, 14.5, 20) : 0;
   s.via = VIA[s.id];
   if (w) {
     // all turns of the flight are counted from the heading towards the place it passes, settled once, so the camera never changes its mind about the way round
@@ -38,7 +40,7 @@ SCENES.forEach((s, i) => {
       Q = seat(s, 0),
       ref = Math.atan2(s.via.see[0] - (P[0] + Q[0]) / 2, s.via.see[1] - (P[1] + Q[1]) / 2),
       from = yaw => ref + turned(yaw - ref);
-    s.via.turns = [from(PI - headOf(last[last.length - 1])), ref, from(PI - headOf(s.shots[0][0]))];
+    s.via.yaws = [from(PI - headOf(last[last.length - 1])), ref, from(PI - headOf(s.shots[0][0]))];
   }
   s.gap = w ? s.fly - 2 * HOVER : 0;
   s.from = w ? w.from + w.len + s.gap : 0;
@@ -158,13 +160,14 @@ function flyBy(A, B, u, v) {
     far = Math.cos(B.tilt) * B.d,
     bx = B.x + Math.sin(B.yaw) * far,
     bz = B.z + Math.cos(B.yaw) * far,
-    [ya, ys, yb] = v.turns,
+    [ya, ys, yb] = v.yaws,
+    [k1, k2, k3] = v.turns || [0.44, 0.48, 0.9],
     near = (yaw, k) => k + turned(yaw - k),
     toSee = near(Math.atan2(sx - x, sz - z), ys),
     toB = near(Math.atan2(bx - x, bz - z), yb),
     low = (h, m) => clamp(Math.atan2(h - y, m), STEEP, 0.03),
-    p = ease(clamp((u - 0.02) / 0.42, 0, 1)),
-    q = ease(clamp((u - 0.48) / 0.42, 0, 1));
+    p = ease(clamp((u - 0.02) / (k1 - 0.02), 0, 1)),
+    q = ease(clamp((u - k2) / (k3 - k2), 0, 1));
   return {
     x,
     y,
