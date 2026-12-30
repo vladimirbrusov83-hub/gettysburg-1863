@@ -1,17 +1,24 @@
 // Runs inside the page (node tools/check.js explore): the content of explore-data.js, every pin and card, and the page with Explore off.
 window.exploreChecks = async function (at) {
-  // at: second of the charge at which the pins are tried
+  // at: second of the charge used where any moment will do
   const out = [],
-    bad = m => out.push('FAIL explore: ' + m),
+    bad = m => out.push(`FAIL explore: ${innerWidth}: ${m}`),
     $ = id => document.getElementById(id),
+    all = k => [...document.querySelectorAll(k)],
     wait = ms => new Promise(r => setTimeout(r, ms)),
     words = s => (s || '').split(/\s+/).filter(Boolean).length,
     S = SCENES.find(s => s.id === 'charge'),
     { camera, controls, set, draw, explore, scene } = __g,
+    { people } = explore,
     btn = $('bExplore'),
     card = $('xcard'),
-    v = new THREE.Vector3(),
-    tall = innerWidth < innerHeight;
+    list = $('xlist'),
+    again = $('xpeople'),
+    tall = innerWidth < innerHeight,
+    compact = innerWidth < 1100,
+    PEOPLE = EXPLORE.filter(e => e.kind === 'person'),
+    box = e => e.getBoundingClientRect(),
+    meet = (p, q) => p.width && q.width && p.left < q.right - 0.5 && q.left < p.right - 0.5 && p.top < q.bottom - 0.5 && q.top < p.bottom - 0.5;
   // ---- the content ----
   const ids = new Set();
   for (const e of EXPLORE) {
@@ -19,8 +26,12 @@ window.exploreChecks = async function (at) {
     if (!e.id || ids.has(e.id)) no('needs an id of its own');
     ids.add(e.id);
     if (!/^(person|letter|view)$/.test(e.kind) || !e.name || !e.role) no('kind, name or role missing');
+    if (!(e.at >= 0 && e.at <= S.len)) no('no key moment inside the scene');
+    if (!e.line || words(e.line) > 8) no('the line for the list is missing or longer than 8 words');
+    if (e.kind === 'person' && !(/^(Union|Confederate)$/.test(e.side) && e.face && e.on)) no('side, initials or place missing');
+    if (e.kind === 'letter' && !PEOPLE.some(p => p.id === e.of)) no('a letter needs its writer among the people');
     if (!(e.sources || []).length || e.sources.some(s => !s.label || !/^https:\/\//.test(s.url))) no('no source');
-    if (e.pic && !(e.pic.file && e.pic.alt && e.pic.credit)) no('picture without a credit or description');
+    if (e.pic && !(e.pic.file && e.pic.face && e.pic.alt && e.pic.credit)) no('picture without a credit, description or small copy');
     if (words(e.text) > 60) no(words(e.text) + ' words of text');
     if (words(e.quote) > 45) no(words(e.quote) + ' words quoted');
     if (e.kind === 'letter' && !(e.quote && e.day)) no('a letter needs its quote and the day it is about');
@@ -41,49 +52,49 @@ window.exploreChecks = async function (at) {
     return s;
   };
   const off = m => {
-    if (document.querySelector('.xpin:not([hidden])') || !$('xpanel').hidden || !card.hidden) bad(m + ': something of Explore is showing');
+    if (all('.xmark:not([hidden]), .xarrow:not([hidden])').length || !list.hidden || !again.hidden || !card.hidden) bad(m + ': something of Explore is showing');
     if (scene.children.some(q => q.name === 'explore')) bad(m + ': drawings left on the ground');
-    if (document.querySelector('.xcard img')) bad(m + ': a picture is loaded');
     if (document.querySelector('.bar').inert || document.querySelector('.clock').inert) bad(m + ': the controls are locked');
   };
   if (btn.hidden) bad('no button');
   off('before');
-  if (document.querySelector('.xpin')) bad('pins exist before Explore is on');
+  if (document.querySelector('.xmark, #xlist img, #xcard img')) bad('markers or pictures are loaded before Explore is on');
   __g.pause();
   const was = picture();
-  // ---- the button is clear of the title, the captions and the controls, at every caption ----
-  const box = e => e.getBoundingClientRect(),
-    meet = (p, q) => p.width && q.width && p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom;
+  // ---- the buttons are clear of the title, the captions and the controls, at every caption ----
   const clear = (e, what) => {
-    for (const k of ['h1', '#date', '.cap', '.clock', '.bar', '#bSound']) if (meet(box(e), box(document.querySelector(k)))) bad(`${innerWidth}: ${what} lies over ${k}`);
+    for (const k of ['h1', '#date', '.cap', '.clock', '.bar', '#bSound']) {
+      const w = document.querySelector(k);
+      if (!w.closest('[inert]') && meet(box(e), box(w))) out.includes(`FAIL explore: ${innerWidth}: ${what} lies over ${k}`) || bad(`${what} lies over ${k}`);
+    }
   };
-  const hit = new Set();
+  again.hidden = false;
   for (const b of BEATS) {
     set(b[0] + 0.5);
-    const n = out.length;
     clear(btn, 'the button');
-    if (out.length > n) hit.add(b[1]) && n && (out.length = n);
+    clear(again, 'the People button');
   }
-  if (hit.size) out.push('at: ' + [...hit].slice(0, 3).join(' / '));
-  // ---- another scene: one button that leads to the charge ----
+  again.hidden = true;
+  // ---- another scene: everybody greyed, and one button that leads to the charge ----
   set(5);
   btn.click();
-  await wait(200);
-  const go = $('xpanel').querySelectorAll('button');
-  if (go.length !== 1 || document.querySelector('.xpin:not([hidden])')) bad('another scene should offer one button and no pins');
-  go[0].focus();
-  go[0].click();
+  await wait(250);
+  if (list.hidden || $('xlist').querySelector('.xgo').hidden) bad('another scene should show the list and the way to the charge');
+  if (PEOPLE.some(e => !people.items.get(e).classList.contains('away'))) bad('people of the charge are not greyed in another scene');
+  if (all('.xmark:not([hidden])').length) bad('markers in another scene');
+  const L = box(list);
+  if (L.left < 0 || L.right > innerWidth + 0.5 || L.bottom > innerHeight + 0.5 || L.top < 0 || list.scrollWidth > list.clientWidth) bad('the list leaves the screen');
+  if (!compact) clear(list, 'the list');
+  if (all('#xlist button:not([hidden])').some(b => box(b).height < 43.5)) bad('a button in the list is too low to tap');
+  const go = list.querySelector('.xgo');
+  go.focus();
+  go.click();
   await wait(1200);
   if (document.activeElement === document.body) bad('the keyboard loses its place on the way to the charge');
   if (sceneAt(__g.clock()) !== SCENES.indexOf(S)) bad('the button does not lead to the charge');
-  $('xpanel').querySelector('summary').click();
-  clear($('xpanel'), 'the open list');
-  $('xpanel').querySelector('summary').click();
-  // ---- every pin ----
-  set(S.from + at);
-  await wait(3500);
+  // ---- everybody in the list ----
   const fly = async () => {
-    await wait(1700); // the flight takes 1.6 s
+    await wait(1950); // the flight takes 1.6 s
     for (let i = 0, a = ''; i < 40; i++) {
       await wait(120);
       const b = camera.position.toArray().map(q => q.toFixed(2)).join(); // prettier-ignore
@@ -91,77 +102,138 @@ window.exploreChecks = async function (at) {
       a = b;
     }
   };
-  let shown = 0;
+  const v = new THREE.Vector3(),
+    px = p => (v.set(p[0], groundY(p[0], p[1]) + 1, p[1]).project(camera), { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight });
   for (const [i, e] of EXPLORE.entries()) {
-    const no = m => bad(`${e.id}${tall ? ' (tall)' : ''} ${innerWidth}: ${m}`),
-      pin = document.querySelectorAll('.xpin')[i];
-    set(S.from + at);
+    const no = m => bad(`${e.id}: ${m}`);
+    set(i === 1 ? 5 : S.from + at); // one of them from another scene
     if (!__g.playing()) $('bPlay').click();
-    await wait(60);
-    if (!pin.hidden) shown++;
-    const from = pin.hidden ? $('xpanel').querySelectorAll('li button')[i] : pin,
-      t0 = __g.clock();
-    from.click();
+    await wait(80);
+    if (list.hidden) again.click();
+    if (list.hidden) no('the list does not come back');
+    people.items.get(e).click();
     if (__g.playing()) no('the battle goes on');
+    if (Math.abs(__g.clock() - S.from - e.at) > 0.02) no('the clock is not at the key moment');
     if (card.hidden || !card.contains(document.activeElement)) no('the card does not open, or the keyboard is not in it');
+    if (compact && !list.hidden) no('the list does not make room');
+    if (e.kind === 'person' && !people.present(e)) no('not on the field at the key moment');
     await fly();
-    const r = card.getBoundingClientRect(),
-      x = card.querySelector('.xclose').getBoundingClientRect(),
-      free = (q, w) => q.x > 0 && q.y > 60 && q.x < innerWidth && q.y < innerHeight && !(q.x > r.left - w && q.y > r.top - w);
+    const r = box(card),
+      x = box(card.querySelector('.xclose')),
+      foot = all('.xfoot button');
     if (r.left < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5 || r.top < 0) no('the card leaves the screen');
     if (card.scrollWidth > card.clientWidth) no('the card is wider than its frame');
     if (x.width < 44 || x.height < 44 || !card.contains(document.elementFromPoint(x.x + 22, x.y + 22))) no('the close button cannot be reached');
+    if (foot.length !== 2 || foot.some(b => box(b).height < 44 || !b.contains(document.elementFromPoint(box(b).x + 20, box(b).y + 22)))) no('Previous and Next cannot be reached');
     if (camera.position.y < groundY(camera.position.x, camera.position.z) + 3) no('the camera is in the ground');
-    const px = p => (v.set(p[0], groundY(p[0], p[1]) + 1, p[1]).project(camera), { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight });
     if (e.kind === 'view') {
-      const [back, next] = card.querySelectorAll('.xsteps button');
+      const [back, next] = all('.xsteps button');
       e.steps.forEach((s, k) => {
         const n = e.steps.slice(0, k + 1).flatMap(q => q.draw).length;
         if (explore.drawn.length !== n) no(`step ${k + 1} draws ${explore.drawn.length}, not ${n}`);
         if (!card.textContent.includes(s.say)) no(`step ${k + 1} has no sentence`);
         for (const d of s.draw)
-          for (const p of d.arrow || []) if (!free(px(p), 0)) no(`step ${k + 1}: the arrow at ${p} is out of view (${Object.values(px(p)).map(Math.round)})`);
+          for (const p of d.arrow || []) {
+            const q = px(p);
+            if (q.x < 0 || q.y < 60 || q.x > innerWidth || q.y > innerHeight || (q.x > r.left && q.y > r.top)) no(`step ${k + 1}: the arrow at ${p} is out of view (${Math.round(q.x)}, ${Math.round(q.y)})`);
+          }
         if (k < e.steps.length - 1) next.click();
       });
       back.click();
       if (explore.drawn.length !== e.steps.slice(0, -1).flatMap(q => q.draw).length) no('Back does not take a drawing away');
     } else {
-      if (pin.hidden) no('its pin is not in view');
-      const b = pin.getBoundingClientRect();
-      if (!free({ x: b.x + 18, y: b.bottom }, 0)) no(`the pin is under the card (${Math.round(b.x)}, ${Math.round(b.bottom)})`);
-      for (const k of ['h1', '#date', '.xbtn', '.cap']) if (!document.querySelector(k).closest('[inert]') && meet(b, box(document.querySelector(k)))) no(`the pin lies over ${k}`);
+      const who = people.personOf(e),
+        m = people.marks.get(who),
+        p = people.placeOf(who);
+      if (m.hidden || !m.classList.contains('chosen')) no('his marker is not in view when the camera arrives');
+      if (box(m).width < 44 || box(m).height < 44) no('the marker is too small to tap');
+      const q = px([p.x, p.z]);
+      if (q.x < 0 || q.y < 0 || q.x > innerWidth || q.y > innerHeight || (q.x > r.left && q.y > r.top)) no('he stands outside the picture or behind the card');
+      if (!m.contains(document.elementFromPoint(box(m).x + 24, box(m).y + 22))) no('something lies over his marker');
+      if (explore.halo.length !== 1) no('no ring of light on the ground');
+      if (all('.xmark:not([hidden]):not(.chosen)').some(b => !b.classList.contains('faded'))) no('the other markers do not fade');
+      if (who.place && !card.textContent.includes(who.place) && e === who) no('the card does not say that his place is not known');
       const g = controls.target,
         c = camera.position;
       for (const [tx, tz, h] of WOODTREES.concat(TREES))
-        for (const u of [0, 0.2, 0.4, 0.6])
-          if (Math.hypot(lerp(c.x, g.x, u) - tx, lerp(c.z, g.z, u) - tz) < 2.5 && lerp(c.y, g.y, u) < groundY(tx, tz) + (h || 8)) no(`a tree at ${Math.round(tx)}, ${Math.round(tz)}`);
+        for (const u of [0, 0.2, 0.4, 0.6, 0.8]) {
+          const [lx, ly, lz] = [lerp(c.x, p.x, u), lerp(c.y, p.y + 1, u), lerp(c.z, p.z, u)];
+          if (Math.hypot(lx - tx, lz - tz) < 2.5 && ly < groundY(tx, tz) + (h || 8)) no(`a tree at ${Math.round(tx)}, ${Math.round(tz)} is in the way`);
+        }
+      if (i === 0 || i === 4) {
+        // dragged out of the picture: an arrow at the edge leads back
+        const away = v.copy(c).sub(g).setY(0).normalize().multiplyScalar(i ? -90 : 0).add({ x: i ? 0 : 0, y: 0, z: i ? 0 : 90 }).clone(); // prettier-ignore
+        c.add(away);
+        g.add(away);
+        await wait(400);
+        const a = people.arrow();
+        if (a.hidden) no('no arrow when he is out of the picture');
+        else {
+          if (box(a).width < 44 || !a.contains(document.elementFromPoint(box(a).x + 22, box(a).y + 22))) no('the arrow cannot be tapped');
+          a.click();
+          await fly();
+          if (m.hidden || !a.hidden) no('the arrow does not lead back to him');
+        }
+      }
     }
+    const t0 = __g.clock();
     if (i % 2) dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     else card.querySelector('.xclose').click();
-    if (!card.hidden || explore.drawn.length) no('does not close');
-    if (!__g.playing() || !__g.following()) no('the battle does not go on after the card');
-    if (Math.abs(__g.clock() - t0) > 0.4) no('the clock is not where it was');
+    if (!card.hidden || explore.drawn.length || explore.halo.length) no('does not close');
+    if (!__g.playing()) no('the battle does not go on after the card');
+    if (Math.abs(__g.clock() - t0) > 0.4) no('the battle does not go on from the same moment');
     if (document.activeElement === document.body) no('the keyboard has lost its place');
   }
-  // the camera flies home after a card closes, and its pin leaves the view: the keyboard must not be left on nothing
-  for (const e of [EXPLORE[2], EXPLORE[4]]) {
-    set(S.from + at);
-    explore.show(e);
-    await fly();
-    explore.hide(true);
-    let lost = false;
-    for (let i = 0; i < 40 && !lost; i++) {
-      await wait(130);
-      lost = document.activeElement === document.body;
-    }
-    if (lost) bad(`${e.id}: the keyboard loses its place while the camera flies back`);
-  }
-  // a card opened while paused leaves the battle paused; Play pressed with a card open closes the card
+  // ---- Previous and Next go round everybody ----
   __g.pause();
   explore.show(EXPLORE[0]);
-  explore.show(EXPLORE[1]);
+  for (let i = 1; i <= EXPLORE.length; i++) {
+    all('.xfoot button')[1].click();
+    if (explore.open() !== EXPLORE[i % EXPLORE.length]) bad('Next does not lead to ' + EXPLORE[i % EXPLORE.length].id);
+  }
+  all('.xfoot button')[0].click();
+  if (explore.open() !== EXPLORE[EXPLORE.length - 1]) bad('Previous does not go back');
   explore.hide(true);
   if (__g.playing()) bad('a paused battle starts by itself');
+  // ---- markers on the open field: never over one another, following, grouped, and greyed when somebody has fallen ----
+  if (compact && !list.hidden) list.querySelector('.xclose').click();
+  let most = 0,
+    split = 0,
+    tried = 0;
+  for (const [name, far] of [['near', 60], ['far', 260]]) {
+    for (const t of [10, 45, 64, 72, 90]) {
+      set(S.from + t);
+      explore.zoom([{ x: -40, y: 0, z: 10 }]);
+      await wait(1750);
+      const g = controls.target,
+        c = camera.position;
+      c.sub(g).setLength(far).add(g);
+      await wait(150);
+      const M = all('.xmark:not([hidden])');
+      most = Math.max(most, M.length);
+      M.forEach((a, i) => {
+        if (box(a).width < 44 || box(a).height < 44) bad('a marker changes its size');
+        M.slice(i + 1).forEach(b => meet(box(a), box(b)) && bad(`${name}, second ${t}: two markers overlap`));
+      });
+      for (const e of PEOPLE) if (people.items.get(e).classList.contains('away') === people.present(e)) bad(`${e.id}: wrongly greyed at second ${t}`);
+      const G = M.find(b => b.querySelector('.group'));
+      if (G && name === 'far' && tried < 3) {
+        tried++;
+        const n = +G.textContent.match(/\d+/)[0],
+          d = c.distanceTo(g);
+        G.click();
+        await fly();
+        const left = Math.max(0, ...all('.xmark:not([hidden]) .group').map(q => +q.textContent));
+        if (left < n) split++;
+        if (c.distanceTo(g) > d) bad('a group does not zoom in');
+      }
+    }
+  }
+  if (!tried || split < tried) bad(`${split} of ${tried} groups come apart when tapped`);
+  const a0 = people.placeOf(PEOPLE[0]);
+  set(S.from + 50);
+  if (Math.abs(people.placeOf(PEOPLE[0]).x - a0.x) < 5) bad('a marker does not follow its man');
+  // ---- Play pressed with a card open closes the card; then everything off again ----
   explore.show(EXPLORE[0]);
   $('bPlay').click();
   await wait(200);
@@ -175,6 +247,6 @@ window.exploreChecks = async function (at) {
   const f = window.__frames;
   await wait(500);
   if (window.__frames !== f) bad('still drawing while paused');
-  out.push(`${innerWidth}x${innerHeight}, second ${at}: ${EXPLORE.length} entries, ${shown} pins in the story's own view`);
+  out.push(`${innerWidth}x${innerHeight}: ${EXPLORE.length} entries, up to ${most} markers at once, ${split} of ${tried} groups opened`);
   return out;
 };

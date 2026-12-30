@@ -1,126 +1,88 @@
-// "Explore": numbered pins in Pickett's Charge, the card they open and the drawings on the ground. All content is in explore-data.js.
+// "Explore": the button, the list's comings and goings, the card and the camera. Content: explore-data.js; list and markers: explore-people.js;
+// drawings on the ground: explore-ground.js
 'use strict';
 function makeExplore(o) {
   // o: what main.js lends (camera, clock, buttons). Nothing here runs or draws until the button is pressed
   const $ = id => document.getElementById(id),
-    make = (tag, cls, text) => {
-      const e = document.createElement(tag);
-      if (cls) e.className = cls;
-      if (text) e.textContent = text;
-      return e;
-    },
+    make = xmake,
     HOME = SCENES.find(s => s.id === 'charge'),
-    INK = { sand: 0xe6bd6a, blue: 0x4f8fd0, green: 0x3f9f8c },
     btn = $('bExplore'),
-    panel = $('xpanel'),
+    list = $('xlist'),
+    again = $('xpeople'), // brings the list back
     card = $('xcard'),
-    pins = [],
-    drawn = [],
-    v = new THREE.Vector3(),
-    q = {};
+    ground = makeExploreGround(o.scene);
   let on = false,
     here = null, // is the charge on the table
+    wanted = false, // the viewer wants the list
     open = null, // the entry whose card is open
     before = null, // how the story stood before the first card opened
     held = 0, // the clock while a card is open
-    step = 0,
-    units = null,
-    spots = [];
-  const small = () => innerWidth <= 640 && innerHeight > innerWidth;
+    landing = 0; // when the camera arrives
+  const compact = () => innerWidth < 1100, // list and card share one place
+    sheet = () => innerWidth <= 640 && innerHeight > innerWidth;
+  const people = makeExplorePeople({
+    camera: o.camera,
+    units: o.units,
+    clock: () => o.clock() - HOME.from,
+    here: () => o.sceneNow() === HOME,
+    pick: show,
+    zoom,
+    back: () => goThere(open),
+  });
   btn.hidden = false;
 
-  // ---------- pins ----------
-  function placeOf(e) {
-    // where an entry stands now: with its regiment, or on its own spot
-    if (units !== o.units()) {
-      units = o.units();
-      spots = EXPLORE.map(k => units.find(u => u.id === k.on));
-    }
-    const u = spots[EXPLORE.indexOf(e)],
-      by = e.by || [0, 0];
-    let [x, z] = e.at || [0, 0];
-    if (u && u.men.length) {
-      manAt(u.men[u.men.length >> 1], o.clock() - HOME.from, q);
-      [x, z] = [q.x, q.z];
-    } else if (u && u.wheels) {
-      wheelsAt(u.wheels[0], o.clock() - HOME.from, q);
-      [x, z] = [q.x, q.z];
-    } else if (!e.at) return null;
-    return v.set(x + by[0], groundY(x + by[0], z + by[1]), z + by[1]);
+  // ---------- list ----------
+  function fillList() {
+    const head = make('div', 'xhead'),
+      x = make('button', 'xclose', '×');
+    x.setAttribute('aria-label', 'Close the list');
+    x.onclick = () => {
+      wanted = false;
+      layout();
+      again.focus({ preventScroll: true });
+    };
+    const h = make('h2', '', 'Pickett’s Charge'),
+      go = make('button', 'xgo', 'Go to Pickett’s Charge');
+    h.id = 'xlistname';
+    go.onclick = () => {
+      o.toScene(HOME);
+      if (compact()) wanted = false;
+      (wanted ? btn : again).focus({ preventScroll: true });
+      layout();
+      if (!wanted) again.focus({ preventScroll: true });
+    };
+    head.append(h, x);
+    list.append(head, go);
+    people.fill(list);
   }
-  function makePins() {
-    EXPLORE.forEach((e, i) => {
-      const b = make('button', 'xpin ' + e.kind, String(i + 1));
-      b.setAttribute('aria-label', `${i + 1}: ${e.name}`);
-      b.title = e.name;
-      b.hidden = true;
-      b.onclick = () => show(e);
-      $('xpins').appendChild(b);
-      pins.push(b);
-    });
-  }
-  function movePins() {
-    const low = document.querySelector('.clock').offsetTop - 6,
-      high = btn.offsetTop + 90,
-      put = [];
-    EXPLORE.forEach((e, i) => {
-      const b = pins[i],
-        p = here && (!open || (open === e && e.kind !== 'view')) && placeOf(e);
-      let x = 0,
-        y = 0,
-        seen = !!p;
-      if (p) {
-        p.y += 4.5;
-        p.project(o.camera);
-        x = ((p.x + 1) / 2) * innerWidth;
-        y = ((1 - p.y) / 2) * innerHeight;
-        for (let k = 0; k < 9; k++) if (put.some(c => Math.abs(c[0] - x) < 44 && Math.abs(c[1] - y) < 44)) y -= 45; // no two pins on top of each other
-        seen = p.z < 1 && x > 22 && x < innerWidth - 22 && y > (open ? 64 : high) && (!!open || y < low);
-      }
-      if (seen) {
-        put.push([x, y]);
-        b.style.transform = `translate(${(x - 18).toFixed(1)}px,${(y - 44).toFixed(1)}px)`;
-      }
-      if (b.hidden !== seen) return;
-      if (!seen && b === document.activeElement) btn.focus({ preventScroll: true }); // the keyboard keeps its place
-      b.hidden = !seen;
-    });
-  }
-
-  // ---------- the panel under the button ----------
-  function fillPanel() {
-    const typing = panel.contains(document.activeElement);
-    panel.textContent = '';
-    if (typing) btn.focus({ preventScroll: true });
-    if (!here) {
-      const b = make('button', '', 'Go to Pickett’s Charge');
-      b.onclick = () => o.toScene(HOME);
-      panel.appendChild(b);
-      return;
-    }
-    const d = make('details'),
-      list = make('ol');
-    d.appendChild(make('summary', '', `All ${EXPLORE.length} pins`));
-    EXPLORE.forEach(e => {
-      const b = make('button', '', e.name);
-      b.onclick = () => show(e);
-      list.appendChild(make('li')).appendChild(b);
-    });
-    d.appendChild(list);
-    panel.appendChild(d);
+  function layout() {
+    // what is showing: the list, the button that brings it back, the card. On a phone they lie over the controls, which then cannot be reached
+    list.hidden = !(on && wanted && !(open && (compact() || open.kind === 'view')));
+    again.hidden = !on || !list.hidden || !!open;
+    card.hidden = !open;
+    const over = sheet() && (!list.hidden || !!open);
+    for (const k of ['.bar', '.clock']) document.querySelector(k).inert = over;
   }
   function turnOn(want) {
     if (!want) hide(true);
-    on = want;
+    on = wanted = want;
     here = null;
     btn.setAttribute('aria-pressed', on);
-    panel.hidden = !on;
-    if (on && !pins.length) makePins();
-    if (!on) pins.forEach(b => (b.hidden = true));
+    if (on && !people.items.size) {
+      fillList();
+      people.build();
+    }
+    if (!on) people.hide();
     o.menu(false);
+    layout();
     tick();
   }
   btn.onclick = () => turnOn(!on);
+  again.onclick = () => {
+    wanted = true;
+    layout();
+    list.querySelector('.xclose').focus({ preventScroll: true });
+  };
 
   // ---------- the card ----------
   function fill(e) {
@@ -130,41 +92,18 @@ function makeExplore(o) {
     x.setAttribute('aria-label', 'Close and go back to the battle');
     x.onclick = () => hide(true);
     if (e.pic) {
-      const f = card.appendChild(make('figure')),
-        im = f.appendChild(make('img'));
+      const im = card.appendChild(make('figure')).appendChild(make('img'));
       im.alt = e.pic.alt;
       im.src = e.pic.file;
     }
     const h = add('h2', '', e.name);
     h.id = 'xname';
     h.tabIndex = -1;
-    add('p', 'xrole', e.role);
-    if (e.day) add('p', 'xday', e.day);
+    add('p', 'xrole', e.side ? `${e.side}. ${e.role}` : e.role);
+    add('p', 'xday', e.day || e.place);
     add('blockquote', '', e.quote);
     add('p', '', e.text);
-    if (e.steps) {
-      const say = card.appendChild(make('p', 'xsay')),
-        row = card.appendChild(make('div', 'xsteps')),
-        back = add('button', '', 'Back', row),
-        count = row.appendChild(make('span')),
-        next = add('button', '', 'Next', row);
-      say.setAttribute('aria-live', 'polite');
-      const turnTo = n => {
-        step = clamp(n, 0, e.steps.length - 1);
-        const s = e.steps[step];
-        say.textContent = s.say;
-        count.textContent = `${step + 1} of ${e.steps.length}`;
-        back.setAttribute('aria-disabled', step === 0);
-        next.setAttribute('aria-disabled', step === e.steps.length - 1);
-        held = HOME.from + s.when;
-        o.seek(held);
-        wipe();
-        e.steps.slice(0, step + 1).forEach(k => k.draw.forEach(draw));
-      };
-      back.onclick = () => turnTo(step - 1);
-      next.onclick = () => turnTo(step + 1);
-      turnTo(0);
-    }
+    if (e.steps) steps(e, add);
     add('p', 'xnote', e.note);
     if (e.after) {
       add('h3', '', 'What happened after');
@@ -179,140 +118,128 @@ function makeExplore(o) {
       a.rel = 'noopener';
     });
     if (e.pic) add('p', 'xsource', 'Picture: ' + e.pic.credit);
+    const foot = card.appendChild(make('div', 'xfoot')),
+      n = EXPLORE.length;
+    [['‹ Previous', -1], ['Next ›', 1]].forEach(([word, d]) => {
+      const to = EXPLORE[(EXPLORE.indexOf(e) + d + n) % n],
+        b = add('button', '', word, foot);
+      b.setAttribute('aria-label', `${d < 0 ? 'Previous' : 'Next'}: ${to.name}`);
+      b.onclick = () => show(to);
+    });
     card.scrollTop = 0;
     return h;
   }
-  function lookAt(e) {
-    // the camera goes there, and the place lands in the part of the screen the card leaves free
-    const r = card.getBoundingClientRect(),
+  function steps(e, add) {
+    // the tactics view: one drawing and one sentence at a time
+    const say = card.appendChild(make('p', 'xsay')),
+      row = card.appendChild(make('div', 'xsteps')),
+      back = add('button', '', 'Back', row),
+      count = row.appendChild(make('span')),
+      next = add('button', '', 'Next step', row);
+    let step = 0;
+    say.setAttribute('aria-live', 'polite');
+    const turnTo = n => {
+      step = clamp(n, 0, e.steps.length - 1);
+      const s = e.steps[step];
+      say.textContent = s.say;
+      count.textContent = `${step + 1} of ${e.steps.length}`;
+      back.setAttribute('aria-disabled', step === 0);
+      next.setAttribute('aria-disabled', step === e.steps.length - 1);
+      held = HOME.from + s.when;
+      o.seek(held);
+      ground.wipe();
+      e.steps.slice(0, step + 1).forEach(k => k.draw.forEach(ground.draw));
+    };
+    back.onclick = () => turnTo(step - 1);
+    next.onclick = () => turnTo(step + 1);
+    turnTo(0);
+  }
+
+  // ---------- camera ----------
+  function fly(pos, tgt, whole) {
+    // the place looked at lands in the middle of what card and list leave free
+    const far = pos.distanceTo(tgt),
       half = Math.tan((o.camera.fov * PI) / 360),
-      pos = new THREE.Vector3(),
+      m = people.middle(),
+      side = tgt.clone().sub(pos).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -PI / 2);
+    side.multiplyScalar(far * half * o.camera.aspect * (1 - (2 * m.x) / innerWidth));
+    pos.add(side);
+    tgt.add(side);
+    const up = (innerHeight < 480 ? 0.47 : 0.4) - m.y / innerHeight - 0.05;
+    if (whole && sheet()) tgt.y -= far * half * 0.62; // the whole field above the card
+    else if (up > 0) tgt.y -= far * half * 2 * up * 1.25;
+    landing = performance.now() + 1900;
+    o.goTo({ pos, tgt });
+  }
+  function goThere(e) {
+    const pos = new THREE.Vector3(),
       tgt = new THREE.Vector3();
     if (e.camera) {
       const c = e.camera[o.tall() ? 'tall' : 'wide'];
-      pos.set(...c.pos);
       tgt.set(...c.tgt);
-      pos.sub(tgt).multiplyScalar(clamp(860 / innerHeight, 1, 1.5)).add(tgt); // low screens stand further back
-    } else {
-      const p = placeOf(e).clone(),
-        d = o.camera.position.clone().sub(p).setY(0);
-      if (d.length() < 1) d.set(1, 0, 1);
-      tgt.copy(p).setY(p.y + 2);
-      pos.copy(tgt).add(d.setLength(o.tall() ? 31 : 28)).setY(tgt.y + 19);
+      pos.set(...c.pos).sub(tgt).multiplyScalar(sheet() ? clamp(1000 / innerHeight, 1, 1.7) : clamp(860 / innerHeight, 1, 1.5)).add(tgt); // low screens stand further back
+      return fly(pos, tgt, true);
     }
-    const far = pos.distanceTo(tgt);
-    if (small()) tgt.y -= far * half * (r.height / innerHeight) * (e.camera ? 1.1 : 0.62);
-    else {
-      const side = tgt.clone().sub(pos).setY(0).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), -PI / 2);
-      side.multiplyScalar(far * half * o.camera.aspect * (r.width / innerWidth));
-      pos.add(side);
-      tgt.add(side);
-    }
-    o.goTo({ pos, tgt });
+    const p = people.placeOf(e);
+    stand(p, p.r > 3 ? 42 : 31);
   }
-  function show(e) {
-    if (!before) before = { play: o.playing(), follow: o.following(), clock: o.clock() };
-    else {
-      wipe();
-      o.seek(before.clock);
-    }
+  function stand(p, far) {
+    // from the south-east and above, whoever it is
+    const tgt = new THREE.Vector3(p.x, p.y + 1.5, p.z),
+      pos = new THREE.Vector3(0.66, 0.6, 0.5).normalize().multiplyScalar(far).add(tgt);
+    fly(pos, tgt);
+  }
+  function zoom(places) {
+    // so near that the closest two of the group stand apart
+    let gap = 1e9;
+    const mid = { x: 0, y: 0, z: 0 };
+    places.forEach((p, i) => {
+      for (const k in mid) mid[k] += p[k] / places.length;
+      places.slice(i + 1).forEach(q => (gap = Math.min(gap, Math.hypot(p.x - q.x, p.z - q.z))));
+    });
     o.setPlay(false);
+    if (open) held = o.clock();
+    stand(mid, clamp((gap * 0.55 * innerHeight) / (2 * Math.tan((o.camera.fov * PI) / 360) * 80), 18, 90));
+  }
+
+  function show(e, stay) {
+    // stay: he was tapped on the field, so the clock stands still where it is; from the list it goes to his moment
+    before = before || { play: o.playing(), follow: o.following() };
+    o.setPlay(false);
+    ground.wipe();
+    if (stay !== true) o.seek(HOME.from + e.at);
     held = o.clock();
     open = e;
-    card.hidden = false;
-    panel.hidden = true;
+    if (compact()) wanted = false;
     const h = fill(e);
-    cover();
-    lookAt(e);
-    movePins();
+    layout();
+    const p = people.placeOf(e);
+    if (p && p.r) ground.ring(p.x, p.z, p.r);
+    goThere(e);
     h.focus({ preventScroll: true });
+    tick();
   }
   function hide(back) {
-    // back: the story goes on as it was. Not so when the viewer has already moved it on
+    // back: the battle goes on from this moment, if it was going on before. Not so when the viewer has already moved it on
     if (!open) return;
     const e = open,
       was = before;
     open = before = null;
-    wipe();
-    card.hidden = true;
+    ground.wipe();
     card.textContent = '';
-    panel.hidden = !on;
-    cover();
-    if (back) {
-      o.seek(was.clock);
-      if (was.follow) o.setFollow(true);
-      if (was.play) o.setPlay(true);
-      movePins();
-      const b = pins[EXPLORE.indexOf(e)];
-      (b.hidden ? btn : b).focus({ preventScroll: true });
-    }
+    layout();
+    if (!back) return;
+    if (was.follow) o.setFollow(true);
+    if (was.play) o.setPlay(true);
+    o.redraw();
+    (list.hidden ? again : people.items.get(e)).focus({ preventScroll: true });
   }
-  function cover() {
-    // on a phone the card lies over the controls, so they cannot be reached until it closes
-    for (const k of ['.bar', '.clock']) document.querySelector(k).inert = !!open && small();
-  }
-  addEventListener('resize', cover);
+  addEventListener('resize', layout);
   addEventListener('keydown', e => {
-    if (e.key === 'Escape' && open) hide(true);
+    if (e.key !== 'Escape') return;
+    if (open) hide(true);
+    else if (!list.hidden && compact()) list.querySelector('.xclose').click();
   });
-
-  // ---------- drawings on the ground ----------
-  function draw(s) {
-    const P = [],
-      I = [],
-      put = (x, z) => P.push(x, groundY(x, z) + 0.7, z),
-      quads = (n, m) => {
-        for (let i = 0; i < n; i++) for (let j = 0, a = i * (m + 1); j < m; j++, a++) I.push(a, a + 1, a + m + 1, a + 1, a + m + 2, a + m + 1);
-      };
-    if (s.area) {
-      const [a, b, c, d] = s.area,
-        N = 64;
-      for (let i = 0; i <= N; i++)
-        for (let j = 0; j <= N; j++) {
-          const at = k => lerp(lerp(a[k], b[k], i / N), lerp(d[k], c[k], i / N), j / N);
-          put(at(0), at(1));
-        }
-      quads(N, N);
-    } else {
-      // a band along the points, a step every 2 m; an arrow ends in a point
-      const pts = (s.line || s.arrow).map(p => new THREE.Vector3(p[0], 0, p[1])),
-        way = new THREE.CurvePath(),
-        w = s.width / 2,
-        head = s.arrow ? s.width * 1.7 : 0;
-      pts.slice(1).forEach((p, i) => way.add(new THREE.LineCurve3(pts[i], p)));
-      const len = way.getLength(),
-        n = Math.ceil(len / 2),
-        rows = [];
-      for (let i = 0; i <= n; i++) rows.push([((len - head) * i) / n, w]);
-      if (head) for (let i = 0; i <= 6; i++) rows.push([len - head + (head * i) / 6, w * 2.2 * (1 - i / 6)]);
-      for (const [d, r] of rows) {
-        const p = way.getPoint(Math.min(d / len, 1)),
-          t = way.getPoint(Math.min((d + 2) / len, 1)).sub(way.getPoint(Math.max((d - 2) / len, 0))).normalize();
-        for (let j = -2; j <= 2; j++) put(p.x - (t.z * r * j) / 2, p.z + (t.x * r * j) / 2);
-      }
-      quads(rows.length - 1, 4);
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-    g.setIndex(I);
-    const m = new THREE.Mesh(
-      g,
-      new THREE.MeshBasicMaterial({
-        color: INK[s.color], transparent: true, opacity: s.area ? 0.34 : 0.82, side: THREE.DoubleSide, depthWrite: false, fog: false,
-      }), // prettier-ignore
-    );
-    m.name = 'explore';
-    m.renderOrder = 5 + drawn.length;
-    drawn.push(m);
-    o.scene.add(m);
-  }
-  function wipe() {
-    drawn.splice(0).forEach(m => {
-      o.scene.remove(m);
-      m.geometry.dispose();
-      m.material.dispose();
-    });
-  }
 
   function tick() {
     // once a frame, after the camera
@@ -321,9 +248,9 @@ function makeExplore(o) {
     const now = o.sceneNow() === HOME;
     if (now !== here) {
       here = now;
-      fillPanel();
+      list.querySelector('.xgo').hidden = here;
     }
-    movePins();
+    people.tick(open, performance.now() < landing);
   }
-  return { tick, show, hide, turnOn, open: () => open, drawn };
+  return { tick, show, hide, turnOn, zoom, people, open: () => open, drawn: ground.drawn, halo: ground.halo };
 }

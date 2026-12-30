@@ -381,8 +381,9 @@
           following: () => follow,
           playing: () => playing,
           clock: () => clock,
+          redraw: () => (dirty = true),
           seek: t => {
-            clock = t;
+            set(t);
             dirty = true;
           },
           sceneNow: () => SCENES[act],

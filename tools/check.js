@@ -330,9 +330,10 @@ async function main() {
       const [who, n] = b.split(':');
       await load(c || 'laptop', '?fixed&t=0');
       await run(`__g.set(SCENES.find(s => s.id === 'charge').from + 62); document.getElementById('bExplore').click()`);
-      await wait(4000);
-      await run(`__g.explore.show(EXPLORE.find(e => e.id === '${who}')); for (let i = 1; i < ${+n || 1}; i++) document.querySelectorAll('.xsteps button')[1].click()`);
-      await wait(2500);
+      await wait(1500);
+      if (who !== 'list')
+        await run(`__g.explore.show(EXPLORE.find(e => e.id === '${who}')); for (let i = 1; i < ${+n || 1}; i++) document.querySelectorAll('.xsteps button')[1].click()`);
+      await wait(3000);
       report();
       const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
       fs.writeFileSync(path.join(__dirname, 'shots', a + '.jpg'), Buffer.from(r.data, 'base64'));

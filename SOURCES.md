@@ -115,4 +115,4 @@ Not confirmed, so left out:
 - Reuse terms of the letter scans (no scans shown). Haynes's life after July 1863. Where Haynes and Morris stood in their regiments. Morris's rank.
 - A free portrait of Armistead. The Library of Congress has a group photograph that names Cushing, but not which man he is.
 - Haynes puts a two-hour bombardment on "the 2d", which may be a slip for the 3rd; that passage is not quoted.
-Artistic choices: arrows and shaded areas are sketches. Arrows from the two flanks start nearer than the guns stood. The tactics view moves the battle's clock from step to step and puts it back when the card closes.
+Artistic choices: the key moments in the list are moments of this model, not clock times from the sources; Garnett's and Cushing's markers go out where the model takes them to have been killed. Arrows and shaded areas are sketches. Arrows from the two flanks start nearer than the guns stood. The tactics view moves the battle's clock from step to step; the battle goes on from there when the card closes.
