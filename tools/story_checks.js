@@ -154,6 +154,7 @@ window.flightChecks = function () {
     let fast = 0,
       turn = 0,
       where = '',
+      steep = 0,
       low = 1e9;
     for (let n = 0, t = 0; t <= END; n++, t = n / 30) {
       cameraAt(t, tall, p, g);
@@ -168,6 +169,7 @@ window.flightChecks = function () {
       p0.copy(p);
       d0.copy(d);
       if (!fl) continue;
+      if (flightAt(t)) steep = Math.min(steep, Math.asin(d.y));
       let top = groundY(p.x, p.z);
       for (const [x, z, h] of TALL) if (Math.abs(x - p.x) < 5 && Math.abs(z - p.z) < 5) top = Math.max(top, groundY(x, z) + h * 1.05);
       const b = houseAt(p.x, p.z, 1.5);
@@ -175,7 +177,8 @@ window.flightChecks = function () {
       if (p.y - top < 2) out.push(`FAIL flight: ${(p.y - top).toFixed(1)} m clear at ${t.toFixed(1)}s${tall ? ' phone' : ''}`);
       low = Math.min(low, p.y - top);
     }
-    if (fast > 6 || turn > 0.075) out.push(`FAIL flight: a jump of ${fast.toFixed(1)} m or ${turn.toFixed(3)} rad${tall ? ' phone' : ''} at ${where}`);
+    if (fast > 6 || turn > 0.045) out.push(`FAIL flight: a jump of ${fast.toFixed(1)} m or ${turn.toFixed(3)} rad${tall ? ' phone' : ''} at ${where}`);
+    if (steep < -0.45) out.push(`FAIL flight: looks down ${steep.toFixed(2)} rad between scenes${tall ? ' phone' : ''}`);
     const seen = SCENES.slice(1).map(s => {
       cameraAt(s.at, tall, camera.position, g);
       camera.lookAt(g);
@@ -198,7 +201,7 @@ window.flightChecks = function () {
       if (n > 6) out.push(`FAIL flight: ${n} people in view when the scene changes to ${s.id}${tall ? ' phone' : ''}`);
       return n;
     });
-    out.push(`flights${tall ? ' phone' : ''}: fastest ${(fast * 30).toFixed(0)} m/s at ${where}s, turn ${((turn * 30 * 180) / PI).toFixed(0)} degrees/s, least clearance ${low.toFixed(1)} m, people at changes ${seen}`);
+    out.push(`flights${tall ? ' phone' : ''}: fastest ${(fast * 30).toFixed(0)} m/s at ${where}s, turn ${((turn * 30 * 180) / PI).toFixed(0)} degrees/s, steepest ${steep.toFixed(2)}, least clearance ${low.toFixed(1)} m, people at changes ${seen}`);
   }
   [camera.aspect, camera.fov] = was;
   camera.updateProjectionMatrix();

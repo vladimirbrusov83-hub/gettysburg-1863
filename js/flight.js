@@ -1,18 +1,21 @@
 // The story's camera: slow moves within a shot, and flights like a drone's from one shot or scene to the next. All worked out from the clock.
 'use strict';
 const VIA = {
-  // half way between two scenes: [metres up, metres to the side, tilt], looking down on empty fields while the armies change
-  reynolds: [45, 50, -1.2],
-  afternoon: [45, -50, -1.2],
-  retreat: [45, 0, -1.2],
-  left: [80, 0, -1.2],
-  roundtop: [60, 150, -0.7],
-  hills: [100, 0, -1],
-  culps: [80, -150, -0.7],
-  cannonade: [60, -100, -0.85],
-  charge: [45, 0, -1],
-  rain: [80, 0, -1],
+  // between two scenes: see = the place [x, z] the camera flies past and looks at while the armies change, out and into = metres it drifts along
+  // its view when it leaves (minus: backing away) and when it arrives, up = metres higher on the way,
+  // at = how far along (0..1) the armies change
+  reynolds: { see: [0, -600], out: -100, into: 40, up: 12, at: 0.42 }, // the fields north of the town
+  afternoon: { see: [-120, -280], out: -100, into: 150, up: 45, at: 0.42 }, // along Seminary Ridge
+  retreat: { see: [-195, -200], out: -100, into: 40, up: 12, at: 0.42 }, // Seminary Ridge
+  left: { see: [300, 60], out: -100, into: 40, up: 45, at: 0.42 }, // the country behind the Union line
+  roundtop: { see: [-480, 340], out: -50, into: 150, up: 12, at: 0.42 }, // the fields behind the Peach Orchard
+  hills: { see: [-100, 220], out: 100, into: 40, up: 45, at: 0.47 }, // over the fields below Cemetery Ridge
+  culps: { see: [90, -388], out: -100, into: 40, up: 12, at: 0.42 }, // the town
+  cannonade: { see: [420, 100], out: -100, into: 40, up: 12, at: 0.42 }, // the country behind the Union line
+  charge: { see: [-440, 140], out: 100, into: 150, up: 45, at: 0.52 }, // the woods the attack comes from
+  rain: { see: [90, -388], out: -50, into: 40, up: 12, at: 0.47 }, // the town
 };
+const STEEP = -0.4; // between scenes the camera never looks further down than this
 const HOVER = 1.5; // a flight between scenes begins and ends this many seconds inside them; the rest is time added between the two
 const seat = (s, n, end) => {
     const C = s.shots[n];
@@ -22,12 +25,12 @@ const seat = (s, n, end) => {
 SCENES.forEach((s, i) => {
   // from: when the scene's own clock is at 0. at: when its people take the place of the last scene's, in the middle of the flight
   const w = SCENES[i - 1];
-  s.fly = w ? clamp(4 + apart(seat(w, w.shots.length - 1, true), seat(s, 0)) / 110, 5, 10) : 0;
+  s.fly = w ? clamp(4 + apart(seat(w, w.shots.length - 1, true), seat(s, 0)) / 45, 9.5, 16) : 0;
   s.via = VIA[s.id];
   s.gap = w ? s.fly - 2 * HOVER : 0;
   s.from = w ? w.from + w.len + s.gap : 0;
-  s.at = s.from - s.gap / 2;
   s.land = w ? s.from + HOVER : 0;
+  s.at = w ? s.land - s.fly * (1 - (s.via.at || 0.5)) : 0;
   s.hops = s.shots.slice(1).map((C, k) => {
     const d = apart(seat(s, k, true), C[0]),
       len = clamp(2.4 + d / 80, 2.8, 5);
@@ -77,19 +80,47 @@ function poseOf(x, y, z, tx, ty, tz) {
   const h = Math.hypot(tx - x, tz - z);
   return { x, y, z, yaw: Math.atan2(tx - x, tz - z), tilt: Math.atan2(ty - y, h), d: Math.hypot(h, ty - y) };
 }
-function between(A, B, u, up, via) {
-  // part of the way along a flight: over the top by `up` metres; via = [_, metres to one side, tilt half way]
-  const k = smooth(u),
-    top = Math.sin(PI * k),
-    side = via ? via[1] * top : 0,
-    w = via ? sstep(0, 0.4, u) * (1 - sstep(0.6, 1, u)) : 0;
+function between(A, B, u, up) {
+  // part of the way along a flight: over the top by `up` metres
+  const k = smooth(u);
   return {
-    x: lerp(A.x, B.x, k) + Math.cos(A.yaw) * side,
-    y: lerp(A.y, B.y, k) + up * top,
-    z: lerp(A.z, B.z, k) - Math.sin(A.yaw) * side,
+    x: lerp(A.x, B.x, k),
+    y: lerp(A.y, B.y, k) + up * Math.sin(PI * k),
+    z: lerp(A.z, B.z, k),
     yaw: turnTo(A.yaw, B.yaw, k),
-    tilt: lerp(lerp(A.tilt, B.tilt, k), via ? via[2] : 0, w),
+    tilt: lerp(A.tilt, B.tilt, k),
     d: lerp(A.d, B.d, k),
+  };
+}
+const turned = a => a - TAU * Math.round(a / TAU),
+  bend = (a, b, c, d, k) => (1 - k) ** 3 * a + 3 * (1 - k) ** 2 * k * b + 3 * (1 - k) * k * k * c + k ** 3 * d;
+function flyBy(A, B, u, v) {
+  // from one scene to the next: away from the old one, past a landmark, then eyes on the new one, coming in from behind its first view
+  const path = k => [
+      bend(A.x, A.x + Math.sin(A.yaw) * v.out, B.x - Math.sin(B.yaw) * v.into, B.x, k),
+      bend(A.y, A.y + v.up, B.y + v.up, B.y, k),
+      bend(A.z, A.z + Math.cos(A.yaw) * v.out, B.z - Math.cos(B.yaw) * v.into, B.z, k),
+    ],
+    [x, y, z] = path(smooth(u)),
+    [mx, , mz] = path(0.5),
+    [sx, sz] = v.see,
+    far = Math.cos(B.tilt) * B.d,
+    bx = B.x + Math.sin(B.yaw) * far,
+    bz = B.z + Math.cos(B.yaw) * far,
+    ref = Math.atan2(sx - mx, sz - mz), // all turns are counted from here, so the camera never changes its mind about the way round
+    toSee = ref + turned(Math.atan2(sx - x, sz - z) - ref),
+    end = ref + turned(B.yaw - ref),
+    toB = end + turned(Math.atan2(bx - x, bz - z) - end),
+    low = (h, m) => clamp(Math.atan2(h - y, m), STEEP, 0.03),
+    p = sstep(0.04, 0.42, u),
+    q = sstep(0.52, 0.86, u);
+  return {
+    x,
+    y,
+    z,
+    yaw: lerp(lerp(ref + turned(A.yaw - ref), toSee, p), toB, q),
+    tilt: lerp(lerp(A.tilt, low(groundY(sx, sz) + 6, Math.hypot(sx - x, sz - z)), p), lerp(low(B.y + Math.sin(B.tilt) * B.d, Math.hypot(bx - x, bz - z)), B.tilt, sstep(0.8, 1, u)), q),
+    d: lerp(A.d, B.d, smooth(u)),
   };
 }
 function storyPose(s, a, tall, cuts) {
@@ -117,7 +148,7 @@ function cameraAt(t, tall, pos, tgt, cuts) {
     w = SCENES[f[0] - 1],
     A = storyPose(w, t - w.from, tall),
     B = storyPose(s, t - s.from, tall);
-  lookFrom(between(A, B, f[1], s.via[0], s.via), pos, tgt);
+  lookFrom(flyBy(A, B, f[1], s.via), pos, tgt);
 }
 // ---------- the light ----------
 const HEXES = ['sunC', 'sky', 'gnd', 'fog'],
