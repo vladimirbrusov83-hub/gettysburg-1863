@@ -81,13 +81,17 @@ function makeExplore(o) {
         put.push([x, y]);
         b.style.transform = `translate(${(x - 18).toFixed(1)}px,${(y - 44).toFixed(1)}px)`;
       }
-      if (b.hidden === seen) b.hidden = !seen;
+      if (b.hidden !== seen) return;
+      if (!seen && b === document.activeElement) btn.focus({ preventScroll: true }); // the keyboard keeps its place
+      b.hidden = !seen;
     });
   }
 
   // ---------- the panel under the button ----------
   function fillPanel() {
+    const typing = panel.contains(document.activeElement);
     panel.textContent = '';
+    if (typing) btn.focus({ preventScroll: true });
     if (!here) {
       const b = make('button', '', 'Go to Pickett’s Charge');
       b.onclick = () => o.toScene(HOME);

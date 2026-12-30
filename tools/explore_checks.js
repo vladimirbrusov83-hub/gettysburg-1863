@@ -71,8 +71,10 @@ window.exploreChecks = async function (at) {
   await wait(200);
   const go = $('xpanel').querySelectorAll('button');
   if (go.length !== 1 || document.querySelector('.xpin:not([hidden])')) bad('another scene should offer one button and no pins');
+  go[0].focus();
   go[0].click();
   await wait(1200);
+  if (document.activeElement === document.body) bad('the keyboard loses its place on the way to the charge');
   if (sceneAt(__g.clock()) !== SCENES.indexOf(S)) bad('the button does not lead to the charge');
   $('xpanel').querySelector('summary').click();
   clear($('xpanel'), 'the open list');
@@ -140,6 +142,19 @@ window.exploreChecks = async function (at) {
     if (!__g.playing() || !__g.following()) no('the battle does not go on after the card');
     if (Math.abs(__g.clock() - t0) > 0.4) no('the clock is not where it was');
     if (document.activeElement === document.body) no('the keyboard has lost its place');
+  }
+  // the camera flies home after a card closes, and its pin leaves the view: the keyboard must not be left on nothing
+  for (const e of [EXPLORE[2], EXPLORE[4]]) {
+    set(S.from + at);
+    explore.show(e);
+    await fly();
+    explore.hide(true);
+    let lost = false;
+    for (let i = 0; i < 40 && !lost; i++) {
+      await wait(130);
+      lost = document.activeElement === document.body;
+    }
+    if (lost) bad(`${e.id}: the keyboard loses its place while the camera flies back`);
   }
   // a card opened while paused leaves the battle paused; Play pressed with a card open closes the card
   __g.pause();
