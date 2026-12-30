@@ -67,9 +67,12 @@
     buildTown(scene);
     buildTrees(scene);
     performance.mark('p0');
-    const field = fieldUnits(), // everybody is worked out on every page, so the trees and fences leave the same room everywhere
-      story = storyCasts(field),
-      drill = MODE === 'drill' ? drillUnits() : null;
+    // trees and fences leave room for the people of every scene: known beforehand (taken.js), or worked out here, which takes longer
+    const kept = !arg('bake') && MODE !== 'drill' && typeof TAKEN !== 'undefined' && TAKEN[small ? 'small' : 'big'];
+    if (kept) LEFT.play = Uint8Array.from(atob(kept), c => c.charCodeAt(0));
+    else STAGE.all();
+    const drill = MODE === 'drill' ? drillUnits() : null;
+    if (STORY) STAGE.get(0);
     performance.measure('placed', 'p0');
     buildWoods(scene, small);
     buildFieldFences(scene);
@@ -85,7 +88,7 @@
             : MODE === 'drill'
               ? drill
               : MODE === 'field'
-                ? field
+                ? STAGE.army()
                 : [],
       test = MODE === 'stress',
       proof = ACTION,
@@ -97,21 +100,20 @@
     const fewer = list => {
       // the bombardment shows both whole armies: leave out a few brigades far to the south, and on phones the waiting teams
       const some = list.filter(u => !/^(VI-1-3|VI-2-2|CS-Anderson|V-3-3|VI-2-3)$/.test(u.id));
-      if (small)
-        some.forEach(u => {
-          if (!u.gun || u.id === 'cowan') return;
-          u.men = u.men.filter(m => m.kind !== 'team' && !(m.mount && m.mount.kind === 'team'));
-          u.wheels = u.wheels.filter(w => w.kind !== 'limber');
-        });
-      return some;
+      if (!small) return some;
+      return some.map(u =>
+        !u.gun || u.id === 'cowan'
+          ? u
+          : Object.assign({}, u, {
+              men: u.men.filter(m => m.kind !== 'team' && !(m.mount && m.mount.kind === 'team')),
+              wheels: u.wheels.filter(w => w.kind !== 'limber'),
+            }),
+      );
     };
     const thin = list => {
         // phones draw part of every unit, on the same tracks
-        if (small && !ACTION && !(STORY && list.reduce((n, u) => n + u.men.length, 0) < 1200))
-          list.forEach(u => {
-            u.men = u.men.filter(m => m.core);
-            u.wheels = (u.wheels || []).filter(w => w.core);
-          });
+        if (small && !ACTION && !(STORY && list.reduce((n, u) => n + u.men.length, 0) < 2450))
+          return list.map(u => Object.assign({}, u, { men: u.men.filter(m => m.core), wheels: (u.wheels || []).filter(w => w.core) }));
         return list;
       },
       nobody = { update() {}, hide() {}, men: [], units: [], stats: {} },
@@ -120,7 +122,7 @@
     function castNo(i) {
       // the people, wheels and smoke of one scene, made the first time it is shown
       if (made[i]) return made[i];
-      const list = thin(STORY ? (SCENES[i].far ? fewer(story[i]) : story[i]) : units),
+      const list = thin(STORY ? (SCENES[i].far ? fewer(STAGE.get(i)) : STAGE.get(i)) : units),
         w = list.flatMap(u => u.wheels || []),
         firing = ACTION ? GUNS.map(g => Object.assign({ yaw: WEST }, g)) : list.filter(u => u.gun).map(u => u.gun),
         len = STORY ? SCENES[i].len : END,
@@ -451,6 +453,7 @@
         dt = Math.min(0.1, raw);
       last = now;
       if (document.hidden || lost || window.__hold) return;
+      if (STORY) STAGE.work(Math.max(0, act), small ? 3 : 4); // the scenes to come are laid out little by little
       quality.watch(raw, dt, drew);
       drew = false;
       if (playing) {

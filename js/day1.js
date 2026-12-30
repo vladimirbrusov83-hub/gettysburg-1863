@@ -33,6 +33,9 @@ pick|Union pickets|Buford’s cavalry falling back on their line|U|-296,-512|292
 csk1|13th Alabama, skirmishers|Archer’s brigade, Heth’s division|C|-370,-530|108|11|one g3.4|f 3; m -314,-512 1; f *
 csk2|5th Alabama Battalion, skirmishers|Archer’s brigade, Heth’s division|C|-376,-500|106|9|one g3.4|f 3; m -324,-474; f *
 csk3|42nd Mississippi, skirmishers|Davis’s brigade, Heth’s division|C|-352,-618|118|11|one g3.4|f 3; m -306,-592 1; f *
+pet1|Pettigrew’s brigade|Heth’s division, coming up behind|C|-470,-590|112|16||m -450,-582; r *
+pet2|Pettigrew’s brigade|Heth’s division, coming up behind|C|-474,-560|112|16||m -454,-552; r *
+bro1|Brockenbrough’s brigade|Heth’s division, coming up behind|C|-468,-530|108|16||m -448,-524; r *
 arch1|1st Tennessee|Archer’s brigade, Heth’s division|C|-420,-534|108|12||m -360,-514; s *
 arch2|14th Tennessee|Archer’s brigade, Heth’s division|C|-424,-552|108|12||m -364,-532; s *
 arch3|13th Alabama|Archer’s brigade, Heth’s division|C|-416,-512|108|12||m -356,-492; s *

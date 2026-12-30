@@ -20,8 +20,9 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/scenes.js | the story: `SCENES` (date, length, light, camera shots, captions) |
 | js/flight.js | `cameraAt`: moves, drone flights between shots (`hops`) and scenes (`fly`, `gap`); `sceneAt`, `lightAt`, `darkAt` |
 | js/day1.js, day1pm.js, day2.js, day3.js | who fights where, one text table per scene; format in cast.js and march.js |
-| js/cast.js, march.js | tables to men: `castOf` lays out each scene alone; `underOrders`, `columnOn`, `applyFalls` |
-| js/crowd.js | more people where a scene has room: `more` (further lines behind a regiment, same orders) and `waiting` (the field3.js armies standing by); only the charge uses it so far |
+| js/cast.js, march.js | tables to men: `layOut` lays out each scene alone, in steps; `STAGE` does the scenes to come a few ms per frame while the story plays; `underOrders`, `columnOn`, `applyFalls` |
+| js/crowd.js | more people: `CROWD` = further lines behind every regiment of a scene (`furtherLines`: same orders, metres behind), `waiting` = the field3.js armies standing by |
+| js/taken.js | generated: which trees and fences make room. **After any change to who stands where: `node tools/check.js bake`** (`bake test` tells whether it is due) |
 | js/fallen.js | `TOLL`: per scene, men already down when it opens (`share`, `at`) and how many more fall (`more`, `every`) |
 | js/story.js | `MODE` (from the address), captions of the other pages, menu views |
 | js/roster.js, july3.js | every regiment by brigade (generated); brigade and battery places on 3 July |
@@ -52,10 +53,10 @@ Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: 
 All six milestones are built: seven scenes as eleven parts, 530 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
 Each scene has its own men, drawn, tapped and checked alone. The change happens in mid-flight (`s.at`), while the camera flies past and looks at a place with no soldiers in view (`VIA`: `see`, never down at the ground, `STEEP`), then turns to the next fight; the sun is dimmed at that moment; the next cast is made 7 s early. Viewers who hold the camera, or ask for less motion, get a fade.
 Turning, tilting and zooming (drag, pinch, wheel, Rotate button) are laid over the story's camera by `makeTurn` in controls.js and do not let go of it; `freeAt` in flight.js takes them back to zero before the armies change. Only right-drag, a tap on a place or the menu lets go.
-Scenery is cleared for everybody of every scene (`tread`), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
+Scenery is cleared for everybody of every scene (`tread`, kept in taken.js), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
 `THINNED` in map.js thins woods where the fighting must be seen. Scene switches: `works` (breastworks), `burned` (Bliss farm), `rain`, `far` (lighter smoke, fewer units).
 Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the option `climb` climb them (`fencePast`, `goOver`). The wall is climbed only at the Angle.
 `?proof=1` and the charge share the same men at the Angle; `ATTACK.at` shifts all times. `CASTS.charge.fire` = files struck by shells on the way (`underFire`). `wide` in a scene: from then on the view may be empty. `ask "EXPRESSION"` in check.js questions the page.
 
 ## Next
-Pickett's Charge has about 5,600 figures (2,250 on phones; limits 6,200 and 2,600 in the checks). If Vladimir likes it, the other ten parts follow; watch `start`, every scene adds to the loading time. Share image: `node tools/check.js share 402` writes share.jpg.
+All eleven parts are filled (1,500 to 5,900 figures, up to 2,750 on phones; limits 6,200 and 2,800 in the checks). Nothing planned; feedback only. Share image: `node tools/check.js share 402` writes share.jpg.

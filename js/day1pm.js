@@ -63,6 +63,10 @@ br2|Brockenbrough’s brigade|Virginia regiments, Heth’s division|C|-375,-519|
 149pa|149th Pennsylvania|Stone’s brigade, First Corps|U|-242,-546|22|12||f *
 143pa|143rd Pennsylvania|Stone’s brigade, First Corps|U|-222,-532|24|12||f *
 cut|Cutler’s brigade|76th, 84th, 95th, 147th New York and 56th Pennsylvania|U|-150,-566|330|14||s *
+thom|Thomas’s brigade|Georgia regiments, Pender’s division, in reserve|C|-460,-560|98|16||r *
+lane|Lane’s brigade|North Carolina regiments, Pender’s division|C|-430,-380|94|16||r *
+smth|Orland Smith’s brigade|Eleventh Corps, in reserve on Cemetery Hill|U|60,-190|330|16||r *
+smte|Smith’s brigade|Virginia regiments, Early’s division, in reserve|C|330,-740|240|16||r *
 perr|Perrin’s brigade|South Carolina regiments, Pender’s division, in support|C|-424,-430|96|16||r *
 scal|Scales’s brigade|North Carolina regiments, Pender’s division, in support|C|-428,-505|98|16||r *`,
 };
@@ -74,12 +78,12 @@ CASTS.retreat = {
       col = o => columnOn(Object.assign({ len, kinds: ['us'], side: 'U', flag: 'usNat', act: 'flee', pace: 3.3 }, o), r),
       cs = { side: 'C', kinds: ['csHat', 'csCap'], flag: 'csFlag', act: 'charge', pace: 3.0 };
     return [
-      col({ id: 'xi1', name: 'Eleventh Corps falling back', about: 'By Baltimore Street to Cemetery Hill', path: balt, s0: 205, rows: 24 }),
-      col({ id: 'xi2', name: 'Eleventh Corps falling back', about: 'By Baltimore Street to Cemetery Hill', path: balt, s0: 160, rows: 30 }),
-      col({ id: 'i1', name: 'First Corps falling back', about: 'By Washington Street to Cemetery Hill', path: wash, s0: 235, rows: 26 }),
-      col({ id: 'i2', name: 'First Corps falling back', about: 'By Washington Street to Cemetery Hill', path: wash, s0: 188, rows: 30 }),
-      col(Object.assign({ id: 'hays', name: 'Hays’s brigade', about: 'Louisiana regiments, Early’s division', path: balt, s0: 78, rows: 26 }, cs)),
-      col(Object.assign({ id: 'perrin', name: 'Perrin’s brigade', about: 'South Carolina regiments, Pender’s division', path: wash, s0: 112, rows: 26 }, cs)),
+      col({ id: 'xi1', name: 'Eleventh Corps falling back', about: 'By Baltimore Street to Cemetery Hill', path: balt, s0: 205, rows: 29 }),
+      col({ id: 'xi2', name: 'Eleventh Corps falling back', about: 'By Baltimore Street to Cemetery Hill', path: balt, s0: 160, rows: 52 }),
+      col({ id: 'i1', name: 'First Corps falling back', about: 'By Washington Street to Cemetery Hill', path: wash, s0: 235, rows: 30 }),
+      col({ id: 'i2', name: 'First Corps falling back', about: 'By Washington Street to Cemetery Hill', path: wash, s0: 188, rows: 50 }),
+      col(Object.assign({ id: 'hays', name: 'Hays’s brigade', about: 'Louisiana regiments, Early’s division', path: balt, s0: 78, rows: 48 }, cs)),
+      col(Object.assign({ id: 'perrin', name: 'Perrin’s brigade', about: 'South Carolina regiments, Pender’s division', path: wash, s0: 112, rows: 70 }, cs)),
     ];
   },
   guns: `
@@ -104,5 +108,10 @@ av2|Hays’s brigade|Louisiana regiments, Early’s division|C|176,-530|222|14||
 ram1|Ramseur’s brigade|North Carolina regiments, Rodes’s division|C|-6,-520|160|14||m 8,-480; m 14,-452; s *
 dol|Doles’s brigade|Georgia regiments, Rodes’s division|C|22,-560|172|14||m 26,-500; s *
 mcg|Scales’s brigade|North Carolina regiments, Pender’s division|C|-120,-330|98|14||m -60,-324; s *
+lane|Lane’s brigade|North Carolina regiments, Pender’s division|C|-190,-300|100|16||m -130,-296; r *
+thom|Thomas’s brigade|Georgia regiments, Pender’s division|C|-210,-380|98|16||m -165,-374; r *
+dan|Daniel’s brigade|North Carolina regiments, Rodes’s division|C|-90,-560|140|16||m -60,-520; r *
+iver|Iverson’s brigade|What was left of it|C|-60,-610|150|12||r *
+gord|Gordon’s brigade|Georgia regiments, Early’s division|C|120,-640|190|16||m 124,-600; r *
 gam|Gamble’s brigade|Union cavalry covering the retreat, on foot|U|-20,-226|300|14|one foot g2|f *`,
 };

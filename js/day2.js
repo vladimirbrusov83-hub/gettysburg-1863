@@ -5,6 +5,9 @@ hw|Hays’s division|Second Corps|U|26,-62|270|16||r *
 wb|Webb’s brigade|Second Corps|U|14,28|270|16||r *
 hl|Hall’s brigade|Second Corps|U|12,62|270|14||r *
 hr|Harrow’s brigade|Second Corps|U|10,92|270|14||r *
+gibb|Gibbon’s division|Second Corps, in reserve|U|40,30|270|16||r *
+rob|Robinson’s division|First Corps, in reserve|U|56,-90|290|16||r *
+dbl|Doubleday’s division|First Corps, in reserve|U|50,96|270|16||r *
 stm|Stannard’s Vermont brigade|First Corps|U|104,-120|280|14||r *
 wr|Wright’s brigade|Georgia regiments, Anderson’s division|C|-236,-6|92|16||r *
 po|Posey’s brigade|Mississippi regiments, Anderson’s division|C|-226,-44|96|14||r *
@@ -74,7 +77,7 @@ wilc|Wilcox’s brigade|Alabama regiments, Anderson’s division|C|-252,150|95|1
 lang|Lang’s brigade|Florida regiments, Anderson’s division|C|-246,122|95|12||r 38; m -206,124; f *`,
 };
 CASTS.roundtop = {
-  back: `
+  back: QUIET + `
 smth|Captured guns at Devil’s Den|Benning’s and Robertson’s men hold the rocks|C|-112,462|70|16||f *
 ben|Benning’s brigade|Georgia regiments, Hood’s division|C|-118,436|75|14||f *
 sweit|Sweitzer’s brigade|Fifth Corps|U|-62,352|240|14||s *

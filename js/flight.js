@@ -10,9 +10,9 @@ const VIA = {
   left: { see: [300, 60], out: -100, into: 40, up: 45, at: 0.42 }, // the country behind the Union line
   roundtop: { see: [-480, 340], out: -50, into: 150, up: 12, at: 0.42 }, // the fields behind the Peach Orchard
   hills: { see: [-100, 220], out: 100, into: 40, up: 45, at: 0.47 }, // over the fields below Cemetery Ridge
-  culps: { see: [90, -388], out: -100, into: 40, up: 12, at: 0.42 }, // the town
-  cannonade: { see: [420, 100], out: -100, into: 40, up: 12, at: 0.42 }, // the country behind the Union line
-  charge: { see: [-440, 140], out: 100, into: 150, up: 45, at: 0.52 }, // the woods the attack comes from
+  culps: { see: [110, -408], out: -100, into: 40, up: 12, at: 0.42 }, // the town
+  cannonade: { see: [300, 450], out: -60, into: 90, up: 25, at: 0.47 }, // the country south-east of the hills
+  charge: { see: [-460, 160], out: 100, into: 150, up: 45, at: 0.52 }, // the woods the attack comes from
   rain: { see: [100, -500], out: 100, into: 90, up: 25, at: 0.52 }, // the town
 };
 const STEEP = -0.4; // between scenes the camera never looks further down than this

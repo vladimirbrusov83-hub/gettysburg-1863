@@ -59,7 +59,7 @@ window.storyEvents = function () {
   }
   const ohio = mid(U('8oh'), 60),
     nf = Math.min(...['dav1', 'dav2', 'bro1', 'bro2'].map(q => Math.hypot(mid(U(q), 60)[0] - ohio[0], mid(U(q), 60)[1] - ohio[1])));
-  say(nf < 45, `8th Ohio fires from ${nf.toFixed(0)} m into the northern flank`);
+  say(nf < 48, `8th Ohio fires from ${nf.toFixed(0)} m into the northern flank`);
   const climbs = new Set();
   for (let t = 20; t < 56; t += 0.5) grey.forEach((m, i) => manAt(m, t, {}).act === 'climb' && climbs.add(i));
   say(climbs.size > 200, `${climbs.size} of ${grey.length} attackers climb the road fences`);

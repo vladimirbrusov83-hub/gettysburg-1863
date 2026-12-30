@@ -145,7 +145,7 @@ function southern(u, r) {
       front = Object.assign({}, o),
       rear = Object.assign({}, o);
     if (whole.has(i)) {
-      rear.fallX = r.r(e + 3, -9);
+      rear.fallX = r.r(Math.max(e + 3, -36), -9); // most fell in the last metres before the wall
       rear.how = how();
       front.fallX = Math.min(rear.fallX + r.r(3.2, 9), z < 0 ? 8 : -4.5);
       front.how = how();

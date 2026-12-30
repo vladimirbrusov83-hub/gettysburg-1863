@@ -28,9 +28,9 @@ const ATTACK = {
   wall: -1.75,
   wallNorth: 11.2,
   back: 39,
-  whole: 3,
-  atWall: 2,
-  inRetreat: 1,
+  whole: 4,
+  atWall: 3,
+  inRetreat: 3,
   over: [6.6, 4.8, 3, 1.2], // how far beyond the wall the four ranks get that climb it: two of the 28th Virginia, two of Armistead's
 }; // files lost on the way up; front-rank men lost at the wall, and on the way back
 // Armistead's brigade follows Garnett's; his own men go over the wall behind the 28th Virginia

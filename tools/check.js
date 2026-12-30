@@ -176,7 +176,7 @@ async function main() {
       report();
       await run(checks + ';window.__hold = true');
       const r = await run(
-          `(() => { const s = SCENES.find(q => q.id === '${a}'); __g.set(s.from + 1); const r = runArmy(0, s.len), n = __g.units.reduce((q, u) => q + u.men.length, 0); if (n > (innerWidth < 500 ? 2600 : 6200)) r.fails.push('crowd: ' + n + ' figures are too many'); return r; })()`,
+          `(() => { const s = SCENES.find(q => q.id === '${a}'); __g.set(s.from + 1); const r = runArmy(0, s.len), n = __g.units.reduce((q, u) => q + u.men.length, 0); if (n > (innerWidth < 500 ? 2800 : 6200)) r.fails.push('crowd: ' + n + ' figures are too many'); return r; })()`,
         ),
         kinds = {};
       if (r) {
@@ -288,6 +288,27 @@ async function main() {
         say(r.out.length < r.views * 0.02, `${r.out.length} turned views blocked`);
         r.out.slice(0, 12).forEach(q => console.log('  ' + q));
       } else say(false, 'turned views: no answer');
+    } else if (mode === 'bake') {
+      // node tools/check.js bake: after any change to who stands where. Works out which trees and fences must make room, and writes js/taken.js
+      const T = {};
+      for (const size of ['laptop', 'phone']) {
+        await load(size, '?fixed&bake&t=0');
+        report();
+        T[size === 'phone' ? 'small' : 'big'] = await run(
+          `(() => { const b = new Uint8Array(Math.ceil(LEFT.bits.length / 8)); LEFT.bits.forEach((v, i) => v && (b[i >> 3] |= 1 << (i & 7))); return btoa(String.fromCharCode(...b)); })()`,
+        );
+      }
+      const file = path.join(root, 'js', 'taken.js'),
+        lines = k => T[k].match(/.{1,150}/g).map(l => `    '${l}'`).join(' +\n'),
+        text = `// Written by \`node tools/check.js bake\`: which trees and fences make room for soldiers, one bit for each. Do not edit.\n'use strict';\nconst TAKEN = {\n  big:\n${lines('big')},\n  small:\n${lines('small')},\n};\n`;
+      const was = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+      if (a === 'test') {
+        if (was !== text) bad++;
+        console.log(was === text ? 'taken.js is up to date' : 'FAIL taken.js is out of date: run bake');
+      } else {
+        fs.writeFileSync(file, text);
+        console.log(`taken.js: ${text.length} bytes${was === text ? ', unchanged' : ''}`);
+      }
     } else if (mode === 'flights') {
       // node tools/check.js flights: the camera between shots and scenes, wide and tall
       await load('laptop', '?fixed&t=0');

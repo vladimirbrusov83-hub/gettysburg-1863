@@ -115,7 +115,8 @@ const USED = new Map(),
   FINE = 2, // squares to a metre
   TW = Math.ceil((TABLE.x1 - TABLE.x0) * FINE),
   TH = Math.ceil((TABLE.z1 - TABLE.z0) * FINE),
-  TROD = new Uint8Array(TW * TH);
+  TROD = new Uint8Array(TW * TH),
+  STEPS = { on: new Uint8Array(TW * TH), n: 0 }; // the same for the scene being laid out: its number n where somebody walks
 const usedKey = (i, j) => i * 8192 + j;
 function mark(x, z, id, t0 = 0, t1 = FOREVER, m) {
   const k = usedKey(Math.floor(x / 2), Math.floor(z / 2)),
@@ -129,6 +130,7 @@ function tread(x, z) {
   const i = Math.floor((x - TABLE.x0) * FINE),
     j = Math.floor((z - TABLE.z0) * FINE);
   if (i >= 0 && j >= 0 && i < TW && j < TH) TROD[j * TW + i] = 1;
+  if (i >= 0 && j >= 0 && i < TW && j < TH) STEPS.on[j * TW + i] = STEPS.n;
 }
 function busy(x, z, pad, t0, t1, me) {
   // is anybody else within pad of this spot at any time between t0 and t1?
@@ -145,13 +147,23 @@ function busy(x, z, pad, t0, t1, me) {
     }
   return false;
 }
-function trod(x, z, pad) {
+function trod(x, z, pad, here) {
+  // here: only by people of the scene being laid out
   const a = Math.max(0, Math.floor((x - pad - TABLE.x0) * FINE)),
     b = Math.min(TW - 1, Math.floor((x + pad - TABLE.x0) * FINE)),
     c = Math.max(0, Math.floor((z - pad - TABLE.z0) * FINE)),
     d = Math.min(TH - 1, Math.floor((z + pad - TABLE.z0) * FINE));
-  for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) if (TROD[j * TW + i]) return true;
+  for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) if (here ? STEPS.n && STEPS.on[j * TW + i] === STEPS.n : TROD[j * TW + i]) return true;
   return false;
+}
+const LEFT = { bits: [], play: null, at: 0 };
+function taken(x, z, pad) {
+  // trees and fences ask whether anybody of any scene needs their place. The answers are kept in taken.js, so that a page need not lay out
+  // every scene before it can open; `node tools/check.js bake` writes them again
+  if (LEFT.play) return LEFT.play[LEFT.at >> 3] & (1 << (LEFT.at++ & 7)) ? true : false;
+  const is = trod(x, z, pad);
+  LEFT.bits.push(is ? 1 : 0);
+  return is;
 }
 function trail(m) {
   // the places a track covers, with the time there and whether it is only passing; plus the length of a horse, a gun or a man lying down

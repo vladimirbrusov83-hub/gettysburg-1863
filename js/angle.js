@@ -43,8 +43,9 @@ function underFire(units, T) {
   // shells and canister strike the lines on the open ground: whole files fall, the rear man first, so nobody has to pass a body
   const r = rng(703),
     o = {};
-  for (const u of units) {
-    const [n, t0, t1] = T[u.id] || [0];
+  const last = u => (/\d[bcd]$/.test(u.id) ? -u.id.charCodeAt(u.id.length - 1) : 0);
+  for (const u of [...units].sort((a, b) => last(a) - last(b))) {
+    const [n, t0, t1] = T(u) || [0];
     if (!n) continue;
     u.hits = [];
     const files = new Map();

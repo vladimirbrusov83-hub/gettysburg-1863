@@ -27,7 +27,7 @@ function castGun(line, core) {
     [x, z] = at.split(',').map(Number);
   return { id, name, side, x, z, yaw: heading(+h), first: +first, every: +every, last: +last, napoleon: /nap/.test(opts), team: /team/.test(opts), core };
 }
-function castOf(s, seed, field) {
+function* layOut(s, seed, field) {
   const C = CASTS[s.id],
     r = rng(1863 + seed * 17),
     out = [],
@@ -43,32 +43,103 @@ function castOf(s, seed, field) {
   WORKS.on = !!s.works;
   // whoever has a road or a path to keep to goes first; then the guns; then the infantry finds room beside them
   if (C.first) C.first(r, s.len).forEach(u => out.push(reserve(u)));
+  yield;
   if (C.guns) C.guns.trim().split('\n').forEach((l, i) => put(castGun(l, i % 2 === 0), q => batteryOf(q, r), 30)); // prettier-ignore
   const lines = (C.units + (C.back || '')).trim().split('\n');
-  lines.forEach(l => put(castUnit(l, s.len), q => underOrders(Object.assign(q, { toll: TOLL[s.id] }), r), 42));
-  if (C.more) out.push(...furtherLines(C.more, rows, s.len, TOLL[s.id], out));
+  yield;
+  for (const l of lines) {
+    put(castUnit(l, s.len), q => underOrders(Object.assign(q, { toll: TOLL[s.id] }), r), 42);
+    yield;
+  }
+  const more = (C.more || linesFor(s.id, C.units + (C.back || '')).join('\n')).trim();
+  if (more) out.push(...(yield* furtherLines(more, rows, s.len, TOLL[s.id], out, !!C.more)));
+  yield;
   if (C.waiting && field) out.push(...waiting(field, out, C.waiting));
+  yield;
   if (C.fire) underFire(out, C.fire);
+  if (C.late) lateFalls(out, ...C.late);
   applyFalls(out);
   out.push(...fallenOf(s, out));
   WORKS.on = false;
   for (let i = lost; i < NOROOM.length; i++) NOROOM[i] = s.id + ' ' + NOROOM[i];
   return out;
 }
-function fallenAmong(s, field) {
-  USED.clear();
+function* standReady(s, field) {
+  // the bombardment: the armies of field3.js, a second line behind each brigade
+  WORKS.on = !!s.works;
   field.forEach(reserve);
-  return fallenOf(s, field);
-}
-function storyCasts(field) {
-  // every scene's people, worked out on every page, so that trees and fences leave the same room everywhere
-  for (const p of WORKS.pts) mark(p[0], p[1], 'works');
-  for (let i = 0; i < WORKS.pts.length - 1; i++)
-    for (let k = 0; k <= 16; k++) mark(lerp(WORKS.pts[i][0], WORKS.pts[i + 1][0], k / 16), lerp(WORKS.pts[i][1], WORKS.pts[i + 1][1], k / 16), 'works');
-  const all = SCENES.map((s, i) => (CASTS[s.id].ready ? field.concat(fallenAmong(s, field)) : castOf(s, i, field)));
-  USED.clear();
+  yield;
+  const all = field.concat(moreLines(field, 1));
+  all.push(...fallenOf(s, all));
+  WORKS.on = false;
   return all;
 }
+function castOf(s, i, field) {
+  const g = layOut(s, i, field);
+  for (;;) {
+    const q = g.next();
+    if (q.done) return q.value;
+  }
+}
+const STAGE = {
+  // the people of the story, scene by scene: each is laid out by itself, in small steps while the story plays, or at once when it is needed
+  done: [],
+  field: null,
+  now: null, // [scene, its steps]
+  army() {
+    if (!STAGE.field) {
+      USED.clear();
+      STEPS.n = 99;
+      STAGE.field = fieldUnits();
+    }
+    return STAGE.field;
+  },
+  begin(i) {
+    const s = SCENES[i],
+      field = CASTS[s.id].ready || CASTS[s.id].waiting ? STAGE.army() : null;
+    USED.clear();
+    STEPS.n = i + 1;
+    STAGE.now = [i, CASTS[s.id].ready ? standReady(s, field) : layOut(s, i, field)];
+  },
+  step() {
+    const [i, g] = STAGE.now,
+      s = SCENES[i];
+    WORKS.on = !!s.works;
+    const q = g.next();
+    WORKS.on = false;
+    if (q.done) {
+      STAGE.done[i] = q.value;
+      STAGE.now = null;
+    }
+  },
+  get(i) {
+    if (STAGE.done[i]) return STAGE.done[i];
+    if (!STAGE.now || STAGE.now[0] !== i) STAGE.begin(i);
+    while (!STAGE.done[i]) STAGE.step();
+    return STAGE.done[i];
+  },
+  work(from, ms) {
+    // a few milliseconds for the scenes to come, the next one first
+    const end = performance.now() + ms;
+    while (performance.now() < end) {
+      if (!STAGE.now) {
+        const i = SCENES.map((_, k) => (from + k) % SCENES.length).find(k => !STAGE.done[k]);
+        if (i === undefined) return;
+        if (!STAGE.field && (CASTS[SCENES[i].id].ready || CASTS[SCENES[i].id].waiting)) return void STAGE.army();
+        STAGE.begin(i);
+      }
+      STAGE.step();
+    }
+  },
+  all() {
+    // every scene, for the checks and for `bake`
+    STAGE.army();
+    for (const p of WORKS.pts) tread(p[0], p[1]);
+    for (let i = 0; i < WORKS.pts.length - 1; i++)
+      for (let k = 0; k <= 16; k++) tread(lerp(WORKS.pts[i][0], WORKS.pts[i + 1][0], k / 16), lerp(WORKS.pts[i][1], WORKS.pts[i + 1][1], k / 16));
+    SCENES.forEach((_, i) => STAGE.get(i));
+  },
+};
 function whyMoved(id, ids) {
   // for the check script: what blocks these units where the table puts them
   const s = SCENES.find(q => q.id === id),

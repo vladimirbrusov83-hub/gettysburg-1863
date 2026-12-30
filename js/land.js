@@ -122,7 +122,7 @@ function buildWoods(scene, small) {
             [-1.7, -1],
             [1, -1.7],
             [-1, 1.7],
-          ].find(([p, q]) => !trod(a + p, b + q, 0.72) && inWood(a + p, b + q) && !onRoad(a + p, b + q, 1.6) && !nearHouse(a + p, b + q, 2.4));
+          ].find(([p, q]) => !taken(a + p, b + q, 0.72) && inWood(a + p, b + q) && !onRoad(a + p, b + q, 1.6) && !nearHouse(a + p, b + q, 2.4));
           if (at) put(a + at[0], b + at[1], h);
           else cut++;
         }
@@ -135,7 +135,7 @@ function buildWoods(scene, small) {
         const p = x + i + r.r(-0.4, 0.4),
           q = z + j + r.r(-0.4, 0.4);
         const h = r.r(3.4, 4.4);
-        if (!onRoad(p, q, 1.6) && !nearHouse(p, q, 1.6) && !trod(p, q, 1.3)) put(p, q, h);
+        if (!onRoad(p, q, 1.6) && !nearHouse(p, q, 1.6) && !taken(p, q, 1.3)) put(p, q, h);
       }
   for (let i = 0; i < 420; i++) {
     const town = i < 200,
@@ -144,7 +144,7 @@ function buildWoods(scene, small) {
     if (
       !inProof(x, z) &&
       onTable(x, z, 3) &&
-      !trod(x, z, 1.3) &&
+      !taken(x, z, 1.3) &&
       !onRoad(x, z, 1.4) &&
       !nearHouse(x, z, 1.6) &&
       !inWood(x, z, 4) &&
@@ -158,7 +158,7 @@ function buildWoods(scene, small) {
       for (let u = 0; u < 1; u += 0.34) {
         const x = lerp(s.pts[i][0], s.pts[i + 1][0], u) + r.r(3, 6) * (r() < 0.5 ? -1 : 1),
           z = lerp(s.pts[i][1], s.pts[i + 1][1], u) + r.r(-4, 4);
-        if (r() < 0.6 && !trod(x, z, 1.3) && !inProof(x, z) && onTable(x, z, 3) && !onRoad(x, z, 1.6) && !nearHouse(x, z, 1.6) && !nearStream(x, z, 0.6))
+        if (r() < 0.6 && !taken(x, z, 1.3) && !inProof(x, z) && onTable(x, z, 3) && !onRoad(x, z, 1.6) && !nearHouse(x, z, 1.6) && !nearStream(x, z, 0.6))
           put(x, z, r.r(4, 7));
       }
   const mat = photoMat('leaf', { vertexColors: true }),
@@ -189,7 +189,7 @@ function buildFieldFences(scene) {
     SETS = { worm: new Bucket(panel('worm'), null), post: new Bucket(panel('post'), null) };
   const ok = (x, z, whole) =>
     !inProof(x, z) &&
-    (whole || !trod(x, z, 1.15)) &&
+    (whole || !taken(x, z, 1.15)) &&
     lineDist(x, z, WALL.pts) > 1 &&
     onTable(x, z, 1.5) &&
     !onRoad(x, z, 0.9) &&
@@ -275,7 +275,7 @@ function buildBoulders(scene) {
       const px = x + r.r(-a, a),
         pz = z + r.r(-d, d),
         s = lerp(s0, s1, Math.pow(r(), 3));
-      if (onRoad(px, pz, s / 2 + 0.3) || nearStream(px, pz, s / 2) || trod(px, pz, s * 0.75 + 0.4)) continue;
+      if (onRoad(px, pz, s / 2 + 0.3) || nearStream(px, pz, s / 2) || taken(px, pz, s * 0.75 + 0.4)) continue;
       b.add(mtx(px, groundY(px, pz) + s * 0.12, pz, r.r(-0.3, 0.3), r() * 6, r.r(-0.3, 0.3), s * r.r(0.9, 1.4), s * r.r(0.55, 0.9), s), r.pick(G));
     }
   };

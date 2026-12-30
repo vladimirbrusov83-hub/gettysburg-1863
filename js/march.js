@@ -220,13 +220,25 @@ function cutDown(m, i, w, t, o) {
   if (k.path) k.s1 = lerp(k.s0, k.s1, w);
   Object.assign(m, { x: o.x, z: o.z, yaw: o.yaw, t, d: k.d + k.L });
 }
+function lateFalls(units, who, t0, t1, share) {
+  // many tries for each man; applyFalls takes those where nobody has to pass him afterwards
+  const r = rng(371);
+  for (const u of units) {
+    if (!who.test(u.id)) continue;
+    const able = u.men.filter(m => m.dead === null && m.kind.length < 6),
+      quota = u.id + 'late',
+      most = Math.round(able.length * share);
+    u.lots = u.lots || [];
+    for (let i = 0; i < 12; i++) for (const m of able) u.lots.push({ m, t: r.r(t0, t1), quota, most });
+  }
+}
 function applyFalls(units) {
   // a man falls only where nobody else will need the ground he lies on
   const n = {},
     o = {},
     r = rng(1863);
   for (const u of units) {
-    let left = u.men.length * 0.45; // no unit is wiped out
+    let left = u.men.length * 0.6; // no unit is wiped out
     for (const l of u.lots || []) {
       const { m, t } = l;
       if (left < 1 || m.dead || (n[l.quota] || 0) >= l.most) continue;
@@ -238,7 +250,7 @@ function applyFalls(units) {
       const f = Math.sin(o.yaw),
         g = Math.cos(o.yaw),
         pts = [-1.1, -0.55, 0, 0.55, 1.1].map(d => [o.x + f * d, o.z + g * d]);
-      if (pts.some(p => nearStream(...p, 0.3) || nearHouse(...p, 0.4) || busy(p[0], p[1], 0.7, t - 0.3, FOREVER, m))) continue;
+      if (pts.some(p => nearStream(...p, 0.3) || nearHouse(...p, 0.4) || lineDist(...p, WALL.pts) < 0.9 || atFence(...p) || busy(p[0], p[1], 0.7, t - 0.3, FOREVER, m))) continue;
       cutDown(m, i, w, t, o);
       m.fall(r.pick(['dieB', 'dieF', 'sink']));
       pts.forEach(p => mark(p[0], p[1], u.id, t, FOREVER, m));
