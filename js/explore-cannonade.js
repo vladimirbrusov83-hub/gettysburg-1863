@@ -30,7 +30,8 @@ inScene(
         names: [[92, 20, 'Where many shells fell']],
       },
       {
-        when: 14, say: 'General Hunt let the Union guns fall silent one by one, to save shells for the attack. From across the valley it looked as if ' +
+        when: 14, force: { red: [150, 'Confederate guns', 'guns'], blue: [80, 'Union guns that could reach them', 'guns'] },
+        say: 'General Hunt let the Union guns fall silent one by one, to save shells for the attack. From across the valley it looked as if ' +
           'they had been destroyed.',
         draw: [{ line: [[32, -72], [22, -5], [10, 75], [16, 140], [32, 215]], color: 'blue', width: 9 }],
         names: [[14, 118, 'Union guns']],

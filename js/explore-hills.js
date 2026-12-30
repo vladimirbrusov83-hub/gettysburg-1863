@@ -23,7 +23,8 @@
           names: [[288, -138, 'Greene'], [310, -38, 'Empty trenches']],
         },
         {
-          when: 4, say: 'About 7 in the evening three Confederate brigades, some 4,700 men, crossed Rock Creek and climbed through the trees.',
+          when: 4, force: { red: [4700, 'Johnson'], blue: [1400, 'Greene'] },
+          say: 'About 7 in the evening three Confederate brigades, some 4,700 men, crossed Rock Creek and climbed through the trees.',
           draw: [
             { arrow: [[392, -168], [322, -152]], color: 'red', width: 8 },
             { arrow: [[395, -112], [324, -112]], color: 'red', width: 8 },
@@ -41,7 +42,8 @@
           names: [[318, -38, 'Steuart'], [274, -84, '137th New York']],
         },
         {
-          when: 17, say: 'At the same time two brigades climbed the other hill. The cannon there could not be pointed low enough, and men fought ' +
+          when: 17, force: { red: [2100, 'Hays and Avery'], blue: [1150, 'First line on the hill'] },
+          say: 'At the same time two brigades climbed the other hill. The cannon there could not be pointed low enough, and men fought ' +
             'hand to hand among the guns.',
           draw: [
             { arrow: [[222, -262], [168, -204]], color: 'red', width: 8 },

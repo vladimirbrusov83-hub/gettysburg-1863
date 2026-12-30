@@ -1,4 +1,5 @@
-// "Explore": the list of people, and the round markers that follow them over the field. Made anew for every scene. Content is in the other explore-*.js files.
+// "Explore": the list, the round markers of the people and the square ones of photographs that follow them over the field.
+// Made anew for every scene. Content is in the other explore-*.js files.
 'use strict';
 const xmake = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -22,7 +23,8 @@ function makeExplorePeople(o) {
     arrow = null,
     last = '';
   const personOf = e => (e.of ? EXPLORE.find(p => p.id === e.of) : e);
-  const surname = e => e.name.split(' ').pop();
+  const surname = e => (e.side ? `${e.name.split(' ').pop()}, ${e.side}` : e.name),
+    shot = e => !e.side && !!(e.pic || e.pair); // a photograph of a place: it has a square marker of its own
 
   function placeOf(e0) {
     // where an entry is now: { x, y, z } on the ground, up = height of the marker, r = size of the ring of light. null: not on the field
@@ -60,7 +62,7 @@ function makeExplorePeople(o) {
 
   function face(e, cls) {
     // a small round portrait, or his initials
-    const f = xmake('span', `xface ${cls || ''} ${(e.side || e.kind).toLowerCase()}`);
+    const f = xmake('span', `xface ${cls || ''} ${shot(e) ? 'photo' : (e.side || e.kind).toLowerCase()}`);
     f.setAttribute('aria-hidden', 'true');
     if (e.pic || e.pair) {
       const im = f.appendChild(xmake('img'));
@@ -88,13 +90,13 @@ function makeExplorePeople(o) {
   }
   function build(all) {
     ALL = all;
-    PEOPLE = ALL.filter(e => e.kind === 'person');
+    PEOPLE = ALL.filter(e => /^(person|fact|place)$/.test(e.kind)); // everybody and everything with a marker
     units = null;
     last = '';
     PEOPLE.forEach(e => {
       const b = xmake('button', 'xmark');
-      b.append(face(e), xmake('span', 'xtag', e.side));
-      b.setAttribute('aria-label', `${e.name}, ${e.side}${e.place ? '. ' + e.place : ''}`);
+      b.append(face(e), xmake('span', 'xtag', e.side || (e.pair ? 'then, now' : e.pic ? 'photo' : 'fact')));
+      b.setAttribute('aria-label', `${e.name}, ${e.side || (shot(e) ? 'photograph' : 'fact')}${e.place ? '. ' + e.place : ''}`);
       b.hidden = true;
       b.onclick = () => o.pick(e, true);
       $('xpins').appendChild(b);
@@ -183,7 +185,9 @@ function makeExplorePeople(o) {
       if (!one) {
         s.all.forEach(e => swap(marks.get(e), true));
         b.firstChild.textContent = s.all.length;
-        const name = `${s.all.length} people: ${s.all.map(e => `${surname(e)}, ${e.side}`).join('; ')}. Zoom in`;
+        const what = s.all.every(e => e.side) ? 'people' : s.all.every(shot) ? 'photos' : 'to see',
+          name = `${s.all.length} ${what}: ${s.all.map(surname).join('; ')}. Zoom in`;
+        if (b.lastChild.textContent !== what) b.lastChild.textContent = what;
         if (b.title !== name) b.setAttribute('aria-label', (b.title = name));
         b.onclick = () => o.zoom(s.at);
       }
@@ -202,7 +206,7 @@ function makeExplorePeople(o) {
       while (d < 3000 && free(W, c.x + Math.cos(a) * (d + 6), c.y + Math.sin(a) * (d + 6), 25, 25)) d += 6;
       put(arrow, c.x + Math.cos(a) * d - 22, c.y + Math.sin(a) * d - 22);
       arrow.style.setProperty('--a', a.toFixed(3) + 'rad');
-      arrow.setAttribute('aria-label', `${who.name} is out of view. Go back to him`);
+      arrow.setAttribute('aria-label', `${who.name} is out of view. Go back`);
       arrow.onclick = () => o.back();
     }
     swap(arrow, !lost);

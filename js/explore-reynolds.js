@@ -32,7 +32,7 @@
           when: 12, say: 'North of the road it went the other way. Davis’s line was the longer one, and Cutler’s regiments had to fall back.',
           draw: [
             { arrow: [[-268, -626], [-222, -594]], color: 'red', width: 7 },
-            { arrow: [[-196, -572], [-150, -548]], color: 'blue', width: 7 },
+            { arrow: [[-196, -572], [-150, -548]], color: 'blue', width: 7, dash: true },
           ],
           names: [[-246, -611, 'Davis'], [-164, -556, 'Cutler']],
         },
@@ -44,7 +44,8 @@
           names: [[-228, -559, 'Railroad cut']],
         },
         {
-          when: 29, say: 'The 6th Wisconsin and two New York regiments ran to the edge and fired along the cut from its ends. More than 200 men ' +
+          when: 29, force: { red: [1700, 'Davis'], blue: [1200, 'Three Union regiments'] },
+          say: 'The 6th Wisconsin and two New York regiments ran to the edge and fired along the cut from its ends. More than 200 men ' +
             'surrendered.',
           camera: { turn: 18 },
           draw: [

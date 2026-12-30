@@ -21,7 +21,8 @@
           names: [[90, -190, 'Cemetery Hill'], [-230, -490, 'Buford']],
         },
         {
-          when: 7, say: 'Heth’s division came down the Chambersburg Pike. Two brigades, about 7,600 men, had to leave the road and form lines ' +
+          when: 7, force: { red: [7600, 'Heth’s two brigades'], blue: [2700, 'Buford'] },
+          say: 'Heth’s division came down the Chambersburg Pike. Two brigades, about 7,600 men, had to leave the road and form lines ' +
             'of battle. That took time.',
           draw: [
             { arrow: [[-480, -575], [-385, -525]], color: 'red', width: 12 },

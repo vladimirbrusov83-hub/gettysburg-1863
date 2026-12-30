@@ -8,13 +8,13 @@
     'left',
     {
       id: 'left-view', kind: 'view', at: 1, spot: [-150, 360],
-      line: 'Six steps: a line too long',
+      line: 'Seven steps: a line too long',
       name: 'Why the Union left nearly broke', role: 'Step by step, from Devil’s Den to the Peach Orchard',
       camera: { turn: 12 },
       steps: [
         {
           when: 1, say: 'Meade wanted Sickles’s corps on this low ridge, in one straight line with the rest of the army, ending at Little Round Top.',
-          draw: [{ line: [[34, 200], [22, 300], [4, 380], [0, 470]], color: 'pale', width: 9 }],
+          draw: [{ line: [[34, 200], [22, 300], [4, 380], [0, 470]], color: 'pale', width: 9, dash: true }],
           names: [[22, 300, 'Meade’s line'], [2, 462, 'Little Round Top']],
         },
         {
@@ -24,12 +24,13 @@
           names: [[-218, 262, 'Peach Orchard'], [-146, 352, 'Sickles’s line']],
         },
         {
-          when: 8, say: 'Hood’s division struck the south end first, at Devil’s Den and Little Round Top. Hood himself was soon badly wounded.',
+          when: 8, force: { red: [5500, 'At Devil’s Den'], blue: [2400, 'At Devil’s Den'] },
+          say: 'Hood’s division struck the south end first, at Devil’s Den and Little Round Top. Hood himself was soon badly wounded.',
           draw: [
             { arrow: [[-260, 505], [-130, 464]], color: 'red', width: 11 },
             { arrow: [[-215, 560], [-92, 522]], color: 'red', width: 11 },
           ],
-          names: [[-214, 490, 'Hood'], [-104, 462, 'Devil’s Den']],
+          names: [[-214, 490, 'Hood'], [-104, 462, 'Devil’s Den', 'pale']],
         },
         {
           when: 28, say: 'Then McLaws’s men came through the Rose farm. Meade sent in brigade after brigade from other corps, and the Wheatfield ' +
@@ -48,6 +49,17 @@
             { arrow: [[-214, 226], [-150, 158]], color: 'red', width: 9 },
           ],
           names: [[-300, 246, 'Barksdale']],
+        },
+        {
+          when: 53, camera: { turn: 8 },
+          force: { red: [1800, 'Wilcox, at the start of the day'], blue: [262, '1st Minnesota'] },
+          say: 'Farther north Wilcox’s brigade came towards a gap in the line. Hancock sent the only men he had there. 215 of them were lost, ' +
+            'but help arrived in time.',
+          draw: [
+            { arrow: [[-235, 152], [-140, 146], [-62, 146]], color: 'red', width: 10 },
+            { arrow: [[4, 122], [-44, 138]], color: 'blue', width: 5 },
+          ],
+          names: [[-160, 148, 'Wilcox'], [-4, 92, '1st Minnesota', 'blue']],
         },
         {
           when: 57, say: 'Sickles’s corps was broken, but it had cost the attackers time and men. Fresh Union troops closed the gap on the ridge ' +

@@ -15,8 +15,8 @@
         {
           when: 1, say: 'Two beaten corps came into the same few streets, one from the north and one from the west.',
           draw: [
-            { arrow: [[95, -530], [92, -395]], color: 'blue', width: 9, through: true },
-            { arrow: [[-60, -425], [48, -395]], color: 'blue', width: 9, through: true },
+            { arrow: [[95, -530], [92, -395]], color: 'blue', width: 9, dash: true, through: true },
+            { arrow: [[-60, -425], [48, -395]], color: 'blue', width: 9, dash: true, through: true },
           ],
           names: [[94, -480, 'Eleventh Corps'], [-20, -412, 'First Corps']],
         },

@@ -16,7 +16,7 @@
             { line: [[-262, -375], [-262, -440], [-262, -530], [-150, -590], [-112, -680]], color: 'blue', width: 10 },
             { line: [[12, -640], [105, -655], [160, -700], [196, -712]], color: 'blue', width: 10 },
           ],
-          names: [[-262, -430, 'First Corps'], [110, -650, 'Eleventh Corps'], [-46, -650, 'Gap']],
+          names: [[-262, -430, 'First Corps'], [110, -650, 'Eleventh Corps'], [-46, -650, 'Gap', 'pale']],
         },
         {
           when: 5, say: 'Rodes attacked from the north, but his brigades went in one after another. Iverson’s men marched straight up to a wall ' +
@@ -51,7 +51,8 @@
           names: [[240, -776, 'Gordon'], [292, -670, 'Hays and Avery']],
         },
         {
-          when: 33, say: 'In the west, fresh brigades came on again across Willoughby Run. The Iron Brigade gave ground step by step.',
+          when: 33, force: { red: [16000, 'Attackers in the west'], blue: [9500, 'First Corps'] },
+          say: 'In the west, fresh brigades came on again across Willoughby Run. The Iron Brigade gave ground step by step.',
           camera: { turn: 6 },
           draw: [
             { line: [[-262, -375], [-262, -440], [-262, -530]], color: 'blue', width: 7 },
@@ -65,8 +66,8 @@
             'been left ready.',
           camera: { turn: 4 },
           draw: [
-            { arrow: [[-215, -425], [-60, -350], [45, -240]], color: 'blue', width: 11 },
-            { arrow: [[110, -560], [92, -400], [95, -240]], color: 'blue', width: 11 },
+            { arrow: [[-215, -425], [-60, -350], [45, -240]], color: 'blue', width: 11, dash: true },
+            { arrow: [[110, -560], [92, -400], [95, -240]], color: 'blue', width: 11, dash: true },
           ],
           names: [[95, -205, 'Cemetery Hill']],
         },

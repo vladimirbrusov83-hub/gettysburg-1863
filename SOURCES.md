@@ -113,7 +113,7 @@ Pages opened and read for the cards in `js/explore-data.js`:
 Picture: Hancock, Library of Congress, LC-DIG-cwpb-05828, "No known restrictions on publication". The Library's own site did not open for the program; the rights line was read in [Wikimedia Commons' copy of the record](https://commons.wikimedia.org/wiki/File:Portrait_of_Maj._Gen._Winfield_S._Hancock,_officer_of_the_Federal_Army_LOC_cwpb.05828.jpg).
 Not confirmed, so left out:
 - Reuse terms of the letter scans (no scans shown). Haynes's life after July 1863. Where Haynes and Morris stood in their regiments. Morris's rank.
-- A free portrait of Armistead. The Library of Congress has a group photograph that names Cushing, but not which man he is.
+- (Found later the same day, see the last section: portraits of Armistead and Cushing in the public domain.)
 - Haynes puts a two-hour bombardment on "the 2d", which may be a slip for the 3rd; that passage is not quoted.
 Artistic choices: the key moments in the list are moments of this model, not clock times from the sources; Garnett's and Cushing's markers go out where the model takes them to have been killed. Arrows and shaded areas are sketches. Arrows from the two flanks start nearer than the guns stood. The tactics view moves the battle's clock from step to step; the battle goes on from there when the card closes.
 
@@ -149,3 +149,15 @@ Disputed, and said so on the card:
 - Where and when Wesley Culp died. Who fired the first shot. Whether Heth came for shoes. Who shot Reynolds. Whose idea the bayonet charge was. The exact words of Avery and Mudge.
 Left out: Bayard Wilkeson (only second-hand pages opened, and the story of his leg is doubted); letters for the afternoon of 1 July and for Culp's Hill (none found that could be checked); Gordon saving Barlow, except as a doubted story.
 Artistic choices: people without a figure have a marker and a ring at a likely place, and the card says so. Arrows and shaded areas are sketches.
+
+## Explore: portraits, photographs and numbers (30 December 2026)
+Portraits: `js/explore-portraits.js` names the Wikimedia Commons page of every picture, and each card links it. All are marked there as public domain, or CC0 (Tillie Pierce). They are cropped and made smaller.
+- Later or earlier than 1863: Oates (painting of 1908), Corby, Biggs (old age); Reynolds, Humiston, Barksdale (before the war). Barksdale's is filed as "Mr. Boxdale" in the National Archives; Wikimedia Commons names him as William Barksdale. Pettigrew is a painting of 1864, Cornelia Hancock an engraving.
+- No portrait used: Garnett (disputed), Archer, Mudge, Culp, Colvill, Haynes, Morris, Sawyer, Kerrison, Moseley (none found that is free and certain); Jennie Wade (the only copy found is too small).
+Photographs, from the Library of Congress or the National Archives through Wikimedia Commons; none shows the dead:
+- McPherson's woods: the same picture is also found under the name "Wheat Field". The Library of Congress title (LCCN 2012646949) is followed.
+- Lee's headquarters, Culp's Hill, three prisoners, Camp Letterman, Pennsylvania College, the town, Little Round Top. The town and the stone walls were photographed by O'Sullivan. The Wade house is a postcard of about 1913.
+People and numbers in `js/explore-more1.js` to `-more3.js`: the Wikipedia article of each person or fight, linked on the card.
+- Numbers disagree between books; the cards round them and say where they are estimates. The Confederate total for Little Round Top is left out because its parts do not add up. Wilcox's 1,800 men are his strength at the start of the day.
+- Said to have been said: Pickett's "General, I have no division", Cross's last words. Where Pickett was during the charge is not known for certain.
+Artistic choices: most of the new people have no figure, and the card says so. Markers of photographs stand near the place, not on the photographer's exact spot. Camp Letterman lay outside the model. The charge of the 1st Minnesota is drawn as an arrow only.

@@ -1,7 +1,9 @@
 // "Explore": the tactics view, step by step, and the order of the list. Format: top of explore-data.js, and:
 // a step may have names: [x, z, word] written on the field, and a camera of its own.
 // camera: { wide, tall } = fixed places; { turn } = found by itself so that every drawing fits, standing so many degrees
-// east of south. A drawing with through: true can be seen through trees and houses. red = attack, blue = Union, pale = ground.
+// east of south. A drawing with through: true can be seen through trees and houses. red = Confederate, blue = Union, pale = ground.
+// dash: true = falling back, or only a plan. A name takes the colour of the nearest drawing; a fourth word (red, blue, pale) sets another.
+// force: { red: [men, who], blue: [men, who] } = two bars on the card, for steps where both numbers are known.
 'use strict';
 EXPLORE.push(
   {
@@ -16,7 +18,7 @@ EXPLORE.push(
           { arrow: [[-178, 105], [-85, 88], [-20, 34]], color: 'red', width: 9 },
           { arrow: [[-150, -78], [-80, -62], [-8, -36]], color: 'red', width: 9 },
         ],
-        names: [[-150, 101, 'Pickett'], [-128, -74, 'Pettigrew and Trimble'], [18, 0, 'Union line']],
+        names: [[-150, 101, 'Pickett'], [-128, -74, 'Pettigrew and Trimble'], [18, 0, 'Union line', 'blue']],
       },
       {
         when: 27, say: 'There was nowhere to hide. They had to cross about three quarters of a mile of open fields.',
@@ -37,7 +39,7 @@ EXPLORE.push(
         when: 43, say: 'On the north side the 8th Ohio, one small regiment, fired into the flank. The brigade nearest to it broke and ran.',
         draw: [
           { arrow: [[-10, -146], [-56, -134]], color: 'blue', width: 8 },
-          { arrow: [[-70, -122], [-128, -128]], color: 'red', width: 5 },
+          { arrow: [[-70, -122], [-128, -128]], color: 'red', width: 6, dash: true },
         ],
         names: [[0, -146, '8th Ohio'], [-104, -108, 'Brockenbrough falls back']],
       },

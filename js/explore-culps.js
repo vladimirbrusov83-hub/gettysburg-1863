@@ -32,7 +32,8 @@
           names: [[362, -148, 'Johnson’s division'], [289, -132, 'Union line']],
         },
         {
-          when: 11, say: 'Two Union regiments were ordered across the open meadow at Spangler’s Spring. They met heavy fire and had to go back.',
+          when: 11, force: { red: [1000, 'Behind the walls'], blue: [650, 'Two regiments'] },
+          say: 'Two Union regiments were ordered across the open meadow at Spangler’s Spring. They met heavy fire and had to go back.',
           draw: [
             { arrow: [[347, 36], [350, -14]], color: 'blue', width: 6 },
             { arrow: [[365, 40], [367, -6]], color: 'blue', width: 6 },
@@ -43,7 +44,7 @@
           when: 16, say: 'By about 11 the Union men had their trenches again. Lee had wanted attacks here and in the middle together. Now ' +
             'Pickett would go in alone.',
           draw: [
-            { arrow: [[326, -82], [392, -88]], color: 'red', width: 7 },
+            { arrow: [[326, -82], [392, -88]], color: 'red', width: 7, dash: true },
             { line: [[294, -76], [306, -45], [328, -10]], color: 'blue', width: 8, through: true },
           ],
           names: [[362, -86, 'Back over Rock Creek'], [304, -48, 'Won back']],

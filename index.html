@@ -97,6 +97,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .xhead{display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 8px}.xhead h2{font:600 21px/1.1 Alegreya,Georgia,serif;margin:0}
 .xlist .xclose{position:static;float:none;margin:0}
 .xlist h3{margin:8px 8px 2px;font:inherit;font-size:14px;font-weight:700;color:var(--mut)}
+.xall{display:block;width:calc(100% - 16px);min-height:44px;margin:8px 8px 4px;border:1px solid var(--line);border-radius:22px;background:#2a3140;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
 .xlist ul{margin:0;padding:0;list-style:none}
 .xlist li button{display:flex;align-items:center;gap:11px;width:100%;min-height:56px;padding:5px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .xlist li button:hover{background:#ffffff14}.xlist li button[aria-current=true]{background:#ffffff24}
@@ -110,6 +111,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .xmark[hidden],.xarrow[hidden]{display:none}
 .xmark .xface{box-shadow:0 2px 9px #000a}
 .xmark .xtag{position:absolute;left:50%;top:41px;transform:translateX(-50%);padding:1px 6px 2px;border-radius:7px;background:#151a24;color:var(--ink);font-size:12px;font-weight:700;line-height:1.25;white-space:nowrap}
+.xface.photo{border-color:#fff3d6;border-radius:9px}
 .xmark.faded{opacity:.42}.xmark.chosen .xface{outline:3px solid #fff3cf}
 .xarrow{--a:0rad;position:fixed;left:0;top:0;width:44px;height:44px;padding:0;border:2px solid #1c1508;border-radius:50%;background:var(--acc);color:#1c1508;font-size:20px;line-height:1;cursor:pointer;z-index:3}
 .xarrow{font-size:0}.xarrow::before{content:'➤';display:block;font-size:20px;transform:rotate(var(--a))}
@@ -119,11 +121,16 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .xcard p{margin:8px 0 0}.xcard h3+p{margin-top:2px}
 .xcard .xrole{color:var(--mut);margin-top:4px}.xcard .xday{font-weight:700}
 .xcard blockquote{margin:12px 0;font:600 19px/1.35 Alegreya,Georgia,serif}
-.xcard figure{margin:0 44px 12px 0}.xcard img{display:block;height:180px;width:auto;border-radius:8px}
+.xcard figure{margin:0 44px 12px 0}.xcard img{display:block;height:180px;width:auto;max-width:100%;object-fit:cover;border-radius:8px}
+.xcard .xsmall img{height:126px}.xcard .xwide{position:relative;margin:12px 0 4px}.xcard .xwide img{width:100%;height:auto}
 .xpair{display:grid;gap:8px;margin:12px 0 4px}.xcard .xpair figure{position:relative;margin:0}.xcard .xpair img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
-.xpair figcaption{position:absolute;left:6px;bottom:6px;padding:2px 9px 3px;border-radius:8px;background:#151a24e6;font-size:14px;font-weight:700}
-.xname{position:fixed;left:0;top:0;padding:2px 9px 3px;border-radius:8px;background:#151a24e0;color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2}
-.xcard .xkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut)}.xkey i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:4px;vertical-align:-2px}.xkey .red{background:#c2452d}.xkey .blue{background:#2f6fd0}.xkey .pale{background:#fff3d6}
+.xcard figcaption{position:absolute;left:6px;bottom:6px;padding:2px 9px 3px;border-radius:8px;background:#151a24e6;font-size:14px;font-weight:700}
+.xname{position:fixed;left:0;top:0;padding:2px 9px 3px;border-radius:8px;background:#151a24e0;color:var(--ink);font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none;z-index:2;border:1px solid #ffffff2e}
+.xname.red{background:#8e2614f2;border-color:#ff9d86}.xname.blue{background:#164494f2;border-color:#9cc3ff}.xname.pale{background:#f6e8c4f2;color:#241c0c;border-color:#5a4a2a}
+.xname.stem::after{content:'';position:absolute;left:50%;top:100%;width:2px;height:16px;margin-left:-1px;background:#fff3d6;box-shadow:0 0 3px #000}
+.xforce p{margin:10px 0 0;font-size:15px}.xforce span{display:block}.xforce i{display:block;height:12px;margin-top:3px;border-radius:3px}.xforce .red i{background:#cc3a22}.xforce .blue i{background:#2466d6}
+.xnumbers{width:100%;margin:12px 0 0;border-collapse:collapse;font-size:15px}.xnumbers th,.xnumbers td{padding:6px 8px 6px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}.xnumbers tr:first-child th{border-top:0}.xnumbers th{font-weight:700}
+.xcard .xkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mut)}.xkey i{display:inline-block;width:14px;height:14px;margin-right:6px;border-radius:4px;vertical-align:-2px}.xkey .red{background:#c2452d}.xkey .blue{background:#2f6fd0}.xkey .pale{background:#fff3d6}.xkey .dash{width:26px;background:repeating-linear-gradient(90deg,#d5d8de 0 7px,transparent 7px 10px)}
 .xview .cap,.xview .hint{display:none}
 .xcard .xnote{font-size:15px;color:var(--mut)}.xcard .xsource{font-size:14px;color:var(--mut)}.xcard a{color:var(--ink)}
 .xclose{position:sticky;top:0;float:right;width:44px;height:44px;margin:-8px -10px 0 0;border:1px solid var(--line);border-radius:10px;background:#2a3140;color:var(--ink);font:inherit;font-size:26px;line-height:1;cursor:pointer;z-index:1}
@@ -219,7 +226,11 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/explore-culps.js"></script>
 <script src="js/explore-cannonade.js"></script>
 <script src="js/explore-rain.js"></script>
+<script src="js/explore-more1.js"></script>
+<script src="js/explore-more2.js"></script>
+<script src="js/explore-more3.js"></script>
 <script src="js/explore-steps.js"></script>
+<script src="js/explore-portraits.js"></script>
 <script src="js/explore-ground.js"></script>
 <script src="js/explore-people.js"></script>
 <script src="js/explore-tactics.js"></script>

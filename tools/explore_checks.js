@@ -101,6 +101,17 @@ window.exploreChecks = async function (at, id = 'charge') {
   if (L.left < 0 || L.right > innerWidth + 0.5 || L.bottom > innerHeight + 0.5 || L.top < 0 || list.scrollWidth > list.clientWidth) bad('the list leaves the screen');
   if (!compact) clear(list, 'the list');
   if (all('#xlist button:not([hidden])').some(b => box(b).height < 43.5)) bad('a button in the list is too low to tap');
+  // ---- all on the map: everybody on the field has a marker, alone or in a group ----
+  const flown = () => new Promise(r => setTimeout(r, 2300));
+  __g.pause();
+  list.querySelector('.xall').click();
+  await flown();
+  {
+    const there = MINE.filter(e => /^(person|fact|place)$/.test(e.kind) && people.present(e)).length,
+      seen = all('.xmark:not([hidden])').reduce((n, b) => n + (b.querySelector('.group') ? +b.querySelector('.group').textContent : 1), 0);
+    if (seen < there) bad(`all on the map: ${seen} of ${there} are in view`);
+    if (compact !== list.hidden) bad('all on the map: the list is in the way');
+  }
   // ---- everybody in the list ----
   const fly = async () => {
     await wait(1950); // the flight takes 1.6 s
@@ -135,6 +146,7 @@ window.exploreChecks = async function (at, id = 'charge') {
     if (x.width < 44 || x.height < 44 || !card.contains(document.elementFromPoint(x.x + 22, x.y + 22))) no('the close button cannot be reached');
     if (foot.length !== 2 || foot.some(b => box(b).height < 44 || !b.contains(document.elementFromPoint(box(b).x + 20, box(b).y + 22)))) no('Previous and Next cannot be reached');
     if (camera.position.y < groundY(camera.position.x, camera.position.z) + 3) no('the camera is in the ground');
+    if (all('.xnumbers tr').some(t => t.children.length !== 3)) no('a table row without its three cells: numbers stand under the wrong side');
     if (e.kind === 'view') {
       const [back, next] = all('.xsteps button');
       if (all('.cap, .hint').some(b => box(b).width)) no('the story’s caption shows during the tactics view');

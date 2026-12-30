@@ -314,6 +314,9 @@ async function main() {
       // node tools/check.js explore [laptop|phone|tiny|side|low] [second] [SCENE, charge if left out]: content, pins, cards, and the page with Explore off
       const size = a || 'laptop',
         want = fs.readdirSync(path.join(root, 'js')).filter(f => /^explore-/.test(f)).flatMap(f => fs.readFileSync(path.join(root, 'js', f), 'utf8').match(/img\/[\w.-]+/g) || []);
+      // photo('NAME', …) stands for two files
+      for (const f of fs.readdirSync(path.join(root, 'js')).filter(f => /^explore-more/.test(f)))
+        for (const m of fs.readFileSync(path.join(root, 'js', f), 'utf8').matchAll(/photo\('([\w-]+)'/g)) want.push(`img/${m[1]}.jpg`, `img/${m[1]}-face.jpg`);
       for (const f of want.filter(f => f !== 'img/')) {
         const at = path.join(root, f);
         if (!fs.existsSync(at) || fs.statSync(at).size > 60000) console.log(`FAIL explore: ${f} is missing or over 60 KB`, ++bad);
@@ -321,17 +324,20 @@ async function main() {
       await load(size, '?fixed&t=0');
       await run(fs.readFileSync(path.join(__dirname, 'explore_checks.js'), 'utf8'));
       report();
-      for (const l of (await run(`exploreChecks(${+b || 62}, '${c || 'charge'}')`)) || ['FAIL no answer']) {
+      const said = await run(`exploreChecks(${+b || 62}, '${c || 'charge'}')`);
+      if (!Array.isArray(said)) report(); // it stopped half-way: say why
+      for (const l of Array.isArray(said) ? said : ['FAIL explore: no answer']) {
         if (l.startsWith('FAIL')) bad++;
         console.log(l);
       }
     } else if (mode === 'card') {
-      // node tools/check.js card NAME ID[:STEP] [phone|side]: a picture of one open card, into tools/shots/ (ID list:SCENE = the list)
+      // node tools/check.js card NAME ID[:STEP] [phone|side]: a picture of one open card, into tools/shots/ (ID list:SCENE = the list, map:SCENE = all on the map)
       const [who, n] = b.split(':');
       await load(c || 'laptop', '?fixed&t=0');
-      await run(`(() => { const s = SCENES.find(s => s.id === '${who === 'list' ? n || 'charge' : ''}') || SCENES.find(s => s.id === EXPLORE.find(e => e.id === '${who}').scene); __g.set(s.from + s.len * 0.6); document.getElementById('bExplore').click(); })()`);
+      await run(`(() => { const s = SCENES.find(s => s.id === '${/^(list|map)$/.test(who) ? n || 'charge' : ''}') || SCENES.find(s => s.id === EXPLORE.find(e => e.id === '${who}').scene); __g.set(s.from + s.len * 0.6); document.getElementById('bExplore').click(); })()`);
       await wait(1500);
-      if (who !== 'list')
+      if (who === 'map') await run(`__g.pause(); __g.set(SCENES.find(s => s.id === '${n}').from + SCENES.find(s => s.id === '${n}').len * 0.5)`), await wait(500), await run(`document.querySelector('.xall').click()`);
+      else if (who !== 'list')
         await run(`__g.explore.show(EXPLORE.find(e => e.id === '${who}')); for (let i = 1; i < ${+n || 1}; i++) document.querySelectorAll('.xsteps button')[1].click()`);
       await wait(3000);
       report();

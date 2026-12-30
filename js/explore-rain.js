@@ -15,13 +15,13 @@
         {
           when: 1, say: 'The wounded went first, by the long road over the mountains: hundreds of wagons without springs, in a line 15 to 20 miles long.',
           camera: { turn: 20 },
-          draw: [{ arrow: [[-112, -452], [-240, -530], [-352, -596]], color: 'red', width: 11 }],
+          draw: [{ arrow: [[-112, -452], [-240, -530], [-352, -596]], color: 'red', width: 11, dash: true }],
           names: [[-225, -520, 'Chambersburg Pike']],
         },
         {
           when: 9, say: 'The infantry took a shorter road, by Hagerstown, and left after dark.',
           camera: { turn: 20 },
-          draw: [{ arrow: [[-190, -338], [-300, -294], [-430, -243]], color: 'red', width: 11 }],
+          draw: [{ arrow: [[-190, -338], [-300, -294], [-430, -243]], color: 'red', width: 11, dash: true }],
           names: [[-330, -282, 'Hagerstown Road']],
         },
         {
@@ -38,7 +38,7 @@
           when: 29, say: 'The rain flooded the Potomac, and for days Lee could not cross. On the night of 13 July he got over. The war went on ' +
             'until 1865.',
           camera: { turn: 30 },
-          draw: [{ arrow: [[-250, -314], [-330, -282], [-430, -243]], color: 'red', width: 12 }],
+          draw: [{ arrow: [[-250, -314], [-330, -282], [-430, -243]], color: 'red', width: 12, dash: true }],
           names: [[-350, -274, 'To the Potomac']],
         },
       ],

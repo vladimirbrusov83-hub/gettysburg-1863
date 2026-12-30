@@ -25,7 +25,8 @@
           names: [[-24, 482, '16th Michigan'], [18, 526, '20th Maine']],
         },
         {
-          when: 8, say: 'Alabamians and Texans climbed at them from the west and the south. They had marched more than 20 miles that day.',
+          when: 8, force: { red: [4900, 'Attackers, all in all'], blue: [3000, 'Defenders, all in all'] },
+          say: 'Alabamians and Texans climbed at them from the west and the south. They had marched more than 20 miles that day.',
           draw: [
             { arrow: [[-100, 506], [-48, 494]], color: 'red', width: 5 },
             { arrow: [[-74, 566], [-32, 530]], color: 'red', width: 5, through: true },

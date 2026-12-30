@@ -34,6 +34,8 @@ function makeExplore(o) {
     ground,
     camera: o.camera,
     walls: people.walls,
+    redraw: o.redraw,
+    calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
     fly: goThere,
     seek: t => {
       held = here.from + t;
@@ -55,7 +57,9 @@ function makeExplore(o) {
     const h = make('h2', '', here.name);
     h.id = 'xlistname';
     head.append(h, x);
-    list.append(head);
+    const all = make('button', 'xall', 'Show all on the map');
+    all.onclick = overview;
+    list.append(head, all);
     people.fill(list);
   }
   function enter(s) {
@@ -103,15 +107,20 @@ function makeExplore(o) {
       x = add('button', 'xclose', '×');
     x.setAttribute('aria-label', 'Close and go back to the battle');
     x.onclick = () => hide(true);
-    if (e.pic) {
-      const im = card.appendChild(make('figure')).appendChild(make('img'));
+    const picture = () => {
+      // a portrait stands above the name; a photograph of a place lies under it, as wide as the card
+      const f = card.appendChild(make('figure', e.side ? (e.pic.small ? 'xsmall' : '') : 'xwide')),
+        im = f.appendChild(make('img'));
       im.alt = e.pic.alt;
       im.src = e.pic.file;
-    }
+      if (e.pic.when) f.append(make('figcaption', '', e.pic.when));
+    };
+    if (e.pic && e.side) picture();
     const h = add('h2', '', e.name);
     h.id = 'xname';
     h.tabIndex = -1;
     add('p', 'xrole', e.side ? `${e.side}. ${e.role}` : e.role);
+    if (e.pic && !e.side) picture();
     if (e.pair) {
       // then and now: the older photograph first
       const both = card.appendChild(make('div', 'xpair'));
@@ -126,6 +135,13 @@ function makeExplore(o) {
     add('p', 'xday', e.day || e.place);
     add('blockquote', '', e.quote);
     add('p', '', e.text);
+    if (e.numbers) {
+      // the scene in numbers: [what, Union, Confederate]
+      const t = card.appendChild(make('table', 'xnumbers')),
+        line = (tag, cells) => cells.forEach((c, i) => (i ? add(tag, '', c || '–', t.lastChild) : add('th', '', c, t.appendChild(make('tr')))));
+      line('th', [' ', 'Union', 'Confederate']);
+      e.numbers.forEach(r => line('td', r));
+    }
     if (e.steps) tactics.open(e, card, add);
     add('p', 'xnote', e.note);
     if (e.after) {
@@ -140,7 +156,11 @@ function makeExplore(o) {
       a.target = '_blank';
       a.rel = 'noopener';
     });
-    if (e.pic) add('p', 'xsource', 'Picture: ' + e.pic.credit);
+    if (e.pic) {
+      const p = add('p', 'xsource', 'Picture: ');
+      if (e.pic.page) Object.assign(add('a', '', e.pic.credit, p), { href: e.pic.page, target: '_blank', rel: 'noopener' });
+      else p.append(e.pic.credit);
+    }
     for (const p of e.pair || []) add('p', 'xsource', `Photograph, ${p.when}: ${p.credit}`);
     const foot = card.appendChild(make('div', 'xfoot')),
       n = mine.length;
@@ -206,13 +226,28 @@ function makeExplore(o) {
           hi = Math.min(...P.map(p => p.dot(axis) - s0 * p.dot(look)));
         return { depth: (hi - lo) / (s1 - s0), at: u => (lo + s1 * u + hi + s0 * u) / 2 };
       },
-      X = span(right, sx(l + mx), sx(r - mx)),
-      Y = span(top, sy(low - 24), sy(Math.max(t, 70) + 24)),
+      X = span(right, sx(l + mx), sx(Math.min(r, e.right || r) - mx)),
+      Y = span(top, sy(low - 24), sy(Math.max(t, 70) + (e.above || 24))),
       u = Math.min(X.depth, Y.depth),
       pos = right.multiplyScalar(X.at(u)).add(top.multiplyScalar(Y.at(u))).add(look.clone().multiplyScalar(u)),
       mid = P.reduce((s, p) => s + p.y, 0) / P.length;
     landing = performance.now() + 1900;
     o.goTo({ pos, tgt: look.multiplyScalar((mid - pos.y) / look.y).add(pos) });
+  }
+  function overview() {
+    // every marker of the scene in one picture
+    if (compact()) wanted = false;
+    o.setPlay(false);
+    layout();
+    const at = mine.filter(e => e.kind !== 'view' && e.kind !== 'letter' && people.present(e)).map(e => people.placeOf(e));
+    // markers stand 66 pixels high; on a phone they must also be clear of the buttons: below them, or beside them if it is too short
+    const { t, b } = people.room(),
+      q = again.getBoundingClientRect(),
+      upright = innerWidth < 700 && innerHeight > innerWidth,
+      below = upright && b - q.bottom > 220,
+      above = 100 + (below ? Math.max(q.bottom - Math.max(t, 70), 0) : 0);
+    frame({ camera: { turn: 14 }, above, right: upright && !below ? q.left : innerWidth, draw: [], names: at.map(p => [p.x, p.z]) });
+    if (list.hidden) again.focus({ preventScroll: true });
   }
   function stand(p, far, look = [0.66, 0.6, 0.5]) {
     // from the south-east and above, unless the entry says from where
