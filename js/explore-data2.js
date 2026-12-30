@@ -1,5 +1,5 @@
 // More of "Explore": three people, a letter, facts and "then and now" (tactics: explore-steps.js). Format: top of explore-data.js, and:
-// kind fact: spot, from (where the camera stands, seen from the spot: x, up, z) and far (metres). kind place: the same, and
+// kind fact: spot, look (where the camera stands, seen from the spot: x, up, z) and far (metres). kind place: the same, and
 // pair = two photographs { file, when, alt, credit }, face = small square. No photograph here shows the dead.
 'use strict';
 const TRUST = 'American Battlefield Trust: ',
@@ -58,7 +58,7 @@ EXPLORE.push(
     sources: [HASKELL, CHARGE_WIKI],
   },
   {
-    id: 'name', kind: 'fact', at: 24, spot: [-95, -20], from: [0.8, 0.75, 0.25], far: 215,
+    id: 'name', kind: 'fact', at: 24, spot: [-95, -20], look: [0.8, 0.75, 0.25], far: 215,
     line: 'Pickett led three brigades of eleven',
     name: 'Not only Pickett’s charge', role: 'Whose attack was it?',
     text: 'Pickett commanded three of the eleven brigades. The rest came from North Carolina, Mississippi, Alabama, Tennessee, ' +
@@ -67,7 +67,7 @@ EXPLORE.push(
     sources: [CHARGE_WIKI, CHARGE_ABT],
   },
   {
-    id: 'guns', kind: 'fact', at: 3, spot: [8, 38], from: [0.75, 0.5, 0.45], far: 58,
+    id: 'guns', kind: 'fact', at: 3, spot: [8, 38], look: [0.75, 0.5, 0.45], far: 58,
     line: 'The Union guns went quiet on purpose',
     name: 'The silent guns', role: 'A trick before the attack',
     text: 'Before the attack about 150 Confederate guns fired for an hour or more. Many shells flew over the Union line, and smoke hid ' +
@@ -76,7 +76,7 @@ EXPLORE.push(
     sources: [CHARGE_WIKI, CHARGE_ABT],
   },
   {
-    id: 'water', kind: 'fact', at: 1, spot: [-6, -138], from: [0.6, 0.55, 0.6], far: 46,
+    id: 'water', kind: 'fact', at: 1, spot: [-6, -138], look: [0.6, 0.55, 0.6], far: 46,
     line: 'An enemy soldier gives a drink',
     name: 'A drink of water', role: 'The morning of 3 July, near the 8th Ohio',
     text: 'Between the lines lay a wounded Union soldier. A Confederate sharpshooter walked out with his canteen, knelt and gave him a ' +
@@ -86,7 +86,7 @@ EXPLORE.push(
     sources: [OHIO_ABT],
   },
   {
-    id: 'losses', kind: 'fact', at: 92, spot: [-45, 10], from: [0.75, 0.7, 0.4], far: 150,
+    id: 'losses', kind: 'fact', at: 92, spot: [-45, 10], look: [0.75, 0.7, 0.4], far: 150,
     line: 'About half did not come back',
     name: 'The cost', role: 'Less than one hour',
     text: 'More than 6,000 of about 12,500 attackers were killed, wounded or captured. The Union side lost about 1,500. In Pickett’s ' +
@@ -96,7 +96,7 @@ EXPLORE.push(
     sources: [CHARGE_WIKI, CHARGE_ABT],
   },
   {
-    id: 'gatehouse', kind: 'place', at: 6, spot: [111, -159], from: [0.8, 0.42, -0.56], far: 36, face: 'img/gate-then-face.jpg',
+    id: 'gatehouse', kind: 'place', at: 6, spot: [111, -159], look: [0.8, 0.42, -0.56], far: 36, face: 'img/gate-then-face.jpg',
     line: 'Gate of the cemetery on the hill',
     name: 'The cemetery gatehouse', role: 'Evergreen Cemetery, Cemetery Hill',
     text: 'Elizabeth Thorn looked after the cemetery and lived here while her husband was in the army. She was six months pregnant. ' +
@@ -117,7 +117,7 @@ EXPLORE.push(
     ],
   },
   {
-    id: 'leister', kind: 'place', at: 6, spot: [62, -24], from: [0.62, 0.45, 0.64], far: 34, face: 'img/leister-then-face.jpg',
+    id: 'leister', kind: 'place', at: 6, spot: [62, -24], look: [0.62, 0.45, 0.64], far: 34, face: 'img/leister-then-face.jpg',
     line: 'A widow’s house, a general’s headquarters',
     name: 'Meade’s headquarters', role: 'The house of Lydia Leister, behind the Union line',
     text: 'On the night of 2 July General Meade and his generals met in this small house and decided to stay and fight. The next ' +
@@ -137,7 +137,7 @@ EXPLORE.push(
     ],
   },
   {
-    id: 'seminary', kind: 'place', at: 6, spot: [-132, -405], from: [0.86, 0.36, -0.3], far: 66, face: 'img/seminary-then-face.jpg',
+    id: 'seminary', kind: 'place', at: 6, spot: [-132, -405], look: [0.86, 0.36, -0.3], far: 66, face: 'img/seminary-then-face.jpg',
     line: 'A school that became a hospital',
     name: 'The Lutheran Seminary', role: 'Seminary Ridge, west of the town',
     text: 'This school for ministers, built in 1832, gave Seminary Ridge its name. Wounded men of both armies were cared for here during ' +

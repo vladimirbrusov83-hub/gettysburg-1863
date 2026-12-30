@@ -377,7 +377,7 @@
       });
     const explore = STORY
       ? makeExplore({
-          scene, camera, tall, goTo, setFollow, setPlay, toScene, menu,
+          scene, camera, tall, goTo, setFollow, setPlay, menu,
           following: () => follow,
           playing: () => playing,
           clock: () => clock,

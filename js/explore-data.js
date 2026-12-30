@@ -1,9 +1,12 @@
-// What "Explore" shows in Pickett's Charge. Only content, no code: a new person or letter is one more entry.
+// What "Explore" shows in Pickett's Charge; the other scenes: explore-SCENE.js.
+// Only content, no code: a new person or letter is one more entry.
 // More entries (facts, then and now, tactics): explore-data2.js, explore-steps.js.
 // kind: person, letter, fact, place or view.
 // at = his key moment, second of the scene: choosing him moves the clock there. to (may be left out) = last second on the field.
 // on = the figure or regiment he stands with (id in day3.js, units.js or angle.js); over = the marker stands over the whole regiment, not one man.
-// side: Union or Confederate. face = his initials, used where there is no confirmed portrait. line = 8 words at most, for the list.
+// spot = [x, z] instead of on: a person without a figure, marker and ring at a likely place. look = where the camera stands, seen from
+// the place: [x, up, z] (may be left out for a person).
+// side: Union, Confederate or Civilian. face = his initials, used where there is no confirmed portrait. line = 8 words at most, for the list.
 // a letter: of = id of the person who wrote it. text: 60 words at most; quote: 45 at most, spelled as in the letter; after: one sentence.
 // sources: pages that were opened and read. pic (may be left out): { file, face, alt, credit }, in img/, under 60 KB; face = a small square of the head.
 // view: spot = [x, z] on the ground; camera for wide and tall screens; steps = [{ when: second of the scene, say: one sentence, draw: [shapes] }],

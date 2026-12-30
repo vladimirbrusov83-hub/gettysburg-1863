@@ -1,4 +1,4 @@
-// "Explore": the list of people, and the round markers that follow them over the field. Content is in explore-data.js.
+// "Explore": the list of people, and the round markers that follow them over the field. Made anew for every scene. Content is in the other explore-*.js files.
 'use strict';
 const xmake = (tag, cls, text) => {
   const e = document.createElement(tag);
@@ -7,16 +7,17 @@ const xmake = (tag, cls, text) => {
   return e;
 };
 function makeExplorePeople(o) {
-  // o: camera, clock (seconds of the charge), units, here (is the charge on the table), pick(entry, stay), zoom(place, metres)
+  // o: camera, clock (seconds of the scene), units, here (is the scene of the list on the table), pick(entry, stay), zoom(place, metres)
   const $ = id => document.getElementById(id),
-    PEOPLE = EXPLORE.filter(e => e.kind === 'person'),
     NEED = [78, 72], // markers closer than this on the screen, across and down, become one
     v = new THREE.Vector3(),
     q = {},
     marks = new Map(),
     items = new Map(),
     groups = [];
-  let units = null,
+  let ALL = [], // the entries of the scene, and the people among them
+    PEOPLE = [],
+    units = null,
     spots = new Map(),
     arrow = null,
     last = '';
@@ -26,11 +27,11 @@ function makeExplorePeople(o) {
   function placeOf(e0) {
     // where an entry is now: { x, y, z } on the ground, up = height of the marker, r = size of the ring of light. null: not on the field
     const e = personOf(e0);
-    if (e.spot) return { x: e.spot[0], y: groundY(...e.spot), z: e.spot[1], up: 5, r: 0 };
+    if (e.spot) return { x: e.spot[0], y: groundY(...e.spot), z: e.spot[1], up: e.kind === 'person' ? 3 : 5, r: e.kind === 'person' ? 4 : 0 };
     if (!o.here()) return null;
     if (units !== o.units()) {
       units = o.units();
-      spots = new Map(EXPLORE.map(k => [k, units.find(u => u.id === k.on)]));
+      spots = new Map(ALL.map(k => [k, units.find(u => u.id === k.on)]));
     }
     const u = spots.get(e),
       t = o.clock();
@@ -69,11 +70,13 @@ function makeExplorePeople(o) {
     return f;
   }
   function fill(to) {
-    // the list, in the order of explore-data.js
+    // the list, in the order of EXPLORE_KINDS
     for (const [kind, title] of EXPLORE_KINDS) {
-      const ul = xmake('ul');
+      const some = ALL.filter(e => e.kind === kind),
+        ul = xmake('ul');
+      if (!some.length) continue;
       to.append(xmake('h3', '', title), ul);
-      EXPLORE.filter(e => e.kind === kind).forEach(e => {
+      some.forEach(e => {
         const b = ul.appendChild(xmake('li')).appendChild(xmake('button')),
           w = xmake('span', 'xwords');
         w.append(xmake('b', '', e.name), xmake('span', 'xside', e.side), xmake('span', '', e.line));
@@ -83,7 +86,11 @@ function makeExplorePeople(o) {
       });
     }
   }
-  function build() {
+  function build(all) {
+    ALL = all;
+    PEOPLE = ALL.filter(e => e.kind === 'person');
+    units = null;
+    last = '';
     PEOPLE.forEach(e => {
       const b = xmake('button', 'xmark');
       b.append(face(e), xmake('span', 'xtag', e.side));
@@ -98,10 +105,19 @@ function makeExplorePeople(o) {
     $('xpins').appendChild(arrow);
   }
 
+  function clear() {
+    for (const b of [...marks.values(), ...groups, arrow]) if (b) b.remove();
+    marks.clear();
+    items.clear();
+    groups.length = 0;
+    arrow = null;
+    ALL = PEOPLE = [];
+  }
+
   // ---------- on the screen ----------
   const WALLS = ['.top', '.cap', '.clock', '.bar', '#bSound', '#bExplore', '#xpeople', '#xcard', '#xlist'];
   const walls = () => WALLS.map(k => document.querySelector(k).getBoundingClientRect()).filter(r => r.width);
-  const clear = (W, x, y, w, h) =>
+  const free = (W, x, y, w, h) =>
     x - w > 2 && y - h > 2 && x + w < innerWidth - 2 && y + h < innerHeight - 2 &&
     !W.some(r => x + w > r.left && x - w < r.right && y + h > r.top && y - h < r.bottom);
   function toScreen(p) {
@@ -133,7 +149,7 @@ function makeExplorePeople(o) {
     PEOPLE.forEach(e => {
       const p = here && !(chosen && chosen.kind === 'view') && (present(e) || e === who) && placeOf(e),
         s = p && toScreen(p),
-        ok = s && !s.back && clear(W, s.x, s.y - 32, 24, 34);
+        ok = s && !s.back && free(W, s.x, s.y - 32, 24, 34);
       if (e === who) mine = { s, ok };
       if (ok) sets.push({ all: [e], at: [p], x: s.x, y: s.y, own: e === who });
       else swap(marks.get(e), true);
@@ -183,7 +199,7 @@ function makeExplorePeople(o) {
       const c = middle(W),
         a = Math.atan2(mine.s.y - 32 - c.y, mine.s.x - c.x);
       let d = 0;
-      while (d < 3000 && clear(W, c.x + Math.cos(a) * (d + 6), c.y + Math.sin(a) * (d + 6), 25, 25)) d += 6;
+      while (d < 3000 && free(W, c.x + Math.cos(a) * (d + 6), c.y + Math.sin(a) * (d + 6), 25, 25)) d += 6;
       put(arrow, c.x + Math.cos(a) * d - 22, c.y + Math.sin(a) * d - 22);
       arrow.style.setProperty('--a', a.toFixed(3) + 'rad');
       arrow.setAttribute('aria-label', `${who.name} is out of view. Go back to him`);
@@ -191,10 +207,10 @@ function makeExplorePeople(o) {
     }
     swap(arrow, !lost);
     // the list: who is on the field at this moment
-    const now = EXPLORE.map(e => (e === chosen ? 2 : 0) + (e.kind !== 'person' || present(e) ? 1 : 0)).join('');
+    const now = ALL.map(e => (e === chosen ? 2 : 0) + (e.kind !== 'person' || present(e) ? 1 : 0)).join('');
     if (now === last || !items.size) return;
     last = now;
-    EXPLORE.forEach((e, i) => {
+    ALL.forEach((e, i) => {
       const b = items.get(e),
         away = !(now[i] & 1);
       b.classList.toggle('away', away);
@@ -202,8 +218,8 @@ function makeExplorePeople(o) {
       if (e.side) b.querySelector('.xside').textContent = e.side + (away ? ' · not on the field now' : '');
     });
   }
-  function middle(W = walls()) {
-    // the middle of what the card and the list leave free
+  function room(W = walls()) {
+    // what the card, the list and the controls leave free
     let l = 0,
       r = innerWidth,
       t = 0,
@@ -217,8 +233,11 @@ function makeExplorePeople(o) {
     }
     for (const c of W) if (c.top > innerHeight / 2 && c.width > innerWidth * 0.4) b = Math.min(b, c.top);
     for (const c of W) if (c.bottom < innerHeight * 0.3 && c.left < (l + r) / 2 && c.right > (l + r) / 2) t = Math.max(t, c.bottom);
+    return { l, r, t, b };
+  }
+  function middle(W) {
+    const { l, r, t, b } = room(W);
     return { x: (l + r) / 2, y: t + (b - t) * 0.5 };
   }
-  const hide = () => [...marks.values(), ...groups, arrow].forEach(b => b && swap(b, true));
-  return { build, fill, tick, walls, hide, face, placeOf, present, personOf, middle, items, marks, groups, arrow: () => arrow, again: () => (last = '') };
+  return { build, clear, fill, tick, walls, face, placeOf, present, personOf, room, middle, items, marks, groups, arrow: () => arrow };
 }

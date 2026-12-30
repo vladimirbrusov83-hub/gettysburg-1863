@@ -1,5 +1,7 @@
 // "Explore": the tactics view, step by step, and the order of the list. Format: top of explore-data.js, and:
-// a step may have names: [x, z, word] written on the field, and a camera of its own. red = attack, blue = Union, pale = ground.
+// a step may have names: [x, z, word] written on the field, and a camera of its own.
+// camera: { wide, tall } = fixed places; { turn } = found by itself so that every drawing fits, standing so many degrees
+// east of south. A drawing with through: true can be seen through trees and houses. red = attack, blue = Union, pale = ground.
 'use strict';
 EXPLORE.push(
   {
@@ -69,4 +71,5 @@ EXPLORE.push(
 );
 // the order of the list, and of Previous and Next
 const EXPLORE_KINDS = [['view', 'Tactics'], ['person', 'People'], ['letter', 'Letters'], ['fact', 'Facts'], ['place', 'Then and now']]; // prettier-ignore
+EXPLORE.forEach(e => (e.scene = e.scene || 'charge'));
 EXPLORE.sort((a, b) => EXPLORE_KINDS.findIndex(k => k[0] === a.kind) - EXPLORE_KINDS.findIndex(k => k[0] === b.kind));

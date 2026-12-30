@@ -35,7 +35,7 @@ function makeExploreTactics(o) {
       next.setAttribute('aria-disabled', step === e.steps.length - 1);
       o.seek(s.when);
       o.ground.wipe();
-      // earlier steps stay, fainter; a step seen from near by stands alone
+      // earlier steps stay, fainter; a step with a camera of its own stands alone
       e.steps.forEach((k, i) => (i === step || (i < step && !s.camera)) && k.draw.forEach(d => o.ground.draw(d, i < step)));
       names.splice(0).forEach(k => k.el.remove());
       for (const [x, z, word] of s.names || []) {
@@ -49,21 +49,24 @@ function makeExploreTactics(o) {
     turnTo(0);
   }
   function tick() {
-    // names follow their place; one that would lie under the card or over another name is left out
+    // names follow their place; one that would lie under the card or over another name moves aside a little, or is left out
     if (!names.length) return;
     const taken = o.walls();
     for (const n of names) {
       v.set(n.x, groundY(n.x, n.z) + 2, n.z).project(o.camera);
       const w = n.el.offsetWidth,
         h = n.el.offsetHeight,
-        x = ((v.x + 1) / 2) * innerWidth - w / 2,
-        y = ((1 - v.y) / 2) * innerHeight - h / 2,
-        ok =
+        X = ((v.x + 1) / 2) * innerWidth - w / 2,
+        Y = ((1 - v.y) / 2) * innerHeight - h / 2,
+        free = ([x, y]) =>
           v.z < 1 && x > 4 && y > 4 && x + w < innerWidth - 4 && y + h < innerHeight - 4 &&
-          !taken.some(r => x + w > r.left && x < r.right && y + h > r.top && y < r.bottom);
+          !taken.some(r => x + w > r.left && x < r.right && y + h > r.top && y < r.bottom),
+        // on its place, or else a little above, below or beside it
+        put = [[0, 0], [0, -h], [0, h], [-w / 2, 0], [w / 2, 0], [-w / 2, h], [w / 2, h], [0, -2 * h], [0, 2 * h]].map(([a, b]) => [X + a, Y + b]).find(free),
+        [x, y] = put || [X, Y];
       n.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-      n.el.style.visibility = ok ? 'visible' : 'hidden';
-      if (ok) taken.push({ left: x, right: x + w, top: y, bottom: y + h });
+      n.el.style.visibility = put ? 'visible' : 'hidden';
+      if (put) taken.push({ left: x, right: x + w, top: y, bottom: y + h });
     }
   }
   return { open, tick, wipe, names };

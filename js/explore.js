@@ -1,18 +1,19 @@
-// "Explore": the button, the list's comings and goings, the card and the camera. Content: explore-data.js; list and markers: explore-people.js;
+// "Explore": the button, the list's comings and goings, the card and the camera. Every scene has its own list.
+// Content: explore-data.js, -data2, -steps and explore-SCENE.js; list and markers: explore-people.js;
 // drawings on the ground: explore-ground.js; the tactics view: explore-tactics.js
 'use strict';
 function makeExplore(o) {
   // o: what main.js lends (camera, clock, buttons). Nothing here runs or draws until the button is pressed
   const $ = id => document.getElementById(id),
     make = xmake,
-    HOME = SCENES.find(s => s.id === 'charge'),
     btn = $('bExplore'),
     list = $('xlist'),
     again = $('xpeople'), // brings the list back
     card = $('xcard'),
     ground = makeExploreGround(o.scene);
   let on = false,
-    here = null, // is the charge on the table
+    here = null, // the scene whose list and markers are made
+    mine = [], // its entries
     wanted = false, // the viewer wants the list
     open = null, // the entry whose card is open
     before = null, // how the story stood before the first card opened
@@ -23,8 +24,8 @@ function makeExplore(o) {
   const people = makeExplorePeople({
     camera: o.camera,
     units: o.units,
-    clock: () => o.clock() - HOME.from,
-    here: () => o.sceneNow() === HOME,
+    clock: () => o.clock() - o.sceneNow().from,
+    here: () => o.sceneNow() === here,
     pick: show,
     zoom,
     back: () => goThere(open),
@@ -35,7 +36,7 @@ function makeExplore(o) {
     walls: people.walls,
     fly: goThere,
     seek: t => {
-      held = HOME.from + t;
+      held = here.from + t;
       o.seek(held);
     },
   });
@@ -51,19 +52,25 @@ function makeExplore(o) {
       layout();
       again.focus({ preventScroll: true });
     };
-    const h = make('h2', '', 'Pickett’s Charge'),
-      go = make('button', 'xgo', 'Go to Pickett’s Charge');
+    const h = make('h2', '', here.name);
     h.id = 'xlistname';
-    go.onclick = () => {
-      o.toScene(HOME);
-      if (compact()) wanted = false;
-      (wanted ? btn : again).focus({ preventScroll: true });
-      layout();
-      if (!wanted) again.focus({ preventScroll: true });
-    };
     head.append(h, x);
-    list.append(head, go);
+    list.append(head);
     people.fill(list);
+  }
+  function enter(s) {
+    // another scene is on the table: its own list and markers
+    if (here === s) return;
+    const keys = list.contains(document.activeElement);
+    people.clear();
+    list.textContent = '';
+    here = s;
+    if (!s) return;
+    mine = EXPLORE.filter(e => e.scene === s.id);
+    people.build(mine);
+    fillList();
+    list.scrollTop = 0;
+    if (keys) list.querySelector('.xclose').focus({ preventScroll: true }); // the keyboard keeps its place
   }
   function layout() {
     // what is showing: the list, the button that brings it back, the card. On a phone they lie over the controls, which then cannot be reached
@@ -76,13 +83,8 @@ function makeExplore(o) {
   function turnOn(want) {
     if (!want) hide(true);
     on = wanted = want;
-    here = null;
     btn.setAttribute('aria-pressed', on);
-    if (on && !people.items.size) {
-      fillList();
-      people.build();
-    }
-    if (!on) people.hide();
+    enter(on ? o.sceneNow() : null);
     o.menu(false);
     layout();
     tick();
@@ -141,9 +143,9 @@ function makeExplore(o) {
     if (e.pic) add('p', 'xsource', 'Picture: ' + e.pic.credit);
     for (const p of e.pair || []) add('p', 'xsource', `Photograph, ${p.when}: ${p.credit}`);
     const foot = card.appendChild(make('div', 'xfoot')),
-      n = EXPLORE.length;
+      n = mine.length;
     [['‹ Previous', -1], ['Next ›', 1]].forEach(([word, d]) => {
-      const to = EXPLORE[(EXPLORE.indexOf(e) + d + n) % n],
+      const to = mine[(mine.indexOf(e) + d + n) % n],
         b = add('button', '', word, foot);
       b.setAttribute('aria-label', `${d < 0 ? 'Previous' : 'Next'}: ${to.name}`);
       b.onclick = () => show(to);
@@ -171,6 +173,7 @@ function makeExplore(o) {
   function goThere(e) {
     const pos = new THREE.Vector3(),
       tgt = new THREE.Vector3();
+    if (e.camera && e.camera.turn !== undefined) return frame(e);
     if (e.camera) {
       const c = e.camera[o.tall() ? 'tall' : 'wide'];
       tgt.set(...c.tgt);
@@ -179,12 +182,42 @@ function makeExplore(o) {
       return fly(pos, tgt, true);
     }
     const p = people.placeOf(e);
-    stand(p, e.far ? e.far * (o.tall() ? 1.25 : 1) : p.r > 3 ? 42 : 31, e.from);
+    stand(p, e.far ? e.far * (o.tall() ? 1.25 : 1) : p.r > 3 ? 42 : 31, e.look || people.personOf(e).look);
   }
-  function stand(p, far, from = [0.66, 0.6, 0.5]) {
+  function frame(e) {
+    // a tactics view, or one step of it: as near as every drawing and name still fits into the free part of the screen
+    const steps = e.steps ? e.steps.filter(s => !s.camera) : [e],
+      at = steps.flatMap(s => [...s.draw.flatMap(d => d.area || d.line || d.arrow), ...s.names]),
+      P = at.map(([x, z]) => new THREE.Vector3(x, groundY(x, z) + 1, z)),
+      a = (e.camera.turn * PI) / 180,
+      up = o.tall() ? 1.05 : 0.68, // steepness
+      look = new THREE.Vector3(-Math.sin(a), -up / 0.72, -Math.cos(a)).normalize(),
+      right = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a)),
+      top = right.clone().cross(look),
+      k = Math.tan((o.camera.fov * PI) / 360),
+      { l, r, t, b } = people.room(),
+      mx = innerWidth < 700 ? 44 : 80,
+      low = sheet() ? Math.min(b, innerHeight * 0.44) : b,
+      // the free part as slopes of the view: left, right, bottom, top
+      sx = x => ((2 * x) / innerWidth - 1) * k * o.camera.aspect,
+      sy = y => (1 - (2 * (y + o.camera.view.offsetY)) / innerHeight) * k, // the page shows a lower part of a taller picture
+      span = (axis, s0, s1) => {
+        const lo = Math.max(...P.map(p => p.dot(axis) - s1 * p.dot(look))),
+          hi = Math.min(...P.map(p => p.dot(axis) - s0 * p.dot(look)));
+        return { depth: (hi - lo) / (s1 - s0), at: u => (lo + s1 * u + hi + s0 * u) / 2 };
+      },
+      X = span(right, sx(l + mx), sx(r - mx)),
+      Y = span(top, sy(low - 24), sy(Math.max(t, 70) + 24)),
+      u = Math.min(X.depth, Y.depth),
+      pos = right.multiplyScalar(X.at(u)).add(top.multiplyScalar(Y.at(u))).add(look.clone().multiplyScalar(u)),
+      mid = P.reduce((s, p) => s + p.y, 0) / P.length;
+    landing = performance.now() + 1900;
+    o.goTo({ pos, tgt: look.multiplyScalar((mid - pos.y) / look.y).add(pos) });
+  }
+  function stand(p, far, look = [0.66, 0.6, 0.5]) {
     // from the south-east and above, unless the entry says from where
     const tgt = new THREE.Vector3(p.x, p.y + 1.5, p.z),
-      pos = new THREE.Vector3(...from).normalize().multiplyScalar(far).add(tgt);
+      pos = new THREE.Vector3(...look).normalize().multiplyScalar(far).add(tgt);
     fly(pos, tgt);
   }
   function zoom(places) {
@@ -206,7 +239,8 @@ function makeExplore(o) {
     o.setPlay(false);
     ground.wipe();
     tactics.wipe();
-    if (stay !== true) o.seek(HOME.from + e.at);
+    if (stay !== true) o.seek(SCENES.find(s => s.id === e.scene).from + e.at);
+    enter(o.sceneNow());
     held = o.clock();
     open = e;
     if (compact()) wanted = false;
@@ -214,7 +248,7 @@ function makeExplore(o) {
     layout();
     const p = people.placeOf(e);
     if (p && p.r) ground.ring(p.x, p.z, p.r);
-    goThere(e);
+    goThere(e.steps && e.steps[0].camera ? e.steps[0] : e);
     h.focus({ preventScroll: true });
     tick();
   }
@@ -245,11 +279,7 @@ function makeExplore(o) {
     // once a frame, after the camera
     if (!on) return;
     if (open && (o.playing() || o.following() || Math.abs(o.clock() - held) > 0.01)) hide(false); // the viewer has moved the story on
-    const now = o.sceneNow() === HOME;
-    if (now !== here) {
-      here = now;
-      list.querySelector('.xgo').hidden = here;
-    }
+    enter(o.sceneNow());
     people.tick(open, performance.now() < landing);
     tactics.tick();
   }

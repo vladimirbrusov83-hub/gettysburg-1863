@@ -128,7 +128,24 @@ Photographs, all from Wikimedia Commons, public domain or CC0, cropped; the page
 - The older picture of the Leister house is cropped because dead horses lie in the yard. Its record gives no photographer and only "between 1861 and 1865".
 - The gatehouse of 1863 is credited to Brady, O'Sullivan or Gardner's team, depending on the source. The two pictures of the seminary and of the Leister house are not from the same spot.
 Left out:
-- Sergeant John Moseley's last letter: he was in the 4th Alabama, which was not in this charge, although the page found says so.
+- (Used later the same day at Little Round Top, see below.) Sergeant John Moseley's last letter: he was in the 4th Alabama, which was not in this charge, although the page found says so.
 - Jeremiah Gage's last letter (11th Mississippi): the archive's transcript did not open, and other copies differ in the first line.
 Disputed: the size of the 8th Ohio (160 to 209), total losses (the parts do not add up to 6,555), Haskell's account of the 71st and 72nd Pennsylvania.
 Artistic choices: arrows are sketches; Pettigrew, Sawyer and Haskell have no figures, their markers stand over regiments.
+
+## Explore: all eleven parts (30 December 2026)
+Pages opened and read for `js/explore-SCENE.js`; each card links its own. Overviews on Wikipedia: [first day](https://en.wikipedia.org/wiki/Battle_of_Gettysburg,_first_day), [second day](https://en.wikipedia.org/wiki/Battle_of_Gettysburg,_second_day), [Little Round Top](https://en.wikipedia.org/wiki/Little_Round_Top), [Culp's Hill](https://en.wikipedia.org/wiki/Culp%27s_Hill), [Cemetery Hill](https://en.wikipedia.org/wiki/Cemetery_Hill), [Retreat from Gettysburg](https://en.wikipedia.org/wiki/Retreat_from_Gettysburg), and the articles on the people shown.
+Letters and quoted words:
+- Buford's message, 1 July, 10:10: [Official Records, printed by Civil War Notebook](https://civilwarnotebook.blogspot.com/2014/06/brigadier-general-john-buford-to-major.html).
+- Dawes to Mary Gates, 4 July: [his book of 1890](https://archive.org/details/servsixthwiscon00dawerich). His note of 2 July names the wrong major, so it is not used.
+- Humiston, 9 May 1863: [Civil Discourse](https://civildiscourse-historyblog.com/blog/2015/1/29/the-power-of-a-picture-the-burial-of-amos-humiston), in his own spelling; Military Images prints it with modern spelling. His story: [Park Service](https://www.nps.gov/gett/learn/historyculture/wills-house-virtual-identity-philinda-and-amos-humiston.htm).
+- Kerrison to his sister, 7 July: [American Battlefield Trust](https://www.battlefields.org/learn/primary-sources/gettysburg-we-fought-desperate-battle).
+- Moseley to his mother, 4 July: [Spotsylvania Memory, from the Library of Virginia](https://spotsylvaniamemory.blogspot.com/2016/11/to-hear-shout-of-victory-before-i-die.html).
+- Avery's note: [North Carolina state department](https://www.dncr.nc.gov/blog/2016/07/03/ie-averys-words-his-father-letter-dead). Mudge's words: [Stone Sentinels](https://gettysburg.stonesentinels.com/union-monuments/massachusetts/2nd-massachusetts/).
+- Alexander's note: [Wikipedia, Pickett's Charge](https://en.wikipedia.org/wiki/Pickett%27s_Charge). Cornelia Hancock: [Park Service](https://www.nps.gov/gett/learn/historyculture/wills-house-virtual-identity-cornelia-hancock.htm).
+- Oates's losses: [his report](https://www.nps.gov/gett/learn/historyculture/official-report-of-colonel-william-c-oates.htm). Black families: [Park Service](https://www.nps.gov/articles/000/african-americans-gettysburg.htm), [American Battlefield Trust](https://www.battlefields.org/learn/articles/african-americans-gettysburg). Culp: [National Archives](https://www.archives.gov/publications/prologue/2013/spring/brother-vs-brother), [Encyclopedia Virginia](https://encyclopediavirginia.org/entries/culps-hill-and-wesley-culp-1839-1863/).
+Disputed, and said so on the card:
+- Moseley's page says he was hit on 3 July in Pickett's Charge; his regiment fought at Little Round Top on 2 July, and the letter names no day or place.
+- Where and when Wesley Culp died. Who fired the first shot. Whether Heth came for shoes. Who shot Reynolds. Whose idea the bayonet charge was. The exact words of Avery and Mudge.
+Left out: Bayard Wilkeson (only second-hand pages opened, and the story of his leg is doubted); letters for the afternoon of 1 July and for Culp's Hill (none found that could be checked); Gordon saving Barlow, except as a doubted story.
+Artistic choices: people without a figure have a marker and a ring at a likely place, and the card says so. Arrows and shaded areas are sketches.

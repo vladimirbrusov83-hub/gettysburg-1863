@@ -59,6 +59,13 @@ function makeExploreGround(scene) {
         opacity: (s.color === 'pale' ? 0.7 : 0.86) * (old ? 0.4 : 1), side: THREE.DoubleSide, depthWrite: false, fog: false,
       }), // prettier-ignore
     );
+    if (s.through) {
+      // under trees or behind houses it shines through, fainter
+      const g2 = m.material.clone();
+      g2.opacity *= 0.5;
+      g2.depthFunc = THREE.GreaterDepth;
+      m.add(new THREE.Mesh(g, g2)).children[0].renderOrder = m.renderOrder + 100;
+    }
     add(m, drawn);
   }
   function ring(x, z, r) {
@@ -95,6 +102,7 @@ function makeExploreGround(scene) {
       scene.remove(m);
       m.geometry.dispose();
       m.material.dispose();
+      m.children.forEach(k => k.material.dispose());
     });
   }
   return { draw, ring, wipe, drawn, halo };

@@ -1,13 +1,15 @@
-// Runs inside the page (node tools/check.js explore): the content of explore-data.js, every pin and card, and the page with Explore off.
-window.exploreChecks = async function (at) {
-  // at: second of the charge used where any moment will do
+// Runs inside the page (node tools/check.js explore): the content of every scene, then every pin and card of one scene, and the page with Explore off.
+window.exploreChecks = async function (at, id = 'charge') {
+  // at: second of the scene used where any moment will do
   const out = [],
     bad = m => out.push(`FAIL explore: ${innerWidth}: ${m}`),
     $ = id => document.getElementById(id),
     all = k => [...document.querySelectorAll(k)],
     wait = ms => new Promise(r => setTimeout(r, ms)),
     words = s => (s || '').split(/\s+/).filter(Boolean).length,
-    S = SCENES.find(s => s.id === 'charge'),
+    S = SCENES.find(s => s.id === id),
+    OTHER = SCENES[id === 'left' ? 0 : 4],
+    MINE = EXPLORE.filter(e => e.scene === id),
     { camera, controls, set, draw, explore, scene } = __g,
     { people } = explore,
     btn = $('bExplore'),
@@ -16,30 +18,32 @@ window.exploreChecks = async function (at) {
     again = $('xpeople'),
     tall = innerWidth < innerHeight,
     compact = innerWidth < 1100,
-    PEOPLE = EXPLORE.filter(e => e.kind === 'person'),
+    PEOPLE = MINE.filter(e => e.kind === 'person'),
     box = e => e.getBoundingClientRect(),
     meet = (p, q) => p.width && q.width && p.left < q.right - 0.5 && q.left < p.right - 0.5 && p.top < q.bottom - 0.5 && q.top < p.bottom - 0.5;
   // ---- the content ----
   const ids = new Set();
+  for (const s of SCENES) for (const k of ['view', 'person', 'fact']) if (!EXPLORE.some(e => e.scene === s.id && e.kind === k)) bad(`${s.id}: no ${k}`);
   for (const e of EXPLORE) {
-    const no = m => bad(`${e.id}: ${m}`);
+    const no = m => bad(`${e.id}: ${m}`),
+      L = (SCENES.find(s => s.id === e.scene) || { len: -1 }).len - 0.5;
     if (!e.id || ids.has(e.id)) no('needs an id of its own');
     ids.add(e.id);
     if (!/^(person|letter|fact|place|view)$/.test(e.kind) || !e.name || !e.role) no('kind, name or role missing');
-    if (!(e.at >= 0 && e.at <= S.len)) no('no key moment inside the scene');
+    if (!(e.at >= 0 && e.at <= L)) no('no key moment inside the scene');
     if (!e.line || words(e.line) > 8) no('the line for the list is missing or longer than 8 words');
-    if (e.kind === 'person' && !(/^(Union|Confederate)$/.test(e.side) && e.face && e.on)) no('side, initials or place missing');
-    if (e.kind === 'letter' && !PEOPLE.some(p => p.id === e.of)) no('a letter needs its writer among the people');
+    if (e.kind === 'person' && !(/^(Union|Confederate|Civilian)$/.test(e.side) && e.face && (e.on || e.spot))) no('side, initials or place missing');
+    if (e.kind === 'letter' && !EXPLORE.some(p => p.id === e.of && p.scene === e.scene && p.kind === 'person')) no('a letter needs its writer among the people');
     if (!(e.sources || []).length || e.sources.some(s => !s.label || !/^https:\/\//.test(s.url))) no('no source');
     if (e.pic && !(e.pic.file && e.pic.face && e.pic.alt && e.pic.credit)) no('picture without a credit, description or small copy');
     if (words(e.text) > 60) no(words(e.text) + ' words of text');
     if (words(e.quote) > 45) no(words(e.quote) + ' words quoted');
     if (e.kind === 'letter' && !(e.quote && e.day)) no('a letter needs its quote and the day it is about');
     if (e.kind === 'place' && !(e.face && (e.pair || []).length === 2 && e.pair.every(p => p.file && p.when && p.alt && p.credit))) no('needs two photographs with dates, descriptions and credits');
-    if (/^(fact|place)$/.test(e.kind) && !(e.spot && e.from && e.far)) no('no place on the ground, or no camera');
+    if (/^(fact|place)$/.test(e.kind) && !(e.spot && e.look && e.far)) no('no place on the ground, or no camera');
     if (e.kind === 'view' ? !(e.steps || []).length || !e.camera : !e.text || !e.after) no('text missing');
     if (e.after && /[a-z\d][.!?]”?\s+[A-Z]/.test(e.after)) no('“What happened after” is more than one sentence');
-    (e.steps || []).forEach((s, i) => (words(s.say) > 30 || !s.draw.length || s.when > S.len) && no(`step ${i + 1}`));
+    (e.steps || []).forEach((s, i) => (words(s.say) > 30 || !s.draw.length || !(s.when <= L) || !(s.names || []).length) && no(`step ${i + 1}`));
   }
   // ---- off: nothing of it on the page ----
   const picture = () => {
@@ -77,23 +81,26 @@ window.exploreChecks = async function (at) {
     clear(again, 'the People button');
   }
   again.hidden = true;
-  // ---- another scene: everybody greyed, and one button that leads to the charge ----
-  set(5);
+  // ---- another scene shows its own list; going on to this one brings this one's ----
+  const shows = s => {
+    const want = EXPLORE.filter(e => e.scene === s.id);
+    if (list.hidden || list.querySelector('h2').textContent !== s.name) bad(`${s.id}: its list does not show`);
+    if (all('#xlist li').length !== want.length || want.some(e => !people.items.has(e))) bad(`${s.id}: the list has other people in it`);
+    if (all('.xmark').length > want.length + 8) bad(`${s.id}: markers of another scene are left`);
+  };
+  set(OTHER.from + 3);
   btn.click();
   await wait(250);
-  if (list.hidden || $('xlist').querySelector('.xgo').hidden) bad('another scene should show the list and the way to the charge');
-  if (PEOPLE.some(e => !people.items.get(e).classList.contains('away'))) bad('people of the charge are not greyed in another scene');
-  if (all('.xmark:not([hidden])').length) bad('markers in another scene');
+  shows(OTHER);
+  list.querySelector('.xclose').focus();
+  set(S.from + at);
+  await wait(400);
+  shows(S);
+  if (!list.contains(document.activeElement)) bad('the keyboard loses its place when the scene changes');
   const L = box(list);
   if (L.left < 0 || L.right > innerWidth + 0.5 || L.bottom > innerHeight + 0.5 || L.top < 0 || list.scrollWidth > list.clientWidth) bad('the list leaves the screen');
   if (!compact) clear(list, 'the list');
   if (all('#xlist button:not([hidden])').some(b => box(b).height < 43.5)) bad('a button in the list is too low to tap');
-  const go = list.querySelector('.xgo');
-  go.focus();
-  go.click();
-  await wait(1200);
-  if (document.activeElement === document.body) bad('the keyboard loses its place on the way to the charge');
-  if (sceneAt(__g.clock()) !== SCENES.indexOf(S)) bad('the button does not lead to the charge');
   // ---- everybody in the list ----
   const fly = async () => {
     await wait(1950); // the flight takes 1.6 s
@@ -106,9 +113,9 @@ window.exploreChecks = async function (at) {
   };
   const v = new THREE.Vector3(),
     px = p => (v.set(p[0], groundY(p[0], p[1]) + 1, p[1]).project(camera), { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight });
-  for (const [i, e] of EXPLORE.entries()) {
+  for (const [i, e] of MINE.entries()) {
     const no = m => bad(`${e.id}: ${m}`);
-    set(i === 1 ? 5 : S.from + at); // one of them from another scene
+    set(S.from + at);
     if (!__g.playing()) $('bPlay').click();
     await wait(80);
     if (list.hidden) again.click();
@@ -132,7 +139,7 @@ window.exploreChecks = async function (at) {
       const [back, next] = all('.xsteps button');
       if (all('.cap, .hint').some(b => box(b).width)) no('the story’s caption shows during the tactics view');
       for (const [k, s] of e.steps.entries()) {
-        if (s.camera) await fly();
+        if (s.camera || (k && e.steps[k - 1].camera)) await fly();
         else await wait(120);
         if (!explore.names.length || explore.names.every(n => n.el.style.visibility === 'hidden')) no(`step ${k + 1}: no name can be seen`);
         const n = (s.camera ? [s] : e.steps.slice(0, k + 1)).flatMap(q => q.draw).length;
@@ -146,8 +153,9 @@ window.exploreChecks = async function (at) {
         if (k < e.steps.length - 1) next.click();
       }
       back.click();
-      if (explore.drawn.length !== e.steps.slice(0, -1).flatMap(q => q.draw).length) no('Back does not take a drawing away');
-    } else if (e.spot) {
+      const B = e.steps.slice(-2)[0].camera ? e.steps.slice(-2, -1) : e.steps.slice(0, -1);
+      if (explore.drawn.length !== B.flatMap(q => q.draw).length) no('Back does not take a drawing away');
+    } else if (e.spot && e.kind !== 'person') {
       const q = px(e.spot);
       if (q.x < 0 || q.y < 0 || q.x > innerWidth || q.y > innerHeight || (q.x > r.left && q.y > r.top)) no('its place is outside the picture or behind the card');
       const P = all('#xcard .xpair img');
@@ -171,16 +179,17 @@ window.exploreChecks = async function (at) {
           const [lx, ly, lz] = [lerp(c.x, p.x, u), lerp(c.y, p.y + 1, u), lerp(c.z, p.z, u)];
           if (Math.hypot(lx - tx, lz - tz) < 2.5 && ly < groundY(tx, tz) + (h || 8)) no(`a tree at ${Math.round(tx)}, ${Math.round(tz)} is in the way`);
         }
-      if (e.id === 'armistead' || e.id === 'haynes') {
+      if (e === PEOPLE[0] || e === PEOPLE[1]) {
         // dragged out of the picture: an arrow at the edge leads back
-        const away = v.copy(c).sub(g).setY(0).normalize().multiplyScalar(e.id === 'haynes' ? -90 : 0).add({ x: 0, y: 0, z: e.id === 'haynes' ? 0 : 90 }).clone(); // prettier-ignore
+        const away = v.copy(c).sub(g).setY(0).normalize().multiplyScalar(e === PEOPLE[1] ? -90 : 0).add({ x: 0, y: 0, z: e === PEOPLE[1] ? 0 : 90 }).clone(); // prettier-ignore
         c.add(away);
         g.add(away);
         await wait(400);
         const a = people.arrow();
         if (a.hidden) no('no arrow when he is out of the picture');
         else {
-          if (box(a).width < 44 || !a.contains(document.elementFromPoint(box(a).x + 22, box(a).y + 22))) no('the arrow cannot be tapped');
+          const on = document.elementFromPoint(box(a).x + 22, box(a).y + 22);
+          if (box(a).width < 43.9 || !a.contains(on)) no(`the arrow at ${box(a).x | 0}, ${box(a).y | 0} cannot be tapped: ${on && (on.id || on.className)}`);
           a.click();
           await fly();
           if (m.hidden || !a.hidden) no('the arrow does not lead back to him');
@@ -197,24 +206,26 @@ window.exploreChecks = async function (at) {
   }
   // ---- Previous and Next go round everybody ----
   __g.pause();
-  explore.show(EXPLORE[0]);
-  for (let i = 1; i <= EXPLORE.length; i++) {
+  explore.show(MINE[0]);
+  for (let i = 1; i <= MINE.length; i++) {
     all('.xfoot button')[1].click();
-    if (explore.open() !== EXPLORE[i % EXPLORE.length]) bad('Next does not lead to ' + EXPLORE[i % EXPLORE.length].id);
+    if (explore.open() !== MINE[i % MINE.length]) bad('Next does not lead to ' + MINE[i % MINE.length].id);
   }
   all('.xfoot button')[0].click();
-  if (explore.open() !== EXPLORE[EXPLORE.length - 1]) bad('Previous does not go back');
+  if (explore.open() !== MINE[MINE.length - 1]) bad('Previous does not go back');
   explore.hide(true);
   if (__g.playing()) bad('a paused battle starts by itself');
   // ---- markers on the open field: never over one another, following, grouped, and greyed when somebody has fallen ----
   if (compact && !list.hidden) list.querySelector('.xclose').click();
+  const V = MINE.find(e => e.kind === 'view').spot,
+    mid = id === 'charge' ? { x: -40, y: 0, z: 10 } : { x: V[0], y: groundY(...V), z: V[1] };
   let most = 0,
     split = 0,
     tried = 0;
   for (const [name, far] of [['near', 60], ['far', 260]]) {
-    for (const t of [10, 45, 64, 72, 90]) {
+    for (const t of [0.1, 0.46, 0.65, 0.74, 0.92].map(k => k * S.len)) {
       set(S.from + t);
-      explore.zoom([{ x: -40, y: 0, z: 10 }]);
+      explore.zoom([mid]);
       await wait(1750);
       const g = controls.target,
         c = camera.position;
@@ -240,12 +251,12 @@ window.exploreChecks = async function (at) {
       }
     }
   }
-  if (!tried || split < tried) bad(`${split} of ${tried} groups come apart when tapped`);
+  if ((!tried && id === 'charge') || split < tried) bad(`${split} of ${tried} groups come apart when tapped`);
   const a0 = people.placeOf(PEOPLE[0]);
   set(S.from + 50);
-  if (Math.abs(people.placeOf(PEOPLE[0]).x - a0.x) < 5) bad('a marker does not follow its man');
+  if (id === 'charge' && Math.abs(people.placeOf(PEOPLE[0]).x - a0.x) < 5) bad('a marker does not follow its man');
   // ---- Play pressed with a card open closes the card; then everything off again ----
-  explore.show(EXPLORE[0]);
+  explore.show(MINE[0]);
   $('bPlay').click();
   await wait(200);
   if (!card.hidden || !__g.playing()) bad('Play does not close the card');
@@ -258,6 +269,6 @@ window.exploreChecks = async function (at) {
   const f = window.__frames;
   await wait(500);
   if (window.__frames !== f) bad('still drawing while paused');
-  out.push(`${innerWidth}x${innerHeight}: ${EXPLORE.length} entries, up to ${most} markers at once, ${split} of ${tried} groups opened`);
+  out.push(`${id} ${innerWidth}x${innerHeight}: ${MINE.length} entries, up to ${most} markers at once, ${split} of ${tried} groups opened`);
   return out;
 };

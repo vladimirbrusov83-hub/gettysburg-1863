@@ -311,9 +311,9 @@ async function main() {
         console.log(`taken.js: ${text.length} bytes${was === text ? ', unchanged' : ''}`);
       }
     } else if (mode === 'explore') {
-      // node tools/check.js explore [laptop|phone|tiny|side|low] [second of the charge]: content, pins, cards, and the page with Explore off
+      // node tools/check.js explore [laptop|phone|tiny|side|low] [second] [SCENE, charge if left out]: content, pins, cards, and the page with Explore off
       const size = a || 'laptop',
-        want = ['explore-data.js', 'explore-data2.js'].flatMap(f => fs.readFileSync(path.join(root, 'js', f), 'utf8').match(/img\/[\w.-]+/g) || []);
+        want = fs.readdirSync(path.join(root, 'js')).filter(f => /^explore-/.test(f)).flatMap(f => fs.readFileSync(path.join(root, 'js', f), 'utf8').match(/img\/[\w.-]+/g) || []);
       for (const f of want.filter(f => f !== 'img/')) {
         const at = path.join(root, f);
         if (!fs.existsSync(at) || fs.statSync(at).size > 60000) console.log(`FAIL explore: ${f} is missing or over 60 KB`, ++bad);
@@ -321,15 +321,15 @@ async function main() {
       await load(size, '?fixed&t=0');
       await run(fs.readFileSync(path.join(__dirname, 'explore_checks.js'), 'utf8'));
       report();
-      for (const l of (await run(`exploreChecks(${+b || 62})`)) || ['FAIL no answer']) {
+      for (const l of (await run(`exploreChecks(${+b || 62}, '${c || 'charge'}')`)) || ['FAIL no answer']) {
         if (l.startsWith('FAIL')) bad++;
         console.log(l);
       }
     } else if (mode === 'card') {
-      // node tools/check.js card NAME ID[:STEP] [phone|side]: a picture of one open card, into tools/shots/
+      // node tools/check.js card NAME ID[:STEP] [phone|side]: a picture of one open card, into tools/shots/ (ID list:SCENE = the list)
       const [who, n] = b.split(':');
       await load(c || 'laptop', '?fixed&t=0');
-      await run(`__g.set(SCENES.find(s => s.id === 'charge').from + 62); document.getElementById('bExplore').click()`);
+      await run(`(() => { const s = SCENES.find(s => s.id === '${who === 'list' ? n || 'charge' : ''}') || SCENES.find(s => s.id === EXPLORE.find(e => e.id === '${who}').scene); __g.set(s.from + s.len * 0.6); document.getElementById('bExplore').click(); })()`);
       await wait(1500);
       if (who !== 'list')
         await run(`__g.explore.show(EXPLORE.find(e => e.id === '${who}')); for (let i = 1; i < ${+n || 1}; i++) document.querySelectorAll('.xsteps button')[1].click()`);
@@ -393,8 +393,8 @@ async function main() {
       const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 86 });
       fs.writeFileSync(path.join(root, 'share.jpg'), Buffer.from(r.data, 'base64'));
     } else if (mode === 'ask') {
-      // node tools/check.js ask "EXPRESSION": anything the page can answer, for finding faults
-      await load('laptop', '?fixed&t=0');
+      // node tools/check.js ask "EXPRESSION" [phone]: anything the page can answer, for finding faults
+      await load(b || 'laptop', '?fixed&t=0');
       report();
       console.log(JSON.stringify(await run(a)));
     } else if (mode === 'pace') {
