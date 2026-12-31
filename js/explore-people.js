@@ -65,7 +65,7 @@ function makeExplorePeople(o) {
   function fill(to) {
     // the list, in the order of EXPLORE_KINDS
     for (const [kind, title] of EXPLORE_KINDS) {
-      const some = ALL.filter(e => e.kind === kind),
+      const some = ALL.filter(e => headingOf(e) === kind),
         ul = xmake('ul');
       if (!some.length) continue;
       to.append(xmake('h3', '', title), ul);

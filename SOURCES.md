@@ -161,3 +161,12 @@ People and numbers in `js/explore-more1.js` to `-more3.js`: the Wikipedia articl
 - Numbers disagree between books; the cards round them and say where they are estimates. The Confederate total for Little Round Top is left out because its parts do not add up. Wilcox's 1,800 men are his strength at the start of the day.
 - Said to have been said: Pickett's "General, I have no division", Cross's last words. Where Pickett was during the charge is not known for certain.
 Artistic choices: most of the new people have no figure, and the card says so. Markers of photographs stand near the place, not on the photographer's exact spot. Camp Letterman lay outside the model. The charge of the 1st Minnesota is drawn as an arrow only.
+
+## Explore: more period photographs (31 December 2026)
+`js/explore-photos.js`: 15 photographs from the Library of Congress, the National Archives and International News Service (1913), found through Wikimedia Commons, where all are marked public domain; every card links its page. Made grey, cropped and made smaller. None shows the dead:
+- The Trostle house is cropped, because dead horses lie in the yard. Not used: the pictures from the Rose farm, the Wheatfield, the "Slaughter pen" and Devil's Den, which show the dead.
+- The road into the town (LC-USZ62-117886) is dated July 1863 in its record; the card with the print was sold between 1868 and 1880. The view from the northwest is dated 1863 there after a catalogue of Gardner's gallery.
+- Burns's house: "Burns seated in doorway" is the Library's title. Wikipedia has his street and the end of the house.
+- The text rests on the Wikipedia article linked on each card. Lincoln is not pointed out in the crowd, because people still argue about which figure he is.
+- No free photograph of the guns at Gettysburg was found; the bombardment has the cemetery gate, where Howard's guns stood.
+Artistic choices: markers stand near the place, not on the photographer's exact spot.
