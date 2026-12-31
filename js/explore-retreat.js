@@ -61,12 +61,12 @@
       sources: [DAY1, xwiki('Oliver Otis Howard', 'Oliver_Otis_Howard')],
     },
     {
-      id: 'humiston', kind: 'person', at: 5, on: '154ny', over: true, side: 'Union', face: 'AH',
+      id: 'humiston', kind: 'person', man: true, at: 5, on: '154ny', over: true, side: 'Union', face: 'AH',
       line: 'Known only by his children’s picture',
       name: 'Sergeant Amos Humiston', role: '154th New York; a father of three',
       text: 'He was killed near the brickyard. Nobody knew his name, but he was holding a picture of three small children. ' +
         'Newspapers described it, and months later his wife, Philinda, read about it at home.',
-      note: 'The marker stands over his regiment.',
+      note: 'His exact place in the regiment is not known.',
       after: 'The story led to a home for soldiers’ orphans in Gettysburg, and his wife and children lived there for a short time.',
       sources: [HUMISTON, xwiki('Amos Humiston', 'Amos_Humiston')],
     },
@@ -80,12 +80,12 @@
       sources: [DAY1, xwiki('Oliver Otis Howard', 'Oliver_Otis_Howard')],
     },
     {
-      id: 'schimmelfennig', kind: 'person', at: 9, spot: [98, -300], side: 'Union', face: 'AS',
+      id: 'schimmelfennig', kind: 'person', at: 9, spot: [98, -300], look: [0.12, 1.2, 0.3], side: 'Union', face: 'AS',
       line: 'A general who hid for three days',
       name: 'General Alexander Schimmelfennig', role: 'Led a brigade of the Eleventh Corps; born in Prussia',
       text: 'The streets were full of enemies. He hid first in a drain under Baltimore Street and then in a shed behind the house of the ' +
         'Garlach family, and stayed there until the battle was over.',
-      note: 'The model has no figure of him, and the marker does not show the exact house.',
+      note: 'The place does not show the exact house.',
       after: 'He came back to his men unhurt, and a marker stands outside the house today.',
       sources: [{ label: 'Wikipedia: Alexander Schimmelfennig', url: 'https://en.wikipedia.org/wiki/Alexander_Schimmelfennig' }],
     },

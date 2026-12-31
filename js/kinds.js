@@ -141,7 +141,7 @@ function farBody(k) {
   const b = new Body(),
     cs = k.startsWith('cs') && !/Gun|Ram|Rider/.test(k);
   b.box('torso', 1.2, 2.2, 0.66, 0, 0.7, 0, 'coat').box('neck', 1, 1, 1, 0, 0.5, 0, 'skin');
-  if (/csHat|csOff|csFlag|csGun|csRam|csRider|usIron|usGen/.test(k))
+  if (/csHat|csOff|csFlag|csGun|csRam|csRider|csFoot|usIron|usGen|civBurns|civBiggs/.test(k))
     b.box('neck', 1.8, 0.1, 1.8, 0, 1.03, 0, 'hat').box('neck', 1.05, 0.5, 1.05, 0, 1.28, 0, 'hat');
   else b.box('neck', 1.08, 0.55, 1.2, 0, 1.25, 0.1, 'hat');
   for (const s of ['L', 'R']) {
@@ -150,9 +150,10 @@ function farBody(k) {
     b.box(s + 'h', 0.6, 1.55, 0.64, 0, -0.7, 0, 'legs');
     b.box(s + 'k', 0.54, 1.5, 0.6, 0, -0.7, 0.03, 'legs*.7');
   }
+  if (/civNurse|civGirl/.test(k)) b.cyl('body', 0.62, 1.2, 2.5, 6, 0, -1.2, 0, 'coat');
   if (cs) b.box('torso', 0.34, 1.8, 0.9, 0, 0.95, 0, 'shield', 0, 0, 0, -0.7);
   if (k === 'onFoot') b.box('right', 0.16, 2.6, 0.18, 0, 0.2, 0, 0x6a5038);
-  if (/^(us|csHat|csCap|usIron)$/.test(k)) b.box('right', 0.16, 5.6, 0.18, 0, 1.4, 0, 0x6a5038);
+  if (/^(us|csHat|csCap|usIron|civBurns)$/.test(k)) b.box('right', 0.16, 5.6, 0.18, 0, 1.4, 0, 0x6a5038);
   if (k === 'usReg') cloth(pole(b, 9.6), 5.0, 4.6, 10, 8, 7.3, regimental);
   if (k === 'usNat') cloth(pole(b, 9.6), 5.4, 4.6, 24, 13, 7.3, stars);
   if (k === 'usIrish') cloth(pole(b, 9.6), 5.0, 4.6, 8, 8, 7.3, irish);
@@ -169,5 +170,5 @@ const GREY = {
   skin: SKINS,
 };
 const IRON = Object.assign({}, BLUE, { hat: [0x17161a, 0x1d1c20] }); // the Iron Brigade's black hats
-const wearOf = k => (KIND[k].beast ? HORSE_WEAR : k === 'usIron' || k === 'usGen' ? IRON : k.startsWith('cs') ? GREY : BLUE),
+const wearOf = k => CIVIL[k] || (KIND[k].beast ? HORSE_WEAR : k === 'usIron' || k === 'usGen' ? IRON : k.startsWith('cs') ? GREY : BLUE),
   SLOTS = ['coat', 'legs', 'hat', 'shield', 'skin'];

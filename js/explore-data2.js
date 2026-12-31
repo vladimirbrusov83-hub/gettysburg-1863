@@ -18,7 +18,7 @@ EXPLORE.push(
     name: 'General Johnston Pettigrew', role: 'Led a division on the left of the attack',
     text: 'The attack carries Pickett’s name, but Pettigrew’s men crossed the same field on his left. Many of them had already fought ' +
       'hard on 1 July. They came under fire from the front and from their open left side. About 2,700 were lost.',
-    note: 'The model has no figure of him; the marker stands over a regiment of his own brigade.',
+    note: 'He is shown with a regiment of his own brigade; his exact place is not known.',
     after: 'He was hit in the hand here, and was mortally wounded days later in a small fight on the retreat to Virginia.',
     sources: [CHARGE_WIKI, CHARGE_ABT],
   },
@@ -28,7 +28,7 @@ EXPLORE.push(
     name: 'Lt. Colonel Franklin Sawyer', role: 'Commanded the 8th Ohio Infantry',
     text: 'His regiment had been out in front of the Union line since the day before. When the attack came past, he did not pull ' +
       'back. His men fired into its left side, and a Virginia brigade there broke and ran.',
-    note: 'The model has no figure of him; the marker stands over his regiment.',
+    note: 'His exact place in the line is not known.',
     after: 'His report counted 101 men killed, wounded or missing, nearly half of the 209 he had brought to Gettysburg.',
     sources: [OHIO_ABT, CHARGE_WIKI],
   },
@@ -38,7 +38,7 @@ EXPLORE.push(
     name: 'Lieutenant Frank Haskell', role: 'Aide to General John Gibbon, Second Corps',
     text: 'When part of the line at the Angle fell back, he rode in among the men and helped to turn them round. Then he rode off to ' +
       'bring other regiments to the gap. General Gibbon later gave him much of the credit.',
-    note: 'The model has no figure of him; the marker stands over the 72nd Pennsylvania. Veterans of that brigade disputed his account of them.',
+    note: 'He is shown with the 72nd Pennsylvania. Veterans of that brigade disputed his account of them.',
     after: 'He became a colonel in 1864 and was killed at Cold Harbor on 3 June that year.',
     sources: [
       HASKELL,

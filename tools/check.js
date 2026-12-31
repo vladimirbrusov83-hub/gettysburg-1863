@@ -343,6 +343,19 @@ async function main() {
       report();
       const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
       fs.writeFileSync(path.join(__dirname, 'shots', a + '.jpg'), Buffer.from(r.data, 'base64'));
+    } else if (mode === 'people') {
+      // node tools/check.js people SCENE [phone]: everybody of a scene, the part of the screen above the card, into tools/shots/who-SCENE-NAME.jpg
+      await load(b || 'phone', '?fixed&t=0');
+      await run(`__g.pause(); __g.set(SCENES.find(s => s.id === '${a}').from + 1); document.getElementById('bExplore').click()`);
+      for (const who of await run(`EXPLORE.filter(e => e.kind === 'person' && e.scene === '${a}').map(e => e.id)`)) {
+        await run(`__g.explore.show(EXPLORE.find(e => e.id === '${who}'))`);
+        await wait(2600);
+        const [w, h] = SIZE[b || 'phone'],
+          clip = { x: 0, y: 0, width: w, height: w < h ? h * 0.46 : h, scale: w < h ? 0.4 : 0.6 };
+        const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85, clip });
+        fs.writeFileSync(path.join(__dirname, 'shots', `who-${a}-${who}.jpg`), Buffer.from(r.data, 'base64'));
+      }
+      report();
     } else if (mode === 'flights') {
       // node tools/check.js flights: the camera between shots and scenes, wide and tall
       await load('laptop', '?fixed&t=0');

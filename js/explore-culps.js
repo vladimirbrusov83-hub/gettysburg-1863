@@ -65,7 +65,7 @@
         url: 'https://gettysburg.stonesentinels.com/union-monuments/massachusetts/2nd-massachusetts/' }],
     },
     {
-      id: 'culp', kind: 'person', at: 2, spot: [372, -118], side: 'Confederate', face: 'WC',
+      id: 'culp', kind: 'person', as: 'csFoot', at: 2, spot: [372, -118], side: 'Confederate', face: 'WC',
       line: 'Came home in the other army',
       name: 'Private Wesley Culp', role: '2nd Virginia; born in Gettysburg',
       text: 'He had moved to Virginia for work before the war and stayed. A relative owned Culp’s Hill, and he had played there as a boy. His ' +

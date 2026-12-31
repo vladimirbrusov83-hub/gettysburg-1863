@@ -20,6 +20,7 @@ function makeExplorePeople(o) {
     PEOPLE = [],
     units = null,
     spots = new Map(),
+    men = new Map(), // id of a person -> his figure
     arrow = null,
     last = '';
   const personOf = e => (e.of ? EXPLORE.find(p => p.id === e.of) : e);
@@ -29,30 +30,20 @@ function makeExplorePeople(o) {
   function placeOf(e0) {
     // where an entry is now: { x, y, z } on the ground, up = height of the marker, r = size of the ring of light. null: not on the field
     const e = personOf(e0);
-    if (e.spot) return { x: e.spot[0], y: groundY(...e.spot), z: e.spot[1], up: e.kind === 'person' ? 3 : 5, r: e.kind === 'person' ? 4 : 0 };
+    if (e.spot && e.kind !== 'person') return { x: e.spot[0], y: groundY(...e.spot), z: e.spot[1], up: 5, r: 0 };
     if (!o.here()) return null;
     if (units !== o.units()) {
       units = o.units();
+      men = new Map(units.flatMap(u => u.men.filter(m => m.who).map(m => [m.who, m])));
       spots = new Map(ALL.map(k => [k, units.find(u => u.id === k.on)]));
     }
+    // his own figure (explore-figures.js), or the officer the scene's table names
     const u = spots.get(e),
-      t = o.clock();
-    if (!u) return null;
-    let x, z;
-    if (e.over && u.men.length) {
-      // the middle of the regiment, whoever has fallen behind
-      const X = [],
-        Z = [];
-      for (const m of u.men) {
-        manAt(m, t, q);
-        X.push(q.x);
-        Z.push(q.z);
-      }
-      const mid = A => A.sort((a, b) => a - b)[A.length >> 1];
-      [x, z] = [mid(X), mid(Z)];
-    } else if (u.men.length) ({ x, z } = manAt(u.men[0], t, q) || q);
-    else ({ x, z } = wheelsAt(u.wheels[0], t, q) || q);
-    return { x, y: groundY(x, z), z, up: e.over ? 4.6 : 3, r: e.over ? 7 : 2 };
+      m = men.get(e.id) || (u && !e.over && u.men[0]);
+    if (!m && !(u && u.wheels)) return null;
+    const { x, z } = m ? manAt(m, o.clock(), q) : wheelsAt(u.wheels[0], o.clock(), q),
+      ride = !!(m && m.mount);
+    return { x, y: groundY(x, z), z, up: ride ? 4.4 : 3, r: ride ? 2.8 : 2, m };
   }
   const present = e => {
     const p = personOf(e),

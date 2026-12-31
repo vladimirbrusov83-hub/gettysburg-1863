@@ -60,6 +60,7 @@ function* layOut(s, seed, field) {
   if (C.late) lateFalls(out, ...C.late);
   applyFalls(out);
   out.push(...fallenOf(s, out));
+  castPeople(s, out);
   WORKS.on = false;
   for (let i = lost; i < NOROOM.length; i++) NOROOM[i] = s.id + ' ' + NOROOM[i];
   return out;
@@ -71,6 +72,7 @@ function* standReady(s, field) {
   yield;
   const all = field.concat(moreLines(field, 1));
   all.push(...fallenOf(s, all));
+  castPeople(s, all);
   WORKS.on = false;
   return all;
 }

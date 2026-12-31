@@ -49,21 +49,22 @@
       sources: [DAY1, xwiki('John Buford', 'John_Buford')],
     },
     {
-      id: 'buford', kind: 'person', at: 4, spot: [-206, -482], side: 'Union', face: 'JB',
+      id: 'buford', kind: 'person', ride: true, at: 4, spot: [-206, -482], side: 'Union', face: 'JB',
       line: 'Chose to fight west of the town',
       name: 'General John Buford', role: 'Led a Union cavalry division',
       text: 'He reached Gettysburg on 30 June and saw what the hills south of the town were worth. He placed his men on foot on the ' +
         'ridges to the west and asked for infantry to come quickly.',
-      note: 'The model has no figure of him. The marker stands among his guns, not on a known spot.',
+      note: 'He is shown on horseback among his guns, not on a known spot.',
       after: 'He fell ill that autumn and died in December 1863, 37 years old, shortly after Lincoln had made him a major general.',
       sources: [xwiki('John Buford', 'John_Buford')],
     },
     {
-      id: 'heth', kind: 'person', at: 12, on: 'heth', side: 'Confederate', face: 'HH',
+      id: 'heth', kind: 'person', ride: true, at: 12, spot: [-428, -652], side: 'Confederate', face: 'HH',
       line: 'Began a battle Lee did not want',
       name: 'General Henry Heth', role: 'Led the first Confederate division on the field',
       text: 'Lee had ordered that no large battle should start before his army was together. Heth took two brigades down the road to see ' +
         'who was in the town. By the end of the morning a large battle had begun.',
+      note: 'He is shown on horseback beside his column, not on a known spot.',
       after: 'He was hit in the head that afternoon and knocked unconscious, but he recovered.',
       sources: [xwiki('Henry Heth', 'Henry_Heth'), DAY1],
     },

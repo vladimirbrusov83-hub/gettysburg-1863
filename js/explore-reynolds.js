@@ -73,7 +73,7 @@
       name: 'Colonel Rufus Dawes', role: 'Lieutenant colonel, led the 6th Wisconsin; 24 years old',
       text: 'At the railroad cut he called for the Confederate commander and told him to surrender. A major of the 2nd Mississippi handed ' +
         'over his sword. Dawes was proud that his men then held their fire, and wrote that this “saved a hundred lives”.',
-      note: 'The marker stands over his regiment.',
+      note: 'His exact place in the line is not known.',
       after: 'He was later elected to Congress, and his son Charles became vice president of the United States.',
       sources: [DAWES, xwiki('Rufus Dawes', 'Rufus_Dawes')],
     },
@@ -83,7 +83,7 @@
       name: 'General James Archer', role: 'Led a brigade of Tennesseans and Alabamians',
       text: 'He was worn out and unwell. Private Patrick Moloney of the 2nd Wisconsin seized him. Behind the lines an old army friend, ' +
         'General Doubleday, said he was glad to see him. Archer answered that he was not glad at all.',
-      note: 'The marker stands over one of his regiments. Moloney was killed later the same day.',
+      note: 'He is shown with one of his regiments. Moloney was killed later the same day.',
       after: 'He spent a year as a prisoner, came back ill and died in October 1864.',
       sources: [xwiki('James J. Archer', 'James_J._Archer'), DAY1],
     },

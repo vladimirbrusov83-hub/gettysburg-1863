@@ -74,12 +74,12 @@
       sources: [DAY2],
     },
     {
-      id: 'sickles', kind: 'person', at: 50, spot: [-112, 268], side: 'Union', face: 'DS',
+      id: 'sickles', kind: 'person', ride: true, at: 50, spot: [-112, 268], side: 'Union', face: 'DS',
       line: 'Moved his corps without permission',
       name: 'General Daniel Sickles', role: 'Led the Third Corps; a politician before the war',
       text: 'He moved his men forward against Meade’s orders. Near the Trostle barn a cannonball smashed his leg. He was carried away on a ' +
         'stretcher, puffing on a cigar to encourage his men.',
-      note: 'Historians still argue whether his move endangered the army or took the force out of the attack. The model has no figure of him.',
+      note: 'Historians still argue whether his move endangered the army or took the force out of the attack. He is shown on horseback, at a likely place.',
       after: 'He lost the leg, gave the bones to a museum in Washington, and later helped to make the battlefield a park.',
       sources: [xwiki('Daniel Sickles', 'Daniel_Sickles'), DAY2],
     },
@@ -93,22 +93,22 @@
       sources: [xwiki('William Barksdale', 'William_Barksdale'), DAY2],
     },
     {
-      id: 'corby', kind: 'person', at: 22, on: 'kelly', over: true, side: 'Union', face: 'WC',
+      id: 'corby', kind: 'person', as: 'civPriest', at: 22, on: 'kelly', over: true, side: 'Union', face: 'WC',
       line: 'Blessed the Irish Brigade',
       name: 'Father William Corby', role: 'Catholic chaplain of the Irish Brigade',
       text: 'Before the brigade went into the Wheatfield he stood on a rock and gave all the men absolution, the forgiveness of sins, ' +
         'together and at once. Then they marched off to fight.',
-      note: 'The marker stands over the brigade. The blessing itself took place farther back, on Cemetery Ridge.',
+      note: 'He is shown with the brigade. The blessing itself took place farther back, on Cemetery Ridge.',
       after: 'He was twice president of the University of Notre Dame, and his statue stands on the field, perhaps on the same rock.',
       sources: [xwiki('William Corby', 'William_Corby')],
     },
     {
-      id: 'kerrison', kind: 'person', at: 34, on: 'ker1', over: true, side: 'Confederate', face: 'EK',
+      id: 'kerrison', kind: 'person', man: true, at: 34, on: 'ker1', over: true, side: 'Confederate', face: 'EK',
       line: 'Wrote home about his wounded brother',
       name: 'Edwin Kerrison', role: '2nd South Carolina, Kershaw’s brigade',
       text: 'His regiment crossed the open fields of the Rose farm under cannon fire. By his count it went in with some 300 men and lost ' +
         '169. Charly, one of the family, was hit in the thigh and the face.',
-      note: 'The marker stands over his brigade.',
+      note: 'His exact place in the brigade is not known.',
       after: 'On 7 July he was near Hagerstown in Maryland with the retreating army and expected another battle.',
       sources: [KERRISON],
     },

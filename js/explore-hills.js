@@ -66,17 +66,17 @@
       name: 'General George Greene', role: 'Led five New York regiments; an engineer in civil life',
       text: 'His commanders thought digging was a waste of time here. He had his men cut trees and pile up stones and earth all the same. ' +
         'That evening one thin line of men held the hill behind them.',
-      note: 'The model has no figure of him. The marker stands behind his brigade.',
+      note: 'He is shown behind his brigade, not on a known spot.',
       after: 'He lived to be 97, and a stone from Culp’s Hill lies on his grave.',
       sources: [xwiki('George S. Greene', 'George_S._Greene'), CULPS],
     },
     {
-      id: 'ireland', kind: 'person', at: 11, on: '137ny', over: true, side: 'Union', face: 'DI',
+      id: 'ireland', kind: 'person', at: 11, look: [-0.97, 0.9, 0.26], on: '137ny', over: true, side: 'Union', face: 'DI',
       line: 'Held the end of the line',
       name: 'Colonel David Ireland', role: 'Led the 137th New York',
       text: 'His regiment was the last on the Union right, as the 20th Maine was on the left. It was attacked from the front and the side ' +
         'and lost almost a third of its men. Behind it, only 600 yards away, ran the army’s supply road.',
-      note: 'The marker stands over his regiment.',
+      note: 'His exact place in the line is not known.',
       after: 'The 20th Maine became famous, and his regiment is hardly known.',
       sources: [CULPS],
     },
@@ -86,7 +86,7 @@
       name: 'Colonel Isaac Avery', role: 'Led three North Carolina regiments',
       text: 'He led the attack on Cemetery Hill and was shot in the neck. He could not speak and could not use his right hand. With his ' +
         'left hand he wrote a few words to his friend, Major Tate.',
-      note: 'The marker stands over his brigade.',
+      note: 'He is shown with his brigade, on foot; his exact place is not known.',
       after: 'He died the next day.',
       sources: [AVERY, CEMETERY],
     },

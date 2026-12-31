@@ -3,9 +3,9 @@
 // More entries (facts, then and now, tactics): explore-data2.js, explore-steps.js.
 // kind: person, letter, fact, place or view.
 // at = his key moment, second of the scene: choosing him moves the clock there. to (may be left out) = last second on the field.
-// on = the figure or regiment he stands with (id in day3.js, units.js or angle.js); over = the marker stands over the whole regiment, not one man.
-// spot = [x, z] instead of on: a person without a figure, marker and ring at a likely place. look = where the camera stands, seen from
-// the place: [x, up, z] (may be left out for a person).
+// on = the figure or regiment he stands with (id in day3.js, units.js or angle.js); over = he is that regiment's officer; with man: true one of its men.
+// spot = [x, z] instead of on: a likely place; explore-figures.js puts a figure of his own there (ride, as, falls: see there).
+// look = where the camera stands, seen from the place: [x, up, z] (may be left out for a person).
 // side: Union, Confederate or Civilian. face = his initials, used where there is no confirmed portrait. line = 8 words at most, for the list.
 // a letter: of = id of the person who wrote it. text: 60 words at most; quote: 45 at most, spelled as in the letter; after: one sentence.
 // sources: pages that were opened and read. pic (may be left out): { file, face, alt, credit }, in img/, under 60 KB; face = a small square of the head.
@@ -28,7 +28,7 @@ const EXPLORE = [
     name: 'General Richard Garnett', role: 'Led a brigade of Virginians in Pickett’s division',
     text: 'He rode just behind his line and kept it closed up. He was shot from his horse about 25 paces from the wall. His ' +
       'brigade reported 941 men killed, wounded or missing.',
-    note: 'The model has no figure of him; the marker stands over his brigade. No picture is shown, because the photographs said to be of him are disputed.',
+    note: 'The officer marked here goes on foot; the real Garnett rode. No picture is shown, because the photographs said to be of him are disputed.',
     after: 'His body was never identified, and he was buried in a common grave.',
     sources: [
       { label: 'Report of Major Charles Peyton, National Park Service',
@@ -37,7 +37,7 @@ const EXPLORE = [
     ],
   },
   {
-    id: 'hancock', kind: 'person', at: 63, on: 'hanc', side: 'Union', face: 'WH',
+    id: 'hancock', kind: 'person', at: 61, on: 'hanc', side: 'Union', face: 'WH',
     line: 'Commanded the centre; badly wounded',
     name: 'General Winfield Hancock', role: 'Commanded the Second Corps',
     text: 'His corps held the centre of the Union line, where the attack was aimed. During the charge he was badly wounded in the ' +
@@ -53,7 +53,7 @@ const EXPLORE = [
     },
   },
   {
-    id: 'cushing', kind: 'person', at: 70, to: 74, on: 'cushing0', side: 'Union', face: 'AC',
+    id: 'cushing', kind: 'person', at: 70, to: 74, falls: 74.5, spot: [8.5, 12.7], side: 'Union', face: 'AC',
     line: 'Stayed with his guns; killed at 22',
     name: 'Lieutenant Alonzo Cushing', role: 'Commanded Battery A, 4th U.S. Artillery',
     text: 'He was 22 years old. His guns stood at the Angle, in the path of the attack. He was wounded more than once but refused ' +
@@ -62,7 +62,7 @@ const EXPLORE = [
     sources: [{ label: 'Wikipedia: Alonzo Cushing', url: 'https://en.wikipedia.org/wiki/Alonzo_Cushing' }],
   },
   {
-    id: 'haynes', kind: 'person', at: 60, on: '125ny', over: true, side: 'Union', face: 'CH',
+    id: 'haynes', kind: 'person', man: true, at: 60, on: '125ny', over: true, side: 'Union', face: 'CH',
     line: 'Sergeant from New York; wrote to his wife',
     place: 'Somewhere in this regiment',
     name: 'Sergeant Calvin Haynes', role: 'Company E, 125th New York Infantry',
@@ -77,7 +77,7 @@ const EXPLORE = [
     ],
   },
   {
-    id: 'morris', kind: 'person', at: 52, on: 'va57', over: true, side: 'Confederate', face: 'JM',
+    id: 'morris', kind: 'person', man: true, at: 52, on: 'va57', over: true, side: 'Confederate', face: 'JM',
     line: 'Virginia soldier; wrote to his father',
     place: 'Somewhere in this regiment',
     name: 'John R. Morris', role: '57th Virginia Infantry, Armistead’s brigade',

@@ -85,7 +85,7 @@
       name: 'Colonel Patrick O’Rorke', role: 'Led the 140th New York; born in Ireland',
       text: 'He had been first in his class at West Point two years before. He led his men over the top and down at the Texans without a ' +
         'stop, took up the regiment’s flag and was shot in the neck.',
-      note: 'The marker stands over his regiment.',
+      note: 'His exact place in the line is not known.',
       after: 'He had been married for one year, and his widow, Clara, became a nun and a teacher.',
       sources: [{ label: 'Wikipedia: Patrick O’Rorke', url: 'https://en.wikipedia.org/wiki/Patrick_O%27Rorke' }],
     },
@@ -95,7 +95,7 @@
       name: 'Colonel William Oates', role: 'Led the 15th Alabama',
       text: 'His men attacked the end of the Union line again and again. His brother John was killed in these attacks. He ' +
         'reported 161 men killed, wounded or missing.',
-      note: 'The marker stands over his regiment.',
+      note: 'His exact place in the line is not known.',
       after: 'He became governor of Alabama, and tried without success to have a monument to his men placed on the hill.',
       sources: [
         { label: 'Report of Colonel Oates, National Park Service',
@@ -104,12 +104,12 @@
       ],
     },
     {
-      id: 'moseley', kind: 'person', at: 15, on: '4al', over: true, look: [0.17, 0.77, 0.62], side: 'Confederate', face: 'JM',
+      id: 'moseley', kind: 'person', man: true, at: 15, on: '4al', over: true, look: [0.17, 0.77, 0.62], side: 'Confederate', face: 'JM',
       line: 'Wrote to his mother before he died',
       name: 'Sergeant John Moseley', role: '4th Alabama; born in Virginia',
       text: 'He joined the army in the first month of the war. At Gettysburg he was mortally wounded and taken prisoner, and the men ' +
         'who had fought him looked after him.',
-      note: 'The marker stands over his regiment, which fought here on 2 July. The page that prints his letter says he was hit on 3 July; ' +
+      note: 'He is shown with his regiment, which fought here on 2 July. The page that prints his letter says he was hit on 3 July; ' +
         'the letter itself does not name the day or the place.',
       after: 'He wrote to his mother on 4 July and died soon afterwards, about 31 years old.',
       sources: [MOSELEY],

@@ -176,6 +176,13 @@ window.exploreChecks = async function (at, id = 'charge') {
       const who = people.personOf(e),
         m = people.marks.get(who),
         p = people.placeOf(who);
+      // a figure of his own stands inside the ring, on his feet or in the saddle, and is drawn
+      const M = __g.units.flatMap(u => u.men).filter(q => q.who === who.id),
+        f = p.m && manAt(p.m, __g.clock() - S.from, {});
+      if (!f || ((who.over || who.spot) && !M.includes(p.m))) no('nobody stands under his marker');
+      else if (ACT[f.act].snap === false || ACT[f.act].free) no('he is not standing at his key moment');
+      else if (Math.hypot(f.x - p.x, f.z - p.z) > p.r) no('he stands outside his ring');
+      else if (!__g.army.men.includes(p.m)) no('he is not drawn');
       if (m.hidden || !m.classList.contains('chosen')) no('his marker is not in view when the camera arrives');
       if (box(m).width < 44 || box(m).height < 44) no('the marker is too small to tap');
       const q = px([p.x, p.z]);
@@ -254,11 +261,12 @@ window.exploreChecks = async function (at, id = 'charge') {
       if (G && name === 'far' && tried < 3) {
         tried++;
         const n = +G.textContent.match(/\d+/)[0],
+          names = G.title, // another group may form nearby; this one must come apart
           d = c.distanceTo(g);
         G.click();
         await fly();
         const left = Math.max(0, ...all('.xmark:not([hidden]) .group').map(q => +q.textContent));
-        if (left < n) split++;
+        if (left < n || !all('.xmark:not([hidden])').some(b => b.querySelector('.group') && b.title === names)) split++;
         if (c.distanceTo(g) > d) bad('a group does not zoom in');
       }
     }

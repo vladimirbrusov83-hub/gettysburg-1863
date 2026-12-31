@@ -13,7 +13,7 @@ const photo = (name, when, alt, credit, page) => ({ file: `img/${name}.jpg`, fac
       name: 'Colonel William Gamble', role: 'Led one of Buford’s two brigades; born in Ireland',
       text: 'He had been a horse soldier in the British army, then in the American one, and was an engineer too. His men stood across ' +
         'this road, badly outnumbered, and slowed the attack for about two hours, until the infantry came.',
-      note: 'The marker stands over the 8th Illinois, his own old regiment.',
+      note: 'He is shown with the 8th Illinois, his own old regiment.',
       after: 'In the afternoon his tired men fought again, at the south end of the infantry’s line.',
       sources: [xwiki('William Gamble', 'William_Gamble_(general)'), DAY1],
     },
@@ -31,12 +31,12 @@ const photo = (name, when, alt, credit, page) => ({ file: `img/${name}.jpg`, fac
   inScene(
     'reynolds',
     {
-      id: 'doubleday', kind: 'person', at: 16, spot: [-176, -462], side: 'Union', face: 'AD',
+      id: 'doubleday', kind: 'person', ride: true, at: 16, spot: [-176, -462], side: 'Union', face: 'AD',
       line: 'Took over when Reynolds fell',
       name: 'General Abner Doubleday', role: 'Led the First Corps from 10:50 that morning',
       text: 'He had fired the first Union shot of the war, at Fort Sumter. Here he suddenly had to lead a whole corps. For five hours his ' +
         '9,500 men held off more than 16,000, until their line broke.',
-      note: 'The model has no figure of him; his exact place is not shown.',
+      note: 'He is shown on horseback, at a likely place, not a known spot.',
       after: 'Meade gave the corps to another general the next day, and Doubleday never forgave him.',
       sources: [xwiki('Abner Doubleday', 'Abner_Doubleday')],
     },
@@ -67,22 +67,22 @@ const photo = (name, when, alt, credit, page) => ({ file: `img/${name}.jpg`, fac
   inScene(
     'afternoon',
     {
-      id: 'rodes', kind: 'person', at: 9, spot: [-142, -768], look: [0.5, 0.6, 0.62], side: 'Confederate', face: 'RR',
+      id: 'rodes', kind: 'person', ride: true, at: 9, spot: [-142, -768], look: [0.5, 0.6, 0.62], side: 'Confederate', face: 'RR',
       line: 'Attacked too early, one by one',
       name: 'General Robert Rodes', role: 'Led a division of Ewell’s corps',
       text: 'He came out on Oak Hill, right at the end of the Union line: a perfect place to attack from. But his brigades went in one after ' +
         'another, and two of them were shot to pieces. In the end he broke through.',
-      note: 'The model has no figure of him. The marker stands beside his guns on the hill.',
+      note: 'He is shown on horseback beside his guns on the hill, not on a known spot.',
       after: 'He was killed at Winchester in Virginia in September 1864.',
       sources: [xwiki('Robert E. Rodes', 'Robert_E._Rodes'), DAY1],
     },
     {
-      id: 'early', kind: 'person', at: 25, spot: [252, -752], side: 'Confederate', face: 'JE',
+      id: 'early', kind: 'person', ride: true, at: 25, spot: [252, -752], side: 'Confederate', face: 'JE',
       line: 'Came in at exactly the right place',
       name: 'General Jubal Early', role: 'Led a division of Ewell’s corps',
       text: 'He had been in Gettysburg five days before and demanded money from the town, which it did not pay. Now he came back down the ' +
         'Harrisburg Road, straight at the open end of the Union line, and drove it into the town.',
-      note: 'The model has no figure of him. The marker stands beside his guns.',
+      note: 'He is shown on horseback beside his guns, not on a known spot.',
       after: 'After the war he did more than most to spread the idea that the South had fought for a noble lost cause.',
       sources: [xwiki('Jubal Early', 'Jubal_Early'), DAY1],
     },
@@ -101,22 +101,22 @@ const photo = (name, when, alt, credit, page) => ({ file: `img/${name}.jpg`, fac
   inScene(
     'retreat',
     {
-      id: 'howard', kind: 'person', at: 22, spot: [84, -192], side: 'Union', face: 'OH',
+      id: 'howard', kind: 'person', ride: true, as: 'usOneArm', at: 22, spot: [84, -192], side: 'Union', face: 'OH',
       line: 'Kept a reserve on the hill',
       name: 'General Oliver Howard', role: 'Led the Eleventh Corps; had lost his right arm in 1862',
       text: 'His corps had just been beaten for the second time in two months. But he had left one division and guns on Cemetery Hill in case ' +
         'things went wrong. When they did, the army had a place to stop.',
-      note: 'The model has no figure of him; the marker stands on the hill.',
+      note: 'He is shown on horseback on the hill, not on a known spot.',
       after: 'After the war he led the government’s work for freed slaves, and Howard University bears his name.',
       sources: [xwiki('Oliver Otis Howard', 'Oliver_Otis_Howard')],
     },
     {
-      id: 'ewell', kind: 'person', at: 26, spot: [62, -388], look: [0.6, 0.85, 0.4], side: 'Confederate', face: 'RE',
+      id: 'ewell', kind: 'person', ride: true, at: 26, spot: [62, -388], look: [0.6, 0.85, 0.4], side: 'Confederate', face: 'RE',
       line: 'Did not attack the hill',
       name: 'General Richard Ewell', role: 'Led the Second Corps of Lee’s army; had lost a leg in 1862',
       text: 'His men had won the town. Lee wanted the hills beyond it taken “if practicable”, but also no large battle yet, and sent no help. ' +
         'Ewell looked at the guns up there and decided against it.',
-      note: 'The model has no figure of him; the marker stands in the middle of the town.',
+      note: 'He is shown on horseback in the middle of the town, not on a known spot.',
       after: 'People have argued ever since whether he lost the battle that evening.',
       sources: [xwiki('Richard S. Ewell', 'Richard_S._Ewell'), DAY1],
     },

@@ -75,12 +75,12 @@
       sources: [DAY1],
     },
     {
-      id: 'burns', kind: 'person', at: 34, on: '7wi', over: true, look: [0.62, 0.77, 0.17], side: 'Union', face: 'JB',
+      id: 'burns', kind: 'person', man: true, as: 'civBurns', at: 34, on: '7wi', over: true, look: [0.62, 0.77, 0.17], side: 'Union', face: 'JB',
       line: 'A townsman of 69 who joined in',
       name: 'John Burns', role: 'Lived in Gettysburg; fought as a civilian',
       text: 'He had been a soldier in the War of 1812. He walked out to the fight in a tall black hat and an old blue coat with brass ' +
         'buttons, borrowed a wounded man’s rifle and fought beside the Iron Brigade. He was hit several times.',
-      note: 'The model has no figure of him; the marker stands over the 7th Wisconsin, which he joined.',
+      note: 'He is shown among the 7th Wisconsin, which he joined.',
       after: 'When Lincoln came to Gettysburg in November he asked to meet him.',
       sources: [xwiki('John L. Burns', 'John_L._Burns')],
     },
@@ -90,7 +90,7 @@
       name: 'Colonel Henry Burgwyn', role: 'Led the 26th North Carolina, the largest regiment in Lee’s army',
       text: 'His men crossed the stream and went uphill at the Iron Brigade. One man after another was shot carrying the regiment’s flag. ' +
         'Burgwyn was hit too and died about two hours later.',
-      note: 'The marker stands over part of his regiment.',
+      note: 'He is shown with part of his regiment; his exact place is not known.',
       after: 'He was buried on the field in an empty gun case, and later brought home to Raleigh.',
       sources: [{ label: 'Wikipedia: Henry K. Burgwyn', url: 'https://en.wikipedia.org/wiki/Henry_K._Burgwyn' }],
     },
@@ -100,7 +100,7 @@
       name: 'General Francis Barlow', role: 'Led a division of the Eleventh Corps; 28 years old',
       text: 'He moved farther forward than he had been told to. When his line broke he tried to rally the men, was shot in the side and ' +
         'fell into Confederate hands.',
-      note: 'The marker stands over one of his regiments. A famous story, that the Confederate General Gordon saved his life, is doubted by ' +
+      note: 'He is shown with one of his regiments. A famous story, that the Confederate General Gordon saved his life, is doubted by ' +
         'historians.',
       after: 'He was left behind when Lee’s army went, recovered and fought again in 1864.',
       sources: [xwiki('Francis C. Barlow', 'Francis_C._Barlow'), DAY1],

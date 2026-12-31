@@ -99,7 +99,7 @@ function makeTap(o) {
       const d = Math.hypot(q.x - x, q.z - z);
       if (d < s) {
         s = d;
-        best = m.unit;
+        best = m.who ? EXPLORE.find(e => e.id === m.who) : m.unit;
       }
     }
     return best;
@@ -115,7 +115,7 @@ function makeTap(o) {
     named.y += 2.6;
     nameOff = performance.now() + 6000;
     tag.textContent = n;
-    if (u && u.about) tag.appendChild(document.createElement('small')).textContent = u.about;
+    if (u && (u.about || u.line)) tag.appendChild(document.createElement('small')).textContent = u.about || u.line;
     tag.hidden = false;
     hint.classList.add('gone');
     const d = camera.position.clone().sub(controls.target),
