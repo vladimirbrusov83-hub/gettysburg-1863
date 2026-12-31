@@ -120,8 +120,8 @@ function manAt(m, t, o) {
   const s = FS * m.size,
     c = Math.cos(o.yaw),
     q = Math.sin(o.yaw),
-    g = groundY(o.x, o.z),
-    slope = groundY(o.x + q * 0.5, o.z + c * 0.5) - groundY(o.x - q * 0.5, o.z - c * 0.5);
+    g = groundY(m.up ? GROUNDS.stage[0] : o.x, m.up ? GROUNDS.stage[1] : o.z) + (m.up || 0), // on the speakers' platform everybody stands level
+    slope = m.up ? 0 : groundY(o.x + q * 0.5, o.z + c * 0.5) - groundY(o.x - q * 0.5, o.z - c * 0.5);
   o.ground = g;
   o.slope = slope;
   if (a.tilt) {
@@ -170,7 +170,7 @@ function buildArmy(scene, units) {
     col = new THREE.Color(),
     kinds = {};
   men.forEach(m => {
-    m.size = m.mount ? m.mount.size : r.r(0.95, 1.05); // a rider is listed after his horse, and matches it
+    m.size = m.mount ? m.mount.size : r.r(0.95, 1.05) * (m.scale || 1); // a rider is listed after his horse, and matches it
     const w = wearOf(m.kind),
       dust = r.r(0.86, 1.1);
     SLOTS.forEach((s, j) => {

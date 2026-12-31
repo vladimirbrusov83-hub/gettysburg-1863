@@ -72,7 +72,7 @@ EXPLORE.push(
   },
 );
 // the order of the list, and of Previous and Next
-const EXPLORE_KINDS = [['view', 'Tactics'], ['person', 'People'], ['photo', 'Photographs'], ['place', 'Then and now'],
+const EXPLORE_KINDS = [['stand', 'Through their eyes'], ['view', 'Tactics'], ['person', 'People'], ['photo', 'Photographs'], ['place', 'Then and now'],
     ['letter', 'Letters'], ['fact', 'Facts']], // prettier-ignore
   headingOf = e => (e.kind === 'fact' && e.pic ? 'photo' : e.kind);
 EXPLORE.forEach(e => (e.scene = e.scene || 'charge'));

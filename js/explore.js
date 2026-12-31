@@ -24,6 +24,7 @@ function makeExplore(o) {
   const people = makeExplorePeople({
     camera: o.camera,
     units: o.units,
+    unitPlace: (e, t) => finder.placeOf(e, t),
     clock: () => o.clock() - o.sceneNow().from,
     here: () => o.sceneNow() === here,
     pick: show,
@@ -42,6 +43,14 @@ function makeExplore(o) {
       o.seek(held);
     },
   });
+  const finder = makeExploreFind({ list, pick: show, units: o.units });
+  const lookout = makeExploreLookout({
+    ground, tactics, stand: o.stand, standing: o.standing, following: o.following, playing: o.playing, setPlay: o.setPlay, tall: o.tall,
+    clock: () => o.clock() - o.sceneNow().from,
+    now: () => o.sceneNow(),
+    seek: t => o.seek(SCENES.find(s => s.id === open.scene).from + t),
+    frame,
+  }); // prettier-ignore
   btn.hidden = false;
 
   // ---------- list ----------
@@ -59,7 +68,9 @@ function makeExplore(o) {
     head.append(h, x);
     const all = make('button', 'xall', 'Show all on the map');
     all.onclick = overview;
-    list.append(head, all);
+    list.append(head);
+    finder.fill(list);
+    list.append(all);
     people.fill(list);
   }
   function enter(s) {
@@ -78,7 +89,7 @@ function makeExplore(o) {
   }
   function layout() {
     // what is showing: the list, the button that brings it back, the card. On a phone they lie over the controls, which then cannot be reached
-    list.hidden = !(on && wanted && !(open && (compact() || open.kind === 'view')));
+    list.hidden = !(on && wanted && !(open && (compact() || /^(view|stand)$/.test(open.kind))));
     again.hidden = !on || !list.hidden || !!open;
     card.hidden = !open;
     const over = sheet() && (!list.hidden || !!open);
@@ -143,10 +154,12 @@ function makeExplore(o) {
       e.numbers.forEach(r => line('td', r));
     }
     if (e.steps) tactics.open(e, card, add);
+    if (e.kind === 'stand') lookout.open(e, card);
+    if (e.kind === 'unit') finder.body(e, card);
     add('p', 'xnote', e.note);
     if (e.after) {
-      add('h3', '', 'What happened after');
-      add('p', '', e.after);
+      add('h3', 'xafter', 'What happened after');
+      add('p', 'xafter', e.after);
     }
     const s = add('p', 'xsource', e.sources.length > 1 ? 'Sources: ' : 'Source: ');
     e.sources.forEach((w, i) => {
@@ -164,7 +177,14 @@ function makeExplore(o) {
     for (const p of e.pair || []) add('p', 'xsource', `Photograph, ${p.when}: ${p.credit}`);
     const foot = card.appendChild(make('div', 'xfoot')),
       n = mine.length;
-    [['‹ Previous', -1], ['Next ›', 1]].forEach(([word, d]) => {
+    if (e.kind === 'unit') {
+      const b = add('button', '', '‹ Back to the list', foot);
+      b.onclick = () => {
+        wanted = true;
+        hide(true);
+        finder.focus();
+      };
+    } else [['‹ Previous', -1], ['Next ›', 1]].forEach(([word, d]) => {
       const to = mine[(mine.indexOf(e) + d + n) % n],
         b = add('button', '', word, foot);
       b.setAttribute('aria-label', `${d < 0 ? 'Previous' : 'Next'}: ${to.name}`);
@@ -191,6 +211,11 @@ function makeExplore(o) {
     o.goTo({ pos, tgt });
   }
   function goThere(e) {
+    if (e.kind === 'stand') return lookout.go();
+    if (e.kind === 'unit') {
+      const p = people.placeOf(e);
+      return p && stand(p, p.r * 2.6 + 26, [0.5, 0.62, 0.62]);
+    }
     const pos = new THREE.Vector3(),
       tgt = new THREE.Vector3();
     if (e.camera && e.camera.turn !== undefined) return frame(e);
@@ -272,6 +297,7 @@ function makeExplore(o) {
     // stay: he was tapped on the field, so the clock stands still where it is; from the list it goes to his moment
     before = before || { play: o.playing(), follow: o.following() };
     o.setPlay(false);
+    lookout.leave();
     ground.wipe();
     tactics.wipe();
     if (stay !== true) o.seek(SCENES.find(s => s.id === e.scene).from + e.at);
@@ -283,6 +309,7 @@ function makeExplore(o) {
     layout();
     const p = people.placeOf(e);
     if (p && p.r) ground.ring(p.x, p.z, p.r);
+    if (p && e.kind === 'unit') tactics.sign([[p.x, p.z, e.own ? e.name : e.base.own, e.side === 'Union' ? 'blue' : 'red', p.up]]);
     goThere(e.steps && e.steps[0].camera ? e.steps[0] : e);
     h.focus({ preventScroll: true });
     tick();
@@ -293,6 +320,7 @@ function makeExplore(o) {
     const e = open,
       was = before;
     open = before = null;
+    lookout.leave(back && !was.follow);
     ground.wipe();
     tactics.wipe();
     card.textContent = '';
@@ -301,7 +329,7 @@ function makeExplore(o) {
     if (was.follow) o.setFollow(true);
     if (was.play) o.setPlay(true);
     o.redraw();
-    (list.hidden ? again : people.items.get(e)).focus({ preventScroll: true });
+    (list.hidden ? again : people.items.get(e) || finder.box()).focus({ preventScroll: true });
   }
   addEventListener('resize', layout);
   addEventListener('keydown', e => {
@@ -313,10 +341,17 @@ function makeExplore(o) {
   function tick() {
     // once a frame, after the camera
     if (!on) return;
-    if (open && (o.playing() || o.following() || Math.abs(o.clock() - held) > 0.01)) hide(false); // the viewer has moved the story on
+    if (open && (open.kind === 'stand' ? lookout.over() : o.playing() || o.following() || Math.abs(o.clock() - held) > 0.01)) hide(false); // the viewer has moved the story on
     enter(o.sceneNow());
     people.tick(open, performance.now() < landing);
     tactics.tick();
+    lookout.tick();
   }
-  return { tick, show, hide, turnOn, zoom, people, open: () => open, drawn: ground.drawn, names: tactics.names, halo: ground.halo };
+  function find() {
+    // from the menu: straight to the field where a regiment is typed
+    if (open) hide(false);
+    turnOn(true);
+    finder.focus();
+  }
+  return { tick, show, hide, turnOn, zoom, people, find, finder, open: () => open, drawn: ground.drawn, names: tactics.names, halo: ground.halo, lookout };
 }

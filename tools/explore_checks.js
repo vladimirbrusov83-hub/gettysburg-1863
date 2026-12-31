@@ -23,13 +23,13 @@ window.exploreChecks = async function (at, id = 'charge') {
     meet = (p, q) => p.width && q.width && p.left < q.right - 0.5 && q.left < p.right - 0.5 && p.top < q.bottom - 0.5 && q.top < p.bottom - 0.5;
   // ---- the content ----
   const ids = new Set();
-  for (const s of SCENES) for (const k of ['view', 'person', 'fact']) if (!EXPLORE.some(e => e.scene === s.id && e.kind === k)) bad(`${s.id}: no ${k}`);
+  for (const s of SCENES) for (const k of ['view', 'person', 'fact']) if (!(k === 'view' && s.no === 8) && !EXPLORE.some(e => e.scene === s.id && e.kind === k)) bad(`${s.id}: no ${k}`);
   for (const e of EXPLORE) {
     const no = m => bad(`${e.id}: ${m}`),
       L = (SCENES.find(s => s.id === e.scene) || { len: -1 }).len - 0.5;
     if (!e.id || ids.has(e.id)) no('needs an id of its own');
     ids.add(e.id);
-    if (!/^(person|letter|fact|place|view)$/.test(e.kind) || !e.name || !e.role) no('kind, name or role missing');
+    if (!/^(person|letter|fact|place|view|stand)$/.test(e.kind) || !e.name || !e.role) no('kind, name or role missing');
     if (!(e.at >= 0 && e.at <= L)) no('no key moment inside the scene');
     if (!e.line || words(e.line) > 8) no('the line for the list is missing or longer than 8 words');
     if (e.kind === 'person' && !(/^(Union|Confederate|Civilian)$/.test(e.side) && e.face && (e.on || e.spot))) no('side, initials or place missing');
@@ -41,7 +41,7 @@ window.exploreChecks = async function (at, id = 'charge') {
     if (e.kind === 'letter' && !(e.quote && e.day)) no('a letter needs its quote and the day it is about');
     if (e.kind === 'place' && !(e.face && (e.pair || []).length === 2 && e.pair.every(p => p.file && p.when && p.alt && p.credit))) no('needs two photographs with dates, descriptions and credits');
     if (/^(fact|place)$/.test(e.kind) && !(e.spot && e.look && e.far)) no('no place on the ground, or no camera');
-    if (e.kind === 'view' ? !(e.steps || []).length || !e.camera : !e.text || !e.after) no('text missing');
+    if (e.kind === 'view' ? !(e.steps || []).length || !e.camera : !e.text || !(e.after || e.hid)) no('text missing');
     if (e.after && /[a-z\d][.!?]”?\s+[A-Z]/.test(e.after)) no('“What happened after” is more than one sentence');
     (e.steps || []).forEach((s, i) => (words(s.say) > 30 || !s.draw.length || !(s.when <= L) || !(s.names || []).length) && no(`step ${i + 1}`));
   }
@@ -137,6 +137,33 @@ window.exploreChecks = async function (at, id = 'charge') {
     if (card.hidden || !card.contains(document.activeElement)) no('the card does not open, or the keyboard is not in it');
     if (compact && !list.hidden) no('the list does not make room');
     if (e.kind === 'person' && !people.present(e)) no('not on the field at the key moment');
+    if (e.kind === 'stand') {
+      // from his place: what the signs name can be seen, what is called hidden cannot; the battle runs; the way up, down and out
+      const see = sightFrom(e.spot, e.real),
+        press = k => all('.xgo button')[k].click();
+      if (e.signs.some(s => !see(s[0], s[1], s[4]))) no('a sign on something he could not see: ' + e.signs.find(s => !see(s[0], s[1], s[4]))[2]);
+      if (e.hidden.some(h => see(h[0], h[1]))) no('called hidden, but he could see it: ' + e.hidden.find(h => see(h[0], h[1]))[2]);
+      await wait(2300);
+      const eye = camera.position;
+      if (Math.hypot(eye.x - e.spot[0], eye.z - e.spot[1]) > 0.1 || Math.abs(eye.y - groundY(...e.spot) - e.up) > 0.1) no('the camera is not at his eyes');
+      if (!__g.playing()) no('the battle does not move while he watches');
+      if (box(card).right > innerWidth + 0.5 || box(card).bottom > innerHeight + 0.5 || box(card).top < 0) no('the card leaves the screen');
+      if (!explore.names.some(n => n.el.style.visibility !== 'hidden')) no('no sign can be seen');
+      if (all('.xgo button').some(b => box(b).height < 43.5)) no('a button is too low to tap');
+      press(1);
+      await wait(1300);
+      if (camera.zoom < 1.8) no('the field glasses do nothing');
+      press(0);
+      await fly();
+      if (__g.playing() || explore.drawn.length !== 1 || all('.xgo button:not([hidden])').length !== 1) no('the view from above is not right');
+      press(0);
+      await wait(300);
+      if (explore.drawn.length) no('the shading stays');
+      card.querySelector('.xclose').click();
+      if (document.body.classList.contains('xview') || !card.hidden) no('he cannot leave');
+      await wait(100);
+      continue;
+    }
     await fly();
     const r = box(card),
       x = box(card.querySelector('.xclose')),
@@ -196,6 +223,7 @@ window.exploreChecks = async function (at, id = 'charge') {
       for (const [tx, tz, h] of WOODTREES.concat(TREES))
         for (const u of [0, 0.2, 0.4, 0.6, 0.8]) {
           const [lx, ly, lz] = [lerp(c.x, p.x, u), lerp(c.y, p.y + 1, u), lerp(c.z, p.z, u)];
+          if (nearHouse(lx, lz, 0) && ly < groundY(lx, lz) + 4) no('a house is in the way');
           if (Math.hypot(lx - tx, lz - tz) < 2.5 && ly < groundY(tx, tz) + (h || 8)) no(`a tree at ${Math.round(tx)}, ${Math.round(tz)} is in the way`);
         }
       if (e === PEOPLE[0] || e === PEOPLE[1]) {
@@ -236,7 +264,7 @@ window.exploreChecks = async function (at, id = 'charge') {
   if (__g.playing()) bad('a paused battle starts by itself');
   // ---- markers on the open field: never over one another, following, grouped, and greyed when somebody has fallen ----
   if (compact && !list.hidden) list.querySelector('.xclose').click();
-  const V = MINE.find(e => e.kind === 'view').spot,
+  const V = (MINE.find(e => e.kind === 'view') || MINE.find(e => e.kind === 'fact' && e.spot)).spot,
     mid = id === 'charge' ? { x: -40, y: 0, z: 10 } : { x: V[0], y: groundY(...V), z: V[1] };
   let most = 0,
     split = 0,

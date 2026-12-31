@@ -104,7 +104,7 @@
       sources: [LETTERMAN, CAMP],
     },
     {
-      id: 'camp', kind: 'fact', at: 23, spot: [214, -342], look: [0.5, 0.55, 0.67], far: 85,
+      id: 'camp', scene: 'town', kind: 'fact', at: 22, spot: [214, -342], look: [0.5, 0.55, 0.67], far: 85,
       line: 'A town of tents for the wounded',
       name: 'Camp Letterman', role: 'The great hospital east of the town, opened on 22 July',
       pic: photo('camp-1863', 'August 1863', 'Rows of large white tents beside a wood',

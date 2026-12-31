@@ -16,6 +16,8 @@ const VIA = {
   cannonade: { see: [220, 330], out: 110, into: 150, up: 18, at: 0.47 }, // the country behind Cemetery Ridge
   charge: { see: [-520, 60], out: -110, into: 150, up: 10, at: 0.57 }, // across the open ground to the woods the attack comes from
   rain: { see: [90, -500], out: 110, into: 80, up: 26, at: 0.52 }, // the town at night: from 3 to 4 July
+  town: { see: [316, -343], out: -110, into: 60, up: 40, at: 0.58 }, // the hills east of the town: from 4 July to the weeks after
+  address: { see: [-150, -401], out: 110, into: 110, up: 28, at: 0.5 }, // west over the edge of the town: from summer to November
 };
 const STEEP = -0.4; // between scenes the camera never looks further down than this
 const HOVER = 1.5; // a flight between scenes begins and ends this many seconds inside them; the rest is time added between the two
@@ -51,8 +53,8 @@ SCENES.forEach((s, i) => {
       last = s.shots[k],
       mid = (last[last.length - 1][0] + C[0][0]) / 2,
       swing = Math.abs(turned(headOf(C[0]) - headOf(last[last.length - 1]))),
-      len = clamp(Math.max(3.6 + d / 58, 2 + swing * 2.4), 4, 10);
-    return { a: mid - len / 2, b: mid + len / 2, mid, up: clamp(d * 0.1, 5, 34) };
+      len = clamp(Math.max(3.6 + d / 58, 2 + swing * 2.4) * (s.calm || 1), 4, 10); // calm: a slower turn
+    return { a: mid - len / 2, b: mid + len / 2, mid, up: (s.lift && s.lift[k]) || clamp(d * 0.1, 5, 34) }; // lift: over the roofs
   });
 });
 const sceneAt = t => {

@@ -74,7 +74,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .hint.gone{opacity:0}
 @media (max-width:480px){.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 238px)}.cap{min-height:80px;display:grid;align-content:center}#beat,#why{font-size:15.5px}#bSpeed span{display:none}h1{font-size:22px}.bar{gap:6px}.bar button{padding:0 12px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:48px}}
 @media (max-width:480px) and (orientation:portrait){.bar{flex-wrap:wrap;width:calc(100% - 24px)}#bTour{flex:1 0 100%;font-size:17px;font-weight:700}.bar button:not(#bTour){flex:1 1 auto}.clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}.hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 242px)}body:has(#bTour:not([hidden])) .clock{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 108px)}body:has(#bTour:not([hidden])) .hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 294px)}}
-@media (max-width:360px){.hint.hint{bottom:auto!important;top:calc(max(14px,env(safe-area-inset-top)) + 72px)}h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
+@media (max-width:360px){.marks button{width:32px;margin-left:-16px}.hint.hint{bottom:auto!important;top:calc(max(14px,env(safe-area-inset-top)) + 72px)}h1{font-size:18px}.bar{gap:4px}.bar button{padding:0 9px;font-size:14px}#bPlay{min-width:56px}#bSpeed{min-width:40px}}
 @media (prefers-reduced-motion:reduce){.hint{transition:none}}
 /* a phone on its side: caption at the top, time and buttons in one row, so the scene stays in view */
 @media (max-height:480px) and (orientation:landscape){
@@ -87,6 +87,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bar button{padding:0 11px;font-size:15px}#bPlay{min-width:66px}#bSpeed{min-width:44px}#bSpeed span{display:none}
 .hud:has(#chips:not([hidden])){z-index:7}.hint{bottom:90px}
 }
+@media (max-width:700px) and (max-height:480px){.marks button{width:30px;margin-left:-15px}}
 /* Explore: the list, the markers over the people of Pickett's Charge, and the card */
 .xbtn{position:fixed;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 52px);height:44px;padding:0 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:500;cursor:pointer;z-index:5}
 .xbtn[hidden],.xcard[hidden]{display:none}
@@ -142,6 +143,21 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (max-width:1099px){.xlist{left:auto;right:max(16px,env(safe-area-inset-right));top:calc(max(14px,env(safe-area-inset-top)) + 104px);width:320px;max-height:calc(100dvh - 134px);z-index:6}}
 @media (max-width:640px) and (orientation:portrait){.xpair{grid-template-columns:1fr 1fr}.xbtn{top:calc(max(14px,env(safe-area-inset-top)) + 94px)}.xpeople{top:calc(max(14px,env(safe-area-inset-top)) + 144px)}.xcard,.xlist.xlist{left:0;right:0;top:auto;bottom:0;width:auto;max-height:56dvh;border-radius:18px 18px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom))}.xfoot{bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));margin-bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));padding-bottom:max(12px,env(safe-area-inset-bottom))}.xcard img{height:130px}}
 @media (max-height:480px) and (orientation:landscape){.xcard,.xlist.xlist{top:max(8px,env(safe-area-inset-top));bottom:max(8px,env(safe-area-inset-bottom));max-height:none;width:min(330px,44vw);z-index:8}.xbtn{top:calc(max(14px,env(safe-area-inset-top)) + 118px)}.xpeople{top:calc(max(14px,env(safe-area-inset-top)) + 168px)}}
+/* the regiment finder */
+.xfind{padding:6px 8px 2px}.xfind label{display:block;font-size:14px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.xfind input{width:100%;min-height:44px;padding:0 12px;border:1px solid #ffffff4d;border-radius:10px;background:#0f131c;color:var(--ink);font:inherit;font-size:16px}
+.xfind input::placeholder{color:#8f95a3}.xfind input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.xfound{margin:0 -8px}.xfound p{margin:8px 8px 4px}.xfound .xcount{font-weight:700}.xfound .xout li{padding:6px 8px;font-size:15px}
+.xlist.finding>:not(.xhead):not(.xfind){display:none}
+.xlost{height:12px;margin-top:6px;border-radius:3px;background:#ffffff2e;overflow:hidden}.xlost i{display:block;height:100%;background:var(--acc)}
+/* standing in a commander's place: a low card, so that his view stays free */
+.xstood .xcard{max-height:min(46dvh,430px);top:auto;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 14px)}
+.xgo button[hidden]{display:none}.xstood .xcard .xhid,.xstood .xcard .xafter,.xstood .xcard .xnote,.xstood .xcard .xsource,.xstood .xcard .xfoot{display:none}.xstood #stage canvas{cursor:grab}
+.xgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.xgo button{padding:0 14px;min-height:44px;border-radius:22px;border:1px solid var(--line);background:#2a3140;color:var(--ink);font:inherit;font-weight:500;cursor:pointer}
+.xgo button[aria-pressed=true]{background:var(--ink);color:#151a24}.xgo .xmain{background:var(--acc);border-color:var(--acc);color:#1c1508}
+.xstood .clock,.xstood .bar{display:none}
+@media (max-width:640px) and (orientation:portrait){.xstood .xcard{bottom:0;max-height:44dvh}}
+@media (max-height:480px) and (orientation:landscape){.xstood .xcard{top:max(8px,env(safe-area-inset-top));bottom:auto;max-height:calc(100dvh - 16px)}}
 /* until the armies arrive the table is still: no clock */
 .still .clock,.still #bPlay,.still #bSpeed{display:none}.still .hint{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 56px)}
 </style>
@@ -178,6 +194,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/sky.js"></script>
 <script src="js/units.js"></script>
 <script src="js/scenes.js"></script>
+<script src="js/scenes-after.js"></script>
 <script src="js/flight.js"></script>
 <script src="js/story.js"></script>
 <script src="js/roster.js"></script>
@@ -226,16 +243,25 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <script src="js/explore-culps.js"></script>
 <script src="js/explore-cannonade.js"></script>
 <script src="js/explore-rain.js"></script>
+<script src="js/explore-after.js"></script>
 <script src="js/explore-more1.js"></script>
 <script src="js/explore-more2.js"></script>
 <script src="js/explore-more3.js"></script>
 <script src="js/explore-photos.js"></script>
+<script src="js/explore-stand.js"></script>
 <script src="js/explore-steps.js"></script>
 <script src="js/explore-portraits.js"></script>
 <script src="js/explore-figures.js"></script>
+<script src="js/folk.js"></script>
+<script src="js/day4.js"></script>
+<script src="js/explore-sight.js"></script>
 <script src="js/explore-ground.js"></script>
 <script src="js/explore-people.js"></script>
 <script src="js/explore-tactics.js"></script>
+<script src="js/find-index.js"></script>
+<script src="js/find-numbers.js"></script>
+<script src="js/explore-find.js"></script>
+<script src="js/explore-lookout.js"></script>
 <script src="js/explore.js"></script>
 <script src="js/main.js"></script>
 </body>

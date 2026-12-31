@@ -61,6 +61,11 @@ function makeExploreTactics(o) {
     next.onclick = () => turnTo(step + 1);
     turnTo(0);
   }
+  function sign(list) {
+    // names without drawings, for the view from a commander's place: [x, z, word, colour, metres up]
+    names.splice(0).forEach(k => k.el.remove());
+    for (const [x, z, word, color, up] of list) names.push({ x, z, up, el: document.getElementById('xpins').appendChild(xmake('span', 'xname ' + color, word)) });
+  }
   function inkAt(draw, x, z) {
     // a name has the colour of the drawing nearest to it
     let best = 1e9,
@@ -102,7 +107,7 @@ function makeExploreTactics(o) {
     if (!names.length) return;
     const taken = o.walls();
     for (const n of names) {
-      v.set(n.x, groundY(n.x, n.z) + 2, n.z).project(o.camera);
+      v.set(n.x, groundY(n.x, n.z) + (n.up || 2), n.z).project(o.camera);
       const w = n.el.offsetWidth,
         h = n.el.offsetHeight,
         X = ((v.x + 1) / 2) * innerWidth - w / 2,
@@ -121,5 +126,5 @@ function makeExploreTactics(o) {
       if (put) taken.push({ left: x, right: x + w, top: y, bottom: y + h });
     }
   }
-  return { open, tick, wipe, names };
+  return { open, tick, wipe, sign, names };
 }

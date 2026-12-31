@@ -26,6 +26,8 @@ const TOLL = {
       ['Second Corps', 'U', 70, 18, -52, 8, 32],
     ],
   },
+  town: { share: 0, more: 0 },
+  address: { share: 0, more: 0 },
 }; // prettier-ignore
 const seedOf = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100003, 7);
 function layDown(id, name, side, spots, n, kinds, r) {

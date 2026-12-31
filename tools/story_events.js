@@ -145,7 +145,7 @@ window.storyTaps = function () {
   if (__g.following() || b.hidden) out.push('FAIL story: sliding does not let go of the story');
   marks[2].click();
   if (!__g.following() || sceneAt(__g.clock()) !== 4) out.push('FAIL story: scene number 3 does not lead to scene 3');
-  if (marks.length !== 7) out.push('FAIL story: ' + marks.length + ' scene numbers');
+  if (marks.length !== 8) out.push('FAIL story: ' + marks.length + ' scene numbers');
   if (!out.length) out.push('taps, dragging and scene numbers work');
   return out;
 };

@@ -105,6 +105,7 @@ function makeTap(o) {
     return best;
   }
   function tap(cx, cy) {
+    if (o.standing && o.standing()) return null; // in a commander's place a tap goes nowhere
     let p = groundAt(cx, cy);
     const g = p && inWood(p.x, p.z) && groundAt(cx, cy, true);
     if (g && unitAt(g.x, g.z)) p = g; // soldiers seen between trees win over the wood

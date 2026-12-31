@@ -1,9 +1,7 @@
 // "Explore" in the scene The rain, 4 July. Format: top of explore-data.js.
 'use strict';
 {
-  const RETREAT = { label: 'Wikipedia: Retreat from Gettysburg', url: 'https://en.wikipedia.org/wiki/Retreat_from_Gettysburg' },
-    NURSE = { label: 'National Park Service: Cornelia Hancock',
-      url: 'https://www.nps.gov/gett/learn/historyculture/wills-house-virtual-identity-cornelia-hancock.htm' }; // prettier-ignore
+  const RETREAT = { label: 'Wikipedia: Retreat from Gettysburg', url: 'https://en.wikipedia.org/wiki/Retreat_from_Gettysburg' };
   inScene(
     'rain',
     {
@@ -63,47 +61,6 @@
       note: 'He is shown on horseback by the road, not at his exact place.',
       after: 'At the flooded river he armed wounded men who could still hold a rifle and held off the Union cavalry.',
       sources: [xwiki('John D. Imboden', 'John_D._Imboden'), RETREAT],
-    },
-    {
-      id: 'cornelia', kind: 'person', as: 'civNurse', at: 24, spot: [82, 24], side: 'Civilian', face: 'CH',
-      line: 'A nurse of 23, called too young',
-      name: 'Cornelia Hancock', role: 'Volunteer nurse from New Jersey',
-      text: 'The head of the army’s nurses refused her as too young. She went anyway and arrived on 6 July, when the need was so great that ' +
-        'nobody asked her age. She fed the wounded, dressed wounds and wrote letters home for them.',
-      note: 'She worked in the hospital of the Second Corps, outside this model. She is shown on the side where it lay.',
-      after: 'She nursed soldiers until the war ended, and then opened a school for Black children in South Carolina.',
-      sources: [NURSE, xwiki('Cornelia Hancock', 'Cornelia_Hancock')],
-    },
-    {
-      id: 'biggs', kind: 'person', as: 'civBiggs', at: 28, spot: [84, -140], side: 'Civilian', face: 'BB',
-      line: 'Gave the dead their graves',
-      name: 'Basil Biggs', role: 'Black farmer and animal doctor of Gettysburg',
-      text: 'He had moved here so that his children could go to school, and he had helped people escape from slavery. From October 1863 he and ' +
-        'his workers took up the Union dead from the fields and buried them in the new national cemetery.',
-      note: 'He is shown beside the ground of the cemetery.',
-      after: 'With the money he bought a farm, and he helped to found a burial ground for Black people of the town.',
-      sources: [xwiki('Basil Biggs', 'Basil_Biggs'), { label: 'American Battlefield Trust: African Americans in Gettysburg',
-        url: 'https://www.battlefields.org/learn/articles/african-americans-gettysburg' }],
-    },
-    {
-      id: 'cornelia-letter', kind: 'letter', at: 24, of: 'cornelia',
-      line: 'About writing to soldiers’ wives',
-      name: 'Cornelia Hancock on her work', role: 'From a letter of July 1863',
-      day: 'About the days after 6 July',
-      quote: 'I would get on first rate if they would not ask me to write to their wives; that I cannot do without crying, which is not pleasant ' +
-        'to either party.',
-      text: 'Many of the men she wrote for knew that they would not live.',
-      after: 'Her letters were printed as a book after her death.',
-      sources: [NURSE],
-    },
-    {
-      id: 'address', kind: 'fact', at: 31, spot: [104, -128], look: [-0.4, 0.45, 0.8], far: 110,
-      line: 'Two minutes that people remember',
-      name: 'The Gettysburg Address', role: 'President Lincoln, 19 November 1863',
-      text: 'The new cemetery for the Union dead was opened on this hill. Lincoln spoke for about two minutes, only some 270 words. He called for ' +
-        '“a new birth of freedom”, and for “government of the people, by the people, for the people”.',
-      after: 'Most of the Union dead of the battle lie there, many of them without a name.',
-      sources: [{ label: 'Wikipedia: Gettysburg Address', url: 'https://en.wikipedia.org/wiki/Gettysburg_Address' }],
     },
   );
 } // prettier-ignore

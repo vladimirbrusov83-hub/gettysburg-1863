@@ -18,12 +18,11 @@ const SIZE = { laptop: [1440, 900, 1.5, false], phone: [375, 812, 3, true], side
 const wait = ms => new Promise(r => setTimeout(r, ms));
 async function main() {
   const [mode = 'all', a, b, c] = process.argv.slice(2),
-    port = 9400 + (process.pid % 500),
     chrome = spawn(
       CHROME,
       [
         '--headless=new',
-        '--remote-debugging-port=' + port,
+        '--remote-debugging-port=0', // Chrome picks a free one and writes it down
         '--user-data-dir=' + dir,
         '--no-first-run',
         '--use-angle=metal',
@@ -39,6 +38,7 @@ async function main() {
     for (let i = 0; i < 60 && !tab; i++) {
       await wait(200);
       try {
+        const port = fs.readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0];
         tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === 'page');
       } catch (e) {}
     }
@@ -338,7 +338,7 @@ async function main() {
       await wait(1500);
       if (who === 'map') await run(`__g.pause(); __g.set(SCENES.find(s => s.id === '${n}').from + SCENES.find(s => s.id === '${n}').len * 0.5)`), await wait(500), await run(`document.querySelector('.xall').click()`);
       else if (who !== 'list')
-        await run(`__g.explore.show(EXPLORE.find(e => e.id === '${who}')); for (let i = 1; i < ${+n || 1}; i++) document.querySelectorAll('.xsteps button')[1].click()`);
+        await run(`__g.explore.show(EXPLORE.find(e => e.id === '${who}')); for (let i = 1; i < ${+n || 1}; i++) (document.querySelectorAll('.xsteps button')[1] || document.querySelector('.xgo button')).click()`);
       await wait(3000);
       report();
       const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 });

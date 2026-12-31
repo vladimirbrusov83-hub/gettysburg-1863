@@ -146,5 +146,6 @@ function makeExploreGround(scene) {
       m.children.forEach(k => (k.geometry.dispose(), k.material.dispose()));
     });
   }
-  return { draw, grow, ring, wipe, drawn, halo };
+  const shade = (spot, up, area) => add(sightShade(spot, up, area), drawn);
+  return { draw, grow, ring, shade, wipe, drawn, halo };
 }

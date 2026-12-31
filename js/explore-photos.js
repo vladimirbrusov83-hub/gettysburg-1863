@@ -171,18 +171,17 @@
   inScene(
     'rain',
     shot({
-      id: 'lincoln-photo', at: 30, spot: [98, -118],
+      id: 'lincoln-photo', scene: 'address', at: 14, spot: [92, -118],
       line: 'The day Lincoln spoke here',
       name: 'The crowd around Lincoln', role: 'The new cemetery, 19 November 1863',
       text: 'About 15,000 people came when the cemetery for the Union dead was opened. President Lincoln is somewhere among the ' +
         'people at the back. He spoke for only about two minutes.',
-      note: 'This was more than four months after the battle.',
       after: 'His speech, the Gettysburg Address, became one of the most famous in American history.',
     }, 'lincoln-1863', '19 November 1863', 'A large crowd, many in tall hats, with soldiers in rows; two boys in front',
     'Mathew Brady’s studio, National Archives, 529085. Public domain.',
     'Crowd_of_citizens,_soldiers,_and_etc._with_Lincoln_at_Gettysburg._-_NARA_-_529085.jpg', [xwiki('Gettysburg Address', 'Gettysburg_Address')]),
     shot({
-      id: 'sanitary-photo', at: 22, spot: [70, -340],
+      id: 'sanitary-photo', scene: 'town', at: 14, spot: [70, -340],
       line: 'Helpers brought food and bandages',
       name: 'Help for the wounded', role: 'Offices of the U.S. Sanitary Commission in the town',
       text: 'The Sanitary Commission was run by citizens, not by the army. It collected money and goods for sick and wounded ' +

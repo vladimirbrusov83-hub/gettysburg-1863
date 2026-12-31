@@ -14,6 +14,8 @@ const AIR = {
   cannonade: { wind: 0.4 },
   charge: { wind: 0.5, tread: [0.8, -110, 10, 40], drums: [1, 30, -150, 20] },
   rain: { wind: 0.5, rain: 1, wheels: [0.9, -170, -485], tread: [0.5, -250, -310] },
+  town: { wind: 0.4, wheels: [0.8, 90, -350], tread: [0.2, 90, -350] },
+  address: { wind: 0.6, tread: [0.6, 91, -300, 14], drums: [0.7, 11, 91, -290] },
 };
 const VOICES = 30; // single sounds heard at once, at most
 function noiseList(shots, guns, hits, drums) {

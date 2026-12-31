@@ -77,6 +77,7 @@
     buildWoods(scene, small);
     buildFieldFences(scene);
     const works = buildWorks(scene),
+      cemetery = buildCemetery(scene),
       rain = makeRain(scene, small);
     buildBoulders(scene);
     buildGrass(scene, small);
@@ -203,6 +204,8 @@
       turn.reset(); // every scene opens on its own view
       works.visible = STORY ? !!SCENES[i].works : MODE === 'field';
       if (STORY) BLISS.burn(!!SCENES[i].burned);
+      cemetery.visible = STORY && SCENES[i].id === 'address';
+      AUTUMN.value = STORY && SCENES[i].autumn ? 1 : 0;
       rain.o.visible = STORY && !!SCENES[i].rain;
       relight(STORY ? SCENES[i].light : LIGHT);
       landDetail(new THREE.Vector3(), 1e5); // shadows are always drawn from the same trees
@@ -223,7 +226,8 @@
       clock = arg('t') ? +arg('t') : calm && !STORY ? 33 : 0,
       dirty = true,
       drawn = '',
-      lost = false;
+      lost = false,
+      stand = null; // the viewer stands on the ground in a commander's place
     const start = V(VIEWS[arg('view')] ? arg('view') : proof ? 'hero' : MODE === 'drill' ? 'drill' : MODE === 'field' ? 'field' : 'table');
     if (follow) cameraAt(clock, tall(), camera.position, controls.target, calm);
     else {
@@ -235,6 +239,7 @@
     turn.after();
     const setFollow = v => {
         if (!STORY || v === follow) return;
+        if (v) setStand(null);
         follow = v;
         fly = null;
         home = v ? { u: calm ? 1 : 0, lens: camera.zoom, p: poseOf(...camera.position.toArray(), ...controls.target.toArray()) } : null;
@@ -245,6 +250,7 @@
         controls.enablePan = !v; // a pinch must not slide the story's view
       },
       goTo = v => {
+        setStand(null);
         setFollow(false);
         if (calm) {
           camera.position.copy(v.pos);
@@ -253,6 +259,20 @@
         }
         fly = { u: 0, p0: camera.position.clone(), t0: controls.target.clone(), v };
       };
+    function setStand(v) {
+      // v: x, z, up (his eyes above the ground), face (compass heading). null: back to the camera in the air; gives the view from before
+      const was = stand;
+      if (v) {
+        setFollow(false);
+        fly = null;
+        const back = was ? was.back : { pos: camera.position.clone(), tgt: controls.target.clone() };
+        stand = makeStand(v, { camera, controls, tall, calm, back });
+      } else stand = null;
+      controls.enabled = !stand;
+      dirty = true;
+      return was && was.back;
+    }
+    setStand.fly = goTo;
     const toScene = s => {
       clock = s.land;
       setFollow(false); // fly there from wherever the camera is
@@ -330,6 +350,7 @@
       bSpeed.setAttribute('aria-label', `Speed ${speed} times`);
     };
     chips.innerHTML =
+      (STORY ? '<button data-find>Find a regiment</button>' : '') +
       Object.entries(VIEWS)
         .map(([k, v]) => `<button data-v="${k}">${v.name}</button>`)
         .join('') +
@@ -344,7 +365,8 @@
     });
     chips.onclick = e => {
       const b = e.target.closest('button');
-      if (b) {
+      if (b && b.dataset.find !== undefined) explore.find();
+      else if (b) {
         goTo(V(b.dataset.v));
         menu(false);
       }
@@ -368,6 +390,7 @@
         proof,
         menu,
         test,
+        standing: () => !!stand,
         clock: local,
         take: slide => {
           // turning and zooming go together with the story; only sliding the view lets go of it
@@ -375,9 +398,12 @@
           if (slide) setFollow(false);
         },
       });
+    lookAround(el, () => stand);
     const explore = STORY
       ? makeExplore({
           scene, camera, tall, goTo, setFollow, setPlay, menu,
+          stand: setStand,
+          standing: () => stand,
           following: () => follow,
           playing: () => playing,
           clock: () => clock,
@@ -478,7 +504,7 @@
       } else if (dirty) set(clock);
       sound.tick(STORY ? SCENES[act].id : MODE, made[Math.max(0, act)].noise, local(), playing, STORY ? 1 - darkAt(clock) : 1);
       let lean = 0;
-      if (!follow && camera.zoom !== 1) {
+      if (!follow && !stand && camera.zoom !== 1) {
         camera.zoom = Math.abs(camera.zoom - 1) < 0.002 ? 1 : lerp(1, camera.zoom, Math.exp(-dt * 3));
         dirty = true;
       }
@@ -500,6 +526,8 @@
           dirty = true;
         }
         camera.zoom = lens;
+      } else if (stand) {
+        if (stand.step(dt)) dirty = true;
       } else if (fly) {
         fly.u = Math.min(1, fly.u + dt / 1.6);
         const k = smooth(fly.u);
@@ -518,7 +546,7 @@
         turn.settle(w, dt);
         camera.rotateZ(lean * (1 - w * Math.min(1, Math.abs(turn.me.yaw) + Math.abs(turn.me.tilt) + Math.abs(turn.me.zoom)))); // into the turn, like a drone
       }
-      else controls.update();
+      else if (!stand) controls.update();
       floor();
       turn.after();
       touchy.placeTag();

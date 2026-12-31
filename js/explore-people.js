@@ -30,6 +30,7 @@ function makeExplorePeople(o) {
   function placeOf(e0) {
     // where an entry is now: { x, y, z } on the ground, up = height of the marker, r = size of the ring of light. null: not on the field
     const e = personOf(e0);
+    if (e.kind === 'unit') return o.here() ? o.unitPlace(e, o.clock()) : null;
     if (e.spot && e.kind !== 'person') return { x: e.spot[0], y: groundY(...e.spot), z: e.spot[1], up: 5, r: 0 };
     if (!o.here()) return null;
     if (units !== o.units()) {
@@ -43,7 +44,7 @@ function makeExplorePeople(o) {
     if (!m && !(u && u.wheels)) return null;
     const { x, z } = m ? manAt(m, o.clock(), q) : wheelsAt(u.wheels[0], o.clock(), q),
       ride = !!(m && m.mount);
-    return { x, y: groundY(x, z), z, up: ride ? 4.4 : 3, r: ride ? 2.8 : 2, m };
+    return { x, y: groundY(x, z) + ((m && m.up) || 0), z, up: ride ? 4.4 : 3, r: ride ? 2.8 : 2, m };
   }
   const present = e => {
     const p = personOf(e),
@@ -59,7 +60,7 @@ function makeExplorePeople(o) {
       const im = f.appendChild(xmake('img'));
       im.alt = '';
       im.src = e.pic ? e.pic.face : e.face;
-    } else f.textContent = e.face || { letter: '✉', view: '➶', fact: 'i' }[e.kind];
+    } else f.textContent = e.face || { letter: '✉', view: '➶', fact: 'i', stand: '◉' }[e.kind];
     return f;
   }
   function fill(to) {
@@ -136,11 +137,12 @@ function makeExplorePeople(o) {
   function tick(chosen, flying) {
     const here = o.here(),
       W = here ? walls() : [],
-      who = chosen && chosen.kind !== 'view' ? personOf(chosen) : null,
+      quiet = !!chosen && /^(view|stand|unit)$/.test(chosen.kind), // the drawings, or his own view, stand alone
+      who = chosen && !quiet ? personOf(chosen) : null,
       sets = [];
     let mine = null;
     PEOPLE.forEach(e => {
-      const p = here && !(chosen && chosen.kind === 'view') && (present(e) || e === who) && placeOf(e),
+      const p = here && !quiet && (present(e) || e === who) && placeOf(e),
         s = p && toScreen(p),
         ok = s && !s.back && free(W, s.x, s.y - 32, 24, 34);
       if (e === who) mine = { s, ok };

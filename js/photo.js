@@ -67,6 +67,7 @@ const TRI = `
   vec3 tri(sampler2D s, vec3 p, vec3 n, float k, out vec3 d){ vec3 a = abs(n); int f = a.y > .7 ? 0 : (a.x > a.z ? 1 : 2);
     vec3 q = ph(s, (f == 0 ? p.xz : (f == 1 ? p.zy : p.xy)) * k);
           d = f == 0 ? vec3(q.x, 0., q.y) : (f == 1 ? vec3(0., q.y, q.x) : vec3(q.x, q.y, 0.)); return q; }\n`;
+const AUTUMN = { value: 0 }; // 1 in November: straw-coloured grass, brown leaves
 const SURFACE = {
   ground: {
     uses: ['grass', 'earth', 'leaves'],
@@ -80,6 +81,7 @@ const SURFACE = {
       vec3 s = mix(mix(a, l, wood), e, mud); dn = vec3(s.x * .87 + s.y * .5, 0., s.y * .87 - s.x * .5) * mix(.75, .9, mud);
       float dry = vn(g * .021 + 3.) * .6 + vn(g * .09) * .4;   // some patches greener, some burnt by the summer
       C *= mix(mix(vec3(.80, .86, .78), vec3(1.08, .95, .84), dry) * (.78 + .44 * vn(g * .24 + 9.)), vec3(1.), max(mud, wood));
+      C = mix(C, vec3(1.18, .95, .62) * dot(C, vec3(.3, .6, .1)), uAutumn * .62 * (1. - mud));
       C *= mix(1., s.z, mix(.85, 1., mud)) * 1.06;`,
   },
   leaf: {
@@ -88,7 +90,8 @@ const SURFACE = {
         float edge = dot(normal, normalize(vViewPosition)), far = smoothstep(60., 220., length(vViewPosition));
         if (edge < .42 * (1. - far) && a.z * .5 + edge < .62) discard;   // leaves, not a smooth ball, against the sky
         dn = (d * 1.3 + e * .8) * (1. - .6 * far); C *= mix(a.z, 1., far * .5) * mix(b.z, 1., .4) * (.8 + .5 * vn(P.xz * .11));
-          C.r *= .82 + .5 * vn(P.xz * .05 + 7.); }
+          C.r *= .82 + .5 * vn(P.xz * .05 + 7.);
+        C = mix(C, mix(vec3(1.5, .72, .3), vec3(1.25, .95, .55), vn(P.xz * .13)) * C.g, uAutumn * .85); }
       else { vec3 b = ph(ph_wood, vec2(L.x * 9. + L.z * 7., L.y * 3.)); C *= b.z; }`,
   },
   rock: {
@@ -130,6 +133,7 @@ function photoMat(kind, o, also) {
   m.customProgramCacheKey = () => 'photo-' + kind + (LITE.on ? 'L' : '');
   m.onBeforeCompile = sh => {
     w.uses.forEach(k => (sh.uniforms['ph_' + k] = PHOTOS[k]));
+    sh.uniforms.uAutumn = AUTUMN;
     const pass = 'varying vec3 vWP, vLP; varying float vSeed;\n' + (w.attr ? 'varying float vSurf;\n' : '');
     sh.vertexShader =
       (w.attr ? 'attribute float surf;\n' : '') +
@@ -148,6 +152,7 @@ function photoMat(kind, o, also) {
       (LITE.on ? '#define LITE\n' : '') +
       pass +
       w.uses.map(k => `uniform sampler2D ph_${k};\n`).join('') +
+      'uniform float uAutumn;\n' +
       NOISE_GLSL +
       PHOTO_GLSL +
       TRI +

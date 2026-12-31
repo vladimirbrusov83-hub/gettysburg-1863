@@ -73,7 +73,7 @@ window.runArmy = function (from, to) {
           const y = lerp(FEET[o.r0 * 8 + j], FEET[o.r1 * 8 + j], o.f) * s,
             z = lerp(FEET[o.r0 * 8 + j + 1], FEET[o.r1 * 8 + j + 1], o.f) * s,
             a = z * c + y * h;
-          low = Math.min(low, o.y - o.lift + y * c - z * h - groundY(o.x + f * a, o.z + g * a));
+          low = Math.min(low, o.y - o.lift + y * c - z * h - groundY(o.x + f * a, o.z + g * a) - (q.m.up ? q.m.up + groundY(...GROUNDS.stage) - groundY(o.x + f * a, o.z + g * a) : 0));
         }
         if (q.c === 'horse') hoof = Math.max(hoof, Math.abs(low));
         else foot = Math.max(foot, Math.abs(low));
