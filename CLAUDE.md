@@ -42,6 +42,10 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/sound.js | `AIR` (steady sounds and drums per scene), `noiseList` (guns, muskets, shells from the same data as the smoke), the button |
 | js/explore-data.js, -data2, -steps (Pickett's Charge), explore-SCENE.js (the other ten), explore-help.js | "Explore", content only, off by default. **A new person, letter or fact = one entry in the scene's file** (`inScene('ID', …)`; format at the top of explore-data.js and explore-steps.js) with its source in SOURCES.md, then `check.js explore`. `at` = key second of that scene; choosing an entry moves the clock there. Tactics views: `force: { red: [men, who], blue: … }` = two bars, `dash: true` = falling back or only a plan, a fourth word in a name = its colour; `camera: { turn }` frames itself; `through` shines through trees and houses. No photographs of the dead; pictures in `img/`, under 60 KB, with a small square `face` |
 | js/explore-more1.js, -more2, -more3 | more people, photographs and numbers for 1, 2 and 3–4 July. `numbers: [[what, Union, Confederate], …]` = a table; `pic: photo(…)` on a fact = a wide picture and a square marker |
+| js/scenes-after.js, day4.js, folk.js | the two closing scenes: `town` (hospitals, July) and `address` (19 November, `autumn`): story and camera; who stands where (`GROUNDS` = platform and pole, `buildCemetery`); civilians, their poses, `folk` (standing, sitting), `strollers` (walking). `m.up` = on the platform |
+| js/explore-after.js | Explore for the two closing scenes |
+| js/explore-stand.js, -lookout.js, -sight.js | "Through their eyes" (`kind: 'stand'`): content; the camera at a commander's eyes with the battle running; `sightFrom` = what ground he could see. A sign must be on visible ground, `hidden` on ground he could not see (checked) |
+| js/explore-find.js, find-index.js, find-numbers.js | regiment finder: field, results and card; index worked out from the scenes' tables; numbers (generated, do not open): `lossOf(key)`. Empty = the source does not say |
 | js/explore-photos.js | period photographs of places, at least two per scene where they could be found; listed under "Photographs" (`headingOf` in explore-steps.js). Crop to 720 x 480 so that no dead people or horses show |
 | js/explore-figures.js | a figure for everybody Explore tells about (`castPeople`, last step of every scene's layout): `spot` = his own figure (`ride: true` on horseback, `as` = kind, `falls` = second he is hit), `over` = the regiment's officer (`man: true` = one of its men). Moving a `spot` means `bake`. Civilians have clothes of their own |
 | js/explore-portraits.js | portraits by person id, loaded last; `small: true` for tiny originals |
@@ -51,12 +55,12 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/core.js, look.js, sky.js | from Vladimir, small edits |
 
 ## Checks (all in the first line can run together; the timing ones must run alone)
-`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `flights` · `film` (speed, turning, jolts and what comes near the camera, every shot, wide and tall) · `explore SIZE SECOND SCENE` (SIZE: laptop, phone, tiny, side, low; SECOND of the scene; SCENE left out = charge) · `turn` · `turn phone` (real drags and pinches) · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
+`node tools/check.js scene ID [phone]` (IDs in scenes.js) · `story` · `why SCENE UNIT` (what blocks a unit) · `map` (also every page layout, six screen sizes) · `sound` · `flights` · `film` (speed, turning, jolts and what comes near the camera, every shot, wide and tall) · `explore SIZE SECOND SCENE` (SIZE: laptop, phone, tiny, side, low; SECOND of the scene; SCENE left out = charge) · `finder SIZE` · `turn` · `turn phone` (real drags and pinches) · `rules` · `picture` · `same` · `drill` · `field laptop 1` · `field laptop 2` · `field phone`
 Timing: `pace` · `pace phone` · `start` · `load` · `load phone` · `table` · `time` · `stress`. One picture: `node tools/check.js shot NAME "?view=town" [phone|side]`
 Everybody of a scene, one picture each: `people SCENE [phone]`. One open card: `card NAME ID[:STEP] [phone]` (ID `list:SCENE` = the open list, `map:SCENE` = "Show all on the map"). Several moments in one picture: `sheet NAME 12,37,66 [phone]`. Address endings: none = the story; `?field=1`; `?drill=1`; `?proof=1` (45 s at the Angle); `?still=1` (no armies); `?t=33`; `?view=`; `?stress=1`; `?fixed`; `?plain`.
 
 ## State
-All six milestones are built: seven scenes as eleven parts, 569 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
+All six milestones are built: seven scenes and a closing one as thirteen parts, about 670 s, with sound. Live: https://gettysburg-1863.vercel.app/ (Vercel deploys every push to main; GitHub: gettysburg-1863, public).
 Each scene has its own men, drawn, tapped and checked alone. The change happens in mid-flight (`s.at`), while the camera flies past and looks at a place with no soldiers in view (`VIA`: `see`, never down at the ground, `STEEP`), then turns to the next fight; the sun is dimmed at that moment; the next cast is made 7 s early. Viewers who hold the camera, or ask for less motion, get a fade.
 Turning, tilting and zooming (drag, pinch, wheel, Rotate button) are laid over the story's camera by `makeTurn` in controls.js and do not let go of it; `freeAt` in flight.js takes them back to zero before the armies change. Only right-drag, a tap on a place or the menu lets go.
 Scenery is cleared for everybody of every scene (`tread`, kept in taken.js), so the ground is the same on every page. In woods men go in files 3.4 m apart and trees step aside.
@@ -65,8 +69,9 @@ Emmitsburg Road fences stay whole between `HELD.z0` and `z1`; units with the opt
 `?proof=1` and the charge share the same men at the Angle; `ATTACK.at` shifts all times. `CASTS.charge.fire` = files struck by shells on the way (`underFire`). `wide` in a scene: from then on the view may be empty. `ask "EXPRESSION"` in check.js questions the page.
 
 ## Camera
+`lift: [m, …]` in a scene = height of its flights between shots (over roofs), `calm` = slower turns.
 Shots in scenes.js are written round what they look at: `[second, x, z, look height, heading, distance, camera height]`. One clear move each: a high opening, a low pass (7 to 15 m), an arc, a pull-back.
 After changing the first or last key of a scene, run `flights` and `film`: the place each flight passes (`VIA`) was searched for smooth turns, no soldiers in view at the change and no map edge. It must also lie on the way to the next scene (no spinning away from it, no flying backwards); the checks do not test that.
 
 ## Next
-All eleven parts are filled (1,500 to 5,900 figures, up to 2,750 on phones; limits 6,200 and 2,800 in the checks). Nothing planned; feedback only. Share image: `node tools/check.js share SECOND` writes share.jpg.
+All thirteen parts are filled (1,500 to 5,900 figures, the town 430, up to 2,750 on phones; limits 6,200 and 2,800 in the checks). Nothing planned; feedback only. Share image: `node tools/check.js share SECOND` writes share.jpg.

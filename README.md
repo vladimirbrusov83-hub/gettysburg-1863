@@ -2,7 +2,7 @@
 
 ![The Union line at the stone wall during Pickett's Charge, 3 July](share.jpg)
 
-A tabletop model of the Battle of Gettysburg that you can turn while three days of fighting, and the rain of 4 July, play out in about nine and a half minutes. Viewers only watch; it is not a game. Built with three.js 0.128.0; no build step.
+A tabletop model of the Battle of Gettysburg that you can turn while three days of fighting, the rain of 4 July and the months after it play out in about eleven minutes. Viewers only watch; it is not a game. Built with three.js 0.128.0; no build step.
 
 ## Open it
 Live: https://gettysburg-1863.vercel.app/
@@ -14,7 +14,7 @@ Or double-click `index.html`. It needs an internet connection for three.js and t
 - Right-drag slides the view and lets go of the story; so does tapping a place. Then two fingers slide too.
 - The camera follows the story until you take hold of it. "Follow the story" gives it back.
 - Tap any place, regiment or officer to go there and see the name.
-- Drag the time bar to any moment, or tap a number from 1 to 7 to jump to a scene.
+- Drag the time bar to any moment, or tap a number from 1 to 8 to jump to a scene.
 - Buttons: Play or Pause, Rotate, Speed. Sound is at top right and is off until pressed. The menu at top left jumps between places.
 
 ## Scenes
@@ -27,6 +27,12 @@ Or double-click `index.html`. It needs an internet connection for three.js and t
 | 5 | Evening of 2 July to the morning of 3 July: Culp's Hill and Cemetery Hill |
 | 6 | 3 July: the bombardment and Pickett's Charge |
 | 7 | 4 July: the rain, and the cost |
+| 8 | After the battle: the town as a hospital in July, and Lincoln at the new cemetery on 19 November |
+
+## Explore
+The Explore button opens people, letters, photographs and tactics for every scene.
+- Find a regiment: type a number and a state, like 20th Maine, or only a state. The camera goes to the unit and shows how many men it had and lost.
+- Through their eyes: stand where Lee, Longstreet, Meade, Warren or Buford stood, and see what hills and woods hid from them.
 
 ## What is simplified
 - The figures are representative: one stands for a dozen men or more, one gun for a battery, most lines for a whole brigade. Phones draw fewer.
@@ -35,7 +41,7 @@ Or double-click `index.html`. It needs an internet connection for three.js and t
 - `SOURCES.md` says what is documented, what is disputed and what is a guess.
 
 ## Address endings
-`?t=330` starts at a moment (0 to 432 seconds), `?view=town` opens on a place, `?still` shows the field without armies, `?field` both armies on 3 July about 1 pm, `?proof` only the Angle, `?plain` turns the film look off, `?fixed` stops the picture quality from stepping down.
+`?t=330` starts at a moment (0 to 669 seconds), `?view=town` opens on a place, `?still` shows the field without armies, `?field` both armies on 3 July about 1 pm, `?proof` only the Angle, `?plain` turns the film look off, `?fixed` stops the picture quality from stepping down.
 
 ## Credits
 - Roads, streams, landmarks and marker positions: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License.

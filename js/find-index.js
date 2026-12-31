@@ -75,6 +75,8 @@ const FINDER = {
           const s = FINDER.late.test(key) ? 'charge' : 'cannonade';
           if (!at.has(s)) at.set(s, { scene: s, on: key, reg: r, own: false });
         }
+        // two companies with no place of their own stand with the regiment beside them
+        if (!at.size) for (const [s, id] of regs.split(', ').map(q => single.get(side + inFull(q))).find(Boolean) || []) at.set(s, { scene: s, on: id, own: false });
         return {
           id: 'unit-' + r, kind: 'unit', key: r, brigade: key, name, own,
           side: side === 'C' ? 'Confederate' : 'Union',

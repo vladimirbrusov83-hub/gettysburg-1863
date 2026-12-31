@@ -379,6 +379,21 @@ async function main() {
       await load('laptop', '?fixed&t=0');
       report();
       console.log(JSON.stringify(await run(`whyMoved('${a}', '${b}'.split(','))`), null, 0));
+    } else if (mode === 'finder') {
+      // node tools/check.js finder [laptop|phone|tiny|side|low]: the regiment finder
+      await load(a || 'laptop', '?fixed&t=0');
+      await run(fs.readFileSync(path.join(__dirname, 'find_checks.js'), 'utf8'));
+      report();
+      for (const l of (await run('findChecks()')) || ['FAIL finder: no answer']) {
+        if (l.startsWith('FAIL')) bad++;
+        console.log(l);
+      }
+      for (const [n, q, pick] of [['a', 'Texas', false], ['b', '20th Maine', true]]) {
+        await run(`__g.explore.find(); { const i = document.getElementById('xfindbox'); i.value = '${q}'; i.dispatchEvent(new Event('input')); if (${pick}) document.querySelector('.xfound li button').click(); }`);
+        await wait(3000);
+        const r = await send('Page.captureScreenshot', { format: 'jpeg', quality: 85 });
+        fs.writeFileSync(path.join(__dirname, 'shots', `find-${a || 'laptop'}-${n}.jpg`), Buffer.from(r.data, 'base64'));
+      }
     } else if (mode === 'sound') {
       // node tools/check.js sound: loudness of parts of the story, the sound button, time to read each caption
       await load('laptop', '?fixed&t=0');

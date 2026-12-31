@@ -6,7 +6,7 @@
     CAMP = xwiki('Camp Letterman', 'Camp_Letterman'),
     HOLLYWOOD = xwiki('Hollywood Cemetery', 'Hollywood_Cemetery_(Richmond,_Virginia)'),
     WILLS = xwiki('David Wills', 'David_Wills_(Gettysburg)'),
-    THORN = xwiki('Elizabeth Thorn', 'Elizabeth_Thorn'),
+    WEAVER = { label: 'Historical Marker Database: Dr. Rufus Weaver', url: 'https://www.hmdb.org/m.asp?m=77608' },
     NURSE = { label: 'National Park Service: Cornelia Hancock',
       url: 'https://www.nps.gov/gett/learn/historyculture/wills-house-virtual-identity-cornelia-hancock.htm' }; // prettier-ignore
   inScene(
@@ -70,7 +70,7 @@
       name: 'Edward Everett', role: 'Famous speaker, once governor of Massachusetts',
       text: 'He told the story of the battle from beginning to end, and spoke for about two hours. The crowd had come to hear him. The President’s ' +
         'words were meant only as a short closing.',
-      after: 'The next day he wrote to Lincoln that the President had said more in two minutes than he himself had in two hours.',
+      after: 'The next day he wrote to Lincoln that the President had come as near to the heart of the day in two minutes as he had in two hours.',
       sources: [xwiki('Edward Everett', 'Edward_Everett'), ADDRESS],
     },
     {
@@ -127,10 +127,10 @@
       id: 'southern-dead', kind: 'fact', at: 47, spot: [30, -128], look: [0.6, 0.6, 0.5], far: 110,
       line: 'No place for them here',
       name: 'And the Confederate dead?', role: 'Left in their graves on the fields',
-      text: 'This cemetery was for Union soldiers only. The Confederates stayed where they had been buried, many in long shared graves. After the ' +
-        'war, groups of women in the South collected money to bring them home.',
+      text: 'This cemetery was for Union soldiers only. The Confederates stayed where they had been buried on the farms. In the 1870s, groups ' +
+        'of women in the South collected money to bring them home. Dr. Rufus Weaver found 3,320 of them.',
       after: 'Of these men, 2,935 were buried again in Hollywood Cemetery in Richmond, where General Pickett lies too.',
-      sources: [HOLLYWOOD],
+      sources: [WEAVER, HOLLYWOOD],
     },
   );
 } // prettier-ignore

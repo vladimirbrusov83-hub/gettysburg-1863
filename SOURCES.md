@@ -170,3 +170,21 @@ Artistic choices: most of the new people have no figure, and the card says so. M
 - The text rests on the Wikipedia article linked on each card. Lincoln is not pointed out in the crowd, because people still argue about which figure he is.
 - No free photograph of the guns at Gettysburg was found; the bombardment has the cemetery gate, where Howard's guns stood.
 Artistic choices: markers stand near the place, not on the photographer's exact spot.
+
+## The two closing scenes, what the commanders saw, the regiment finder (31 December 2026)
+Closing scenes (`js/scenes-after.js`, `js/day4.js`, `js/explore-after.js`):
+- [Wikipedia, Camp Letterman](https://en.wikipedia.org/wiki/Camp_Letterman): 14,000 Union and 6,800 Confederate wounded, opened 22 July, six ambulances and four wagons left by each corps, doctors who fainted.
+- [Wikipedia, Gettysburg Address](https://en.wikipedia.org/wiki/Gettysburg_Address): about 15,000 people, Everett's two hours, Lincoln's two minutes, the long mistake about the place of the platform.
+- [Wikipedia, Gettysburg National Cemetery](https://en.wikipedia.org/wiki/Gettysburg_National_Cemetery): William Saunders, 27 October 1863 to 18 March 1864, 3,512 burials, 979 without a name. [David Wills](https://en.wikipedia.org/wiki/David_Wills_(Gettysburg)).
+- The Confederate dead: [marker for Dr. Rufus Weaver](https://www.hmdb.org/m.asp?m=77608) (3,320 moved, 2,935 of them to Richmond), [Hollywood Cemetery](https://en.wikipedia.org/wiki/Hollywood_Cemetery_(Richmond,_Virginia)), [Civil Discourse](https://civildiscourse-historyblog.com/blog/2016/2/2/a-macabre-family-affair-the-weavers-and-the-gettysburg-dead).
+- Volunteers coming by train: [National Women's History Museum](https://www.womenshistory.org/articles/dorothea-dix-and-cornelia-hancock).
+- Artistic choices: the platform, the pole and the graves are near each other because the ground is one fifth of its size; the seats, the wooden boards and the rows of wounded in the streets are sketches. One figure stands for many people. Wills and Cornelia Hancock are shown at likely places.
+
+What the commanders saw (`js/explore-stand.js`): hidden and visible ground is worked out from the measured heights and the woods of the model, not from an account. Places are likely ones. Quotations: [Haskell](https://www.gutenberg.org/ebooks/33121), [Fremantle](https://www.gutenberg.org/ebooks/20928). Warren: [Park Service](https://www.nps.gov/places/gen-warren-monument.htm).
+
+Regiment finder (`js/find-numbers.js`, generated):
+- Union regiments: [Stone Sentinels](https://gettysburg.stonesentinels.com/union-monuments/), page by page; where that page gives no full numbers, [Civil War in the East](https://civilwarintheeast.com/). Confederate regiments: Civil War in the East. Every card links its own page.
+- Brigades: Stone Sentinels, [Union](https://gettysburg.stonesentinels.com/battle-of-gettysburg-facts/strength-casualties-usa/) and [Confederate](https://gettysburg.stonesentinels.com/battle-of-gettysburg-facts/strength-casualties-csa/) army.
+- What a page does not say is left empty and shown as "not recorded"; nothing was filled in from memory or added up from other books. Numbers that could not be right (more lost than came) were left out. Where the page words it in its own way, the numbers were read by hand.
+- The 12th South Carolina's page opens with the name of the 13th; its numbers are used for the 12th, whose colonel it names.
+- Cavalry outside the model: [order of battle, Union](https://en.wikipedia.org/wiki/Battle_of_Gettysburg_order_of_battle:_Union) and [Confederate](https://en.wikipedia.org/wiki/Battle_of_Gettysburg_order_of_battle:_Confederate), [cavalry fights of the third day](https://en.wikipedia.org/wiki/Battle_of_Gettysburg,_third_day_cavalry_battles).

@@ -304,7 +304,7 @@ window.exploreChecks = async function (at, id = 'charge') {
   set(S.from + 50);
   if (id === 'charge' && Math.abs(people.placeOf(PEOPLE[0]).x - a0.x) < 5) bad('a marker does not follow its man');
   // ---- Play pressed with a card open closes the card; then everything off again ----
-  explore.show(MINE[0]);
+  explore.show(MINE.find(e => e.kind !== 'stand'));
   $('bPlay').click();
   await wait(200);
   if (!card.hidden || !__g.playing()) bad('Play does not close the card');

@@ -41,10 +41,10 @@ function makeExploreFind(o) {
     all.forEach(e => {
       const b = ul.appendChild(xmake('li')).appendChild(xmake('button')),
         w = xmake('span', 'xwords'),
-        n = LOSSES[e.key],
+        n = lossOf(e.key),
         f = xmake('span', 'xface ' + e.side.toLowerCase(), parseInt(e.name) || e.name[0]);
       f.setAttribute('aria-hidden', 'true');
-      w.append(xmake('b', '', e.name), xmake('span', 'xside', e.role), xmake('span', '', n ? `${n[0].toLocaleString('en-US')} men, ${lost(n).toLocaleString('en-US')} lost` : ''));
+      w.append(xmake('b', '', e.name), xmake('span', 'xside', e.role), xmake('span', '', n ? inShort(n) : ''));
       b.append(f, w);
       b.onclick = () => pick(e, bestOf(e));
     });
@@ -54,7 +54,18 @@ function makeExploreFind(o) {
       outside.forEach(([name, where]) => l.appendChild(xmake('li', '', `${name}: ${where}`)));
     }
   }
-  const lost = n => n[1] + n[2] + n[3];
+  // what a source says about one regiment, or a brigade: n = { men, killed, wounded, missing, lost, part (of 100) }; what it leaves out is null
+  const say = v => v.toLocaleString('en-US'),
+    parts = n => [n.killed, n.wounded, n.missing],
+    known = n => parts(n).reduce((a, v) => a + (v || 0), 0),
+    whole = n => (parts(n).includes(null) ? n.lost : known(n)),
+    inTen = k => (k < 10 ? `${k} in 100` : `${Math.round(k / 10)} in 10`);
+  function inShort(n) {
+    const men = n.men ? `${say(n.men)} men` : '',
+      all = whole(n),
+      gone = all !== null ? `${say(all)} lost` : n.part !== null ? `about ${inTen(n.part)} lost` : known(n) ? `at least ${say(known(n))} lost` : 'losses not recorded';
+    return [men, gone].filter(Boolean).join(', ');
+  }
   // the scene in which it is drawn by itself comes first, then the first in which its brigade stands
   const bestOf = e => e.places.find(p => p.own) || e.places[0];
   function pick(e, p) {
@@ -62,26 +73,27 @@ function makeExploreFind(o) {
     o.pick(Object.assign({}, e, p, { base: e, at: s.len * 0.42, sources: sourceOf(e), text: '' }));
   }
   const sourceOf = e => {
-    const n = LOSSES[e.key],
-      b = LOST_BRIGADE[e.brigade];
-    return [n ? { label: `${NUMBERS_FROM[e.side].label}: ${e.name}`, url: n[4] } : b ? NUMBERS_FROM.brigades[e.side] : NUMBERS_FROM[e.side]];
+    const n = lossOf(e.key);
+    return [n ? { label: `${n.from}: ${e.name}`, url: n.url } : NUMBERS_FROM[e.side]];
   };
   function body(e, card) {
     // what the card says: how many came, how many were lost, and where else it stands on the field
-    const n = LOSSES[e.key],
-      b = LOST_BRIGADE[e.brigade],
-      use = n || b,
-      p = (cls, text) => card.appendChild(xmake('p', cls, text)),
-      say = v => v.toLocaleString('en-US');
+    const n = lossOf(e.key),
+      use = n || lossOf(e.brigade),
+      p = (cls, text) => card.appendChild(xmake('p', cls, text));
     if (use) {
-      const all = lost(use),
-        bar = xmake('div', 'xlost'),
-        part = clamp(all / use[0], 0, 1);
-      bar.append(xmake('i'));
-      bar.firstChild.style.width = (part * 100).toFixed(1) + '%';
-      p('xday', n ? `${say(use[0])} men, ${say(all)} lost` : `Its brigade: about ${say(use[0])} men, ${say(all)} lost`);
-      card.append(bar);
-      p('', `${say(use[1])} killed, ${say(use[2])} wounded, ${say(use[3])} missing or captured. ${share(part)}`);
+      const all = whole(use),
+        part = all !== null && use.men ? (all / use.men) * 100 : use.part;
+      p('xday', n ? inShort(n)[0].toUpperCase() + inShort(n).slice(1) : `Its brigade: about ${inShort(use)}`);
+      if (part !== null) {
+        const bar = card.appendChild(xmake('div', 'xlost'));
+        bar.append(xmake('i'));
+        bar.firstChild.style.width = clamp(part, 0, 100).toFixed(1) + '%';
+      }
+      const named = ['killed', 'wounded', 'missing or captured'].map((w, i) => [parts(use)[i], w]),
+        told = named.filter(([v]) => v !== null).map(([v, w]) => `${say(v)} ${w}`),
+        gaps = named.filter(([v]) => v === null).map(([, w]) => w);
+      if (told.length) p('', `${told.join(', ')}.${gaps.length ? ` Not recorded: ${gaps.join(', ')}.` : ''}${part !== null ? ' ' + share(part / 100) : ''}`);
       if (!n) p('xnote', 'We found no sure numbers for this regiment alone.');
     } else p('', 'We found no sure numbers for this regiment.');
     const others = e.base.places,
@@ -99,7 +111,7 @@ function makeExploreFind(o) {
     p('xnote', 'The numbers are estimates; other books give slightly different ones. One figure on the field stands for many men.');
   }
   const share = k =>
-    k < 0.02 ? 'It was hardly engaged.' : k >= 0.95 ? 'Almost nobody was left.' : `That is about ${Math.round(k * 100) < 10 ? Math.round(k * 100) + ' in 100' : Math.round(k * 10) + ' in 10'}.`;
+    k < 0.02 ? 'It was hardly engaged.' : k >= 0.95 ? 'Almost nobody was left.' : `That is about ${inTen(Math.round(k * 100))}.`;
   const unitOf = e => {
     const all = o.units();
     return all.find(u => u.id === `${e.on}:${e.reg}`) || all.find(u => u.id === e.on) || all.find(u => u.id.startsWith(e.on + ':'));
