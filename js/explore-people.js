@@ -87,7 +87,7 @@ function makeExplorePeople(o) {
     last = '';
     PEOPLE.forEach(e => {
       const b = xmake('button', 'xmark');
-      b.append(face(e), xmake('span', 'xtag', e.side || (e.pair ? 'then, now' : e.pic ? 'photo' : 'fact')));
+      b.append(face(e), xmake('span', 'xtag', e.side || (e.pair ? 'then, now' : e.pic ? 'picture' : 'fact')));
       b.setAttribute('aria-label', `${e.name}, ${e.side || (shot(e) ? 'photograph' : 'fact')}${e.place ? '. ' + e.place : ''}`);
       b.hidden = true;
       b.onclick = () => o.pick(e, true);

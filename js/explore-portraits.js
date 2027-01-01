@@ -74,6 +74,9 @@
       { small: true }],
     trimble: ['img/trimble.jpg', 'img/trimble-face.jpg', '', 'Portrait_of_Confederate_general_Isaac_Ridgeway_Trimble_(cropped).jpg'],
     letterman: ['img/letterman.jpg', 'img/letterman-face.jpg', '', 'Letterman.jpg'],
+    lincoln: ['img/lincoln.jpg', 'img/lincoln-face.jpg', 'Alexander Gardner, 8 November 1863', 'Abraham_Lincoln_O-77_by_Gardner,_1863.jpg'],
+    everett: ['img/everett.jpg', 'img/everett-face.jpg', 'Mathew Brady', 'Edward_Everett_-_Brady.jpg'],
+    wills: ['img/wills.jpg', 'img/wills-face.jpg', '', 'David_Wills_(1831–1894).png'],
   };
   for (const e of EXPLORE) {
     const p = P[e.id];

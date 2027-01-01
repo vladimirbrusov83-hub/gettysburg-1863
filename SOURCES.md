@@ -180,6 +180,12 @@ Closing scenes (`js/scenes-after.js`, `js/day4.js`, `js/explore-after.js`):
 - Volunteers coming by train: [National Women's History Museum](https://www.womenshistory.org/articles/dorothea-dix-and-cornelia-hancock).
 - Artistic choices: the platform, the pole and the graves are near each other because the ground is one fifth of its size; the seats, the wooden boards and the rows of wounded in the streets are sketches. One figure stands for many people. Wills and Cornelia Hancock are shown at likely places.
 
+Drawings, paintings and more pictures (`js/explore-art.js`, three portraits in `js/explore-portraits.js`), all from Wikimedia Commons, marked public domain there, cropped; the pages are linked on the cards:
+- Five works by [Edwin Forbes](https://en.wikipedia.org/wiki/Edwin_Forbes), artist for Frank Leslie's paper: one drawing of 1863, four paintings made after the battle. The cards say that a painting is not a photograph. Forbes's pictures of Culp's Hill and the Peach Orchard are not used, because fallen men can be seen.
+- Lincoln was photographed by Gardner on 8 November 1863 in Washington, eleven days before the speech. The portrait of Wills was printed in 1886; he is much older there than in 1863.
+- The ticket of William Dole, the plan by William Saunders, a postcard of the town square from the 1930s, two groups of helpers at Camp Letterman (closed by January 1864). The flagpole is a detail of the picture of the crowd.
+- The retreat over the Potomac: [Wikipedia](https://en.wikipedia.org/wiki/Retreat_from_Gettysburg).
+
 What the commanders saw (`js/explore-stand.js`): hidden and visible ground is worked out from the measured heights and the woods of the model, not from an account. Places are likely ones. Quotations: [Haskell](https://www.gutenberg.org/ebooks/33121), [Fremantle](https://www.gutenberg.org/ebooks/20928). Warren: [Park Service](https://www.nps.gov/places/gen-warren-monument.htm). Buford on the Seminary roof rests on the later account of his signal officer, Aaron Jerome; it has been questioned, though the guide who weighs the evidence believes the meeting took place ([Gettysburg Daily](https://www.gettysburgdaily.com/lutheran-theological-seminary-cupola-part-1-with-licensed-battlefield-guide-tim-smith/)), and the card says so.
 
 Regiment finder (`js/find-numbers.js`, generated):

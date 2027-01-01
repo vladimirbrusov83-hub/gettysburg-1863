@@ -46,7 +46,8 @@ Engine reused from github.com/vladimirbrusov83-hub/vladimir-1238 (read-only, nev
 | js/explore-after.js | Explore for the two closing scenes |
 | js/explore-stand.js, -lookout.js, -sight.js | "Through their eyes" (`kind: 'stand'`): content; the camera at a commander's eyes with the battle running; `sightFrom` = what ground he could see. A sign must be on visible ground, `hidden` on ground he could not see (checked) |
 | js/explore-find.js, find-index.js, find-numbers.js | regiment finder: field, results and card; index worked out from the scenes' tables; numbers (generated, do not open): `lossOf(key)`. Empty = the source does not say |
-| js/explore-photos.js | period photographs of places, at least two per scene where they could be found; listed under "Photographs" (`headingOf` in explore-steps.js). Crop to 720 x 480 so that no dead people or horses show |
+| js/explore-photos.js | period photographs of places, at least two per scene where they could be found; listed under "Pictures" (`headingOf` in explore-steps.js). Crop to 720 x 480 so that no dead people or horses show |
+| js/explore-art.js | drawings and paintings by Edwin Forbes, pictures for the closing scenes; same format, same list ("Pictures") |
 | js/explore-figures.js | a figure for everybody Explore tells about (`castPeople`, last step of every scene's layout): `spot` = his own figure (`ride: true` on horseback, `as` = kind, `falls` = second he is hit), `over` = the regiment's officer (`man: true` = one of its men). Moving a `spot` means `bake`. Civilians have clothes of their own |
 | js/explore-portraits.js | portraits by person id, loaded last; `small: true` for tiny originals |
 | js/explore.js, explore-people.js, explore-tactics.js, explore-ground.js | Explore's engine: button, card, camera (`frame`); the list and round markers, made anew when the scene changes (`enter`); tactics step by step with names; drawings and the ring of light |
