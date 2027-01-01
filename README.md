@@ -47,3 +47,14 @@ The Explore button opens people, letters, photographs and tactics for every scen
 - Roads, streams, landmarks and marker positions: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, Open Database License.
 - Ground heights: [Mapzen terrain tiles](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) (public elevation data).
 - Orders of battle and events: see `SOURCES.md`.
+
+## License
+The code and the texts written for this project are under the [MIT License](LICENSE). Teachers, students and developers may use, change and share them, also in paid work, as long as the copyright and license notice stays with the copy.
+
+These parts are not covered by it and keep their own terms:
+- **Map data** (roads, streams, landmarks and marker positions in `js/map.js`, `js/plan.js` and `js/july3.js`): © OpenStreetMap contributors, [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). If you reuse it, credit OpenStreetMap and share changes to the data under the same license.
+- **Ground heights** (`js/heights.js`): see the [Mapzen terrain tiles attribution](https://github.com/tilezen/joerd/blob/master/docs/attribution.md).
+- **Photographs, drawings and paintings** (`img/`): marked public domain, CC0 or without known restrictions at their source. Each card in Explore links its picture's page; check it before you reuse a picture.
+- **Surface photographs** (`textures/`): CC0, from [Poly Haven](https://polyhaven.com/license).
+- **Quotations** from letters, books and web pages belong to their sources, named on the cards and in `SOURCES.md`.
+- three.js (MIT) and the Alegreya fonts (Open Font License) are loaded from the internet and are not part of this repository.
