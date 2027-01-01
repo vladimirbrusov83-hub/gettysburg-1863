@@ -3,106 +3,172 @@
 // regiment | men brought | killed | wounded | missing | lost in all, where only that is given | lost of 100, where only that is given | page
 const LOSS_TABLE = `
 19th IN|339|27|133|50|||s:indiana/19th-indiana
-7th IN||2|5|3|||s:indiana/7th-indiana
-95th NY|261||||||s:new-york/new-york-infantry/95th-new-york
+24th MI|496|89|218|56|||u:michigan/24th-michigan
+2nd WI|302||||||u:wisconsin/2nd-wisconsin-infantry
+6th WI|340|30|116|22|||s:wisconsin/6th-wisconsin
+7th WI|370|39|103|52|||u:wisconsin/7th-wisconsin
+7th IN|437|2|5|3|||u:indiana/7th-indiana
+76th NY|375|32|132|70|||u:new-york-regiments-and-batteries/76th-new-york
+84th NY|356|13|105|99|||u:new-york-regiments-and-batteries/84th-new-york
+95th NY|261|7|62|46|||u:new-york-regiments-and-batteries/95th-new-york
 147th NY|380||||301||s:new-york/new-york-infantry/147th-new-york
+56th PA||17|58|55|||s:pennsylvania/pennsylvania-infantry/56th-pennsylvania
+16th ME|275|11|63|159|||u:maine/16th-maine
 13th MA|284|7|77|101|||s:massachusetts/13th-massachusetts
 94th NY|445|12|58|175|||s:new-york/new-york-infantry/94th-new-york
-104th NY|309|11|||184||s:new-york/new-york-infantry/104th-new-york
-107th PA|255||||165||s:pennsylvania/pennsylvania-infantry/107th-pennsylvania
+104th NY|309|11|81|92|||s:new-york/new-york-infantry/104th-new-york
+107th PA|255|16|51|98|||s:pennsylvania/pennsylvania-infantry/107th-pennsylvania
 12th MA|301|5|52|62|||s:massachusetts/12th-massachusetts
 83rd NY|215|6|18|58|||s:new-york/new-york-infantry/83rd-new-york
-80th NY|375||||||s:new-york/new-york-infantry/80th-new-york
-121st PA|265||||179||s:pennsylvania/pennsylvania-infantry/121st-pennsylvania
-142nd PA|336||||211||s:pennsylvania/pennsylvania-infantry/142nd-pennsylvania
+97th NY|255|12|36|78|||u:new-york-regiments-and-batteries/97th-new-york
+11th PA|292|13|62|57|||s:pennsylvania/pennsylvania-infantry/11th-pennsylvania
+88th PA|294|18|50|53|||u:pennsylvania/88th-pennsylvania-infantry
+90th PA|208|11|44||94||u:pennsylvania/90th-pennsylvania-infantry
+80th NY|375|35|111|24|||u:new-york-regiments-and-batteries/80th-new-york
+121st PA|265|12|106|61|||s:pennsylvania/pennsylvania-infantry/121st-pennsylvania
+142nd PA|336|31|110|70|||s:pennsylvania/pennsylvania-infantry/142nd-pennsylvania
 151st PA|467|51|211|75|||s:pennsylvania/pennsylvania-infantry/151st-pennsylvania
 143rd PA|515|21|141|91|||s:pennsylvania/pennsylvania-infantry/143rd-pennsylvania
+149th PA|450|66|159|111|||u:pennsylvania/149th-pennsylvania-infantry
 150th PA|264|53|134|77|||s:pennsylvania/pennsylvania-infantry/150th-pennsylvania
+13th VT|480|22|80||||u:vermont/13th-vermont
 14th VT|647|19|76||||s:vermont/14th-vermont
 16th VT|661|16|102|1|||s:vermont/16th-vermont
-61st NY|||6||||s:new-york/new-york-infantry/61st-new-york
+5th NH|182|31|50||||u:new-hampshire/5th-new-hampshire
+61st NY|148|14|46||||u:new-york-regiments-and-batteries/61st-new-york
+81st PA|175|9|45|8|||u:pennsylvania/81st-pennsylvania-infantry
+148th PA|468|27|93|5|||u:pennsylvania/148th-pennsylvania-infantry
 28th MA|265|8|57|35|||s:massachusetts/28th-massachusetts
+63rd NY|112|7|8|8|||u:new-york-regiments-and-batteries/63rd-new-york
+69th NY|75|5|14|6|||u:new-york-regiments-and-batteries/69th-new-york
+88th NY|126|7|17|4|||u:new-york-regiments-and-batteries/88th-new-york
 116th PA|142||||37||s:pennsylvania/pennsylvania-infantry/116th-pennsylvania
-52nd NY|134||||||s:new-york/new-york-infantry/52nd-new-york
+52nd NY|134|4|25|10|||u:new-york-regiments-and-batteries/52nd-new-york
+57th NY|179|4|28|2|||u:new-york-regiments-and-batteries/57th-new-york
 66th NY|176|5|29|16|||s:new-york/new-york-infantry/66th-new-york
-140th PA|589||||241||s:pennsylvania/pennsylvania-infantry/140th-pennsylvania
+140th PA|589|53|128|60|||s:pennsylvania/pennsylvania-infantry/140th-pennsylvania
 27th CT|75|10|23|4|||s:connecticut/27th-connecticut
+2nd DE|280|11|61|12|||s:delaware/2nd-delaware
 64th NY|237|15|64|19|||s:new-york/new-york-infantry/64th-new-york
-53rd PA|135||||||s:pennsylvania/pennsylvania-infantry/53rd-pennsylvania
+53rd PA|135|7|66|6|||u:pennsylvania/53rd-pennsylvania-infantry
+145th PA|228|24|59|10|||u:pennsylvania/145th-pennsylvania-infantry
+19th ME|405|55|137|4|||u:maine/19th-maine
 15th MA|304|23|97|28|||s:massachusetts/15th-massachusetts
-82nd NY|394||||||s:new-york/new-york-infantry/82nd-new-york
+1st MN|420|50|173|1|||u:minnesota/1st-minnesota-infantry-regiment
+82nd NY|394|45|132|15|||u:new-york-regiments-and-batteries/82nd-new-york
+69th PA|258||||137||s:pennsylvania/pennsylvania-infantry/69th-pennsylvania
 71st PA|331|21|58|19|||s:pennsylvania/pennsylvania-infantry/71st-pennsylvania
-72nd PA||458|||||s:pennsylvania/pennsylvania-infantry/72nd-pennsylvania
+72nd PA|498|62|133|2|||u:pennsylvania/72nd-pennsylvania
 106th PA|335|9|54|1|||s:pennsylvania/pennsylvania-infantry/106th-pennsylvania
 19th MA|231|9|61|7|||s:massachusetts/19th-massachusetts
 20th MA|301|30|94|3|||s:massachusetts/20th-massachusetts
-7th MI||19|41||||s:michigan/7th-michigan
-42nd NY|197||||||s:new-york/new-york-infantry/42nd-new-york
-59th NY|182||6||||s:new-york/new-york-infantry/59th-new-york
+7th MI|165|21|44||||u:michigan/7th-michigan
+42nd NY|197|15|55|4|||u:new-york-regiments-and-batteries/42nd-new-york
+59th NY|182|6|28||||s:new-york/new-york-infantry/59th-new-york
 14th IN|236|6|25||||s:indiana/14th-indiana
 4th OH|229|9|17|5|||s:ohio/4th-ohio
-8th OH|209||||||s:ohio/8th-ohio
+8th OH|209|19|83|1|||u:ohio/8th-ohio-infantry
 7th WV|319|5|41|1|||s:west-virginia/7th-west-virginia-infantry
 14th CT|200|10|52|4|||s:connecticut/14th-connecticut
-12th NJ|532||||||s:new-jersey/12th-new-jersey
-10th NY||2|4||||s:new-york/new-york-infantry/10th-new-york
-108th NY|200|16|102|||50|s:new-york/new-york-infantry/108th-new-york
+1st DE|288|10|54|13|||s:delaware/1st-delaware
+12th NJ|532|23|83|9|||u:new-jersey/12th-new-jersey
+10th NY|98|2|4||||u:new-york-regiments-and-batteries/10th-new-york
+108th NY|200|16|86||||s:new-york/new-york-infantry/108th-new-york
 39th NY|332||||||s:new-york/new-york-infantry/39th-new-york
+111th NY|390|58|177|14|||u:new-york-regiments-and-batteries/111th-new-york
+125th NY|500|26|104|9|||u:new-york-regiments-and-batteries/125th-new-york
+126th NY|455|40|181|10|||u:new-york-regiments-and-batteries/126th-new-york
 57th PA|207|11|46|58|||s:pennsylvania/pennsylvania-infantry/57th-pennsylvania
-63rd PA|||||34||s:pennsylvania/pennsylvania-infantry/63rd-pennsylvania
-68th PA|||||183||s:pennsylvania/pennsylvania-infantry/68th-pennsylvania
+63rd PA|296|1|29|4|||u:pennsylvania/63rd-pennsylvania-infantry
+68th PA|383|13|122|13|||u:pennsylvania/68th-pennsylvania-infantry
+105th PA|274|20|108|9|||u:pennsylvania/105th-pennsylvania-infantry
 114th PA|312|9|86|60|||s:pennsylvania/pennsylvania-infantry/114th-pennsylvania
-141st PA|209||||149||s:pennsylvania/pennsylvania-infantry/141st-pennsylvania
+141st PA|209|42|86|21|||s:pennsylvania/pennsylvania-infantry/141st-pennsylvania
 20th IN|496|32|114|10|||s:indiana/20th-indiana
 3rd ME|210|18|59|45|||s:maine/3rd-maine
-4th ME|332|22|||||s:maine/4th-maine
+4th ME|332|11|59|74|||u:maine/4th-maine
 86th NY|286|11|51|4|||s:new-york/new-york-infantry/86th-new-york
 124th NY|279|28|57|5|||s:new-york/new-york-infantry/124th-new-york
-99th PA|339||||||s:pennsylvania/pennsylvania-infantry/99th-pennsylvania
-17th ME||130|||||s:maine/17th-maine
-3rd MI||7|31|7|||s:michigan/3rd-michigan
-40th NY|606||||||s:new-york/new-york-infantry/40th-new-york
-110th PA|152||||53||s:pennsylvania/pennsylvania-infantry/110th-pennsylvania
+99th PA|339|25|74|11|||u:pennsylvania/99th-pennsylvania-infantry
+17th ME|357|40|92||||u:maine/17th-maine
+3rd MI|286|7|31|7|||u:michigan/3rd-michigan
+5th MI|283|19|86|4|||u:michigan/5th-michigan
+40th NY|606|28||7|||u:new-york-regiments-and-batteries/40th-new-york
+110th PA|152|16|37||||s:pennsylvania/pennsylvania-infantry/110th-pennsylvania
 1st MA|384|16|83|21|||s:massachusetts/1st-massachusetts
 11th MA|364|23|96|10|||s:massachusetts/11th-massachusetts
 16th MA|307|15|53|13|||s:massachusetts/16th-massachusetts
-11th NJ|275||||||s:new-jersey/11th-new-jersey
+12th NH|224|26|73||||u:new-hampshire/12th-new-hampshire
+11th NJ|275|31|109|12|||u:new-jersey/11th-new-jersey
 26th PA|365|30|176|7|||s:pennsylvania/pennsylvania-infantry/26th-pennsylvania
-6th NJ|246||||||s:new-jersey/6th-new-jersey
+84th PA|240|0|0|0|||u:pennsylvania/84th-pennsylvania-infantry
+70th NY||36|76|4|||u:new-york-regiments-and-batteries/70th-new-york
+71st NY||17|61|13|||u:new-york-regiments-and-batteries/71st-new-york
+72nd NY||14|71|28|||u:new-york-regiments-and-batteries/72nd-new-york
+73rd NY||51|103|8|||s:new-york/new-york-infantry/73rd-new-york
+74th NY||18|68|3|||u:new-york-regiments-and-batteries/74th-new-york
+120th NY|427|33|154|17|||u:new-york-regiments-and-batteries/120th-new-york
+2nd NH|354|20|137|36|||s:new-hampshire/2nd-new-hampshire
+5th NJ|221|13|65|16|||u:new-jersey/5th-new-jersey
+6th NJ|246|1|32|8|||u:new-jersey/6th-new-jersey
 7th NJ|331|24|77|13|||s:new-jersey/7th-new-jersey
-115th PA|182||||||s:pennsylvania/pennsylvania-infantry/115th-pennsylvania
+8th NJ||7|38|2|||u:new-jersey/8th-new-jersey
+115th PA|182|3|18|3|||u:pennsylvania/115th-pennsylvania-infantry
 18th MA|118|1|23|3|||s:massachusetts/18th-massachusetts
-22nd MA||3|27|1|||s:massachusetts/22nd-massachusetts
+22nd MA|137|3|27|1|||u:massachusetts/22nd-massachusetts
 1st MI|261|4|33|4|||s:michigan/1st-michigan
-9th MA|474||||||s:massachusetts/9th-massachusetts
-32nd MA|227||||||s:massachusetts/32nd-massachusetts
-62nd PA|426||||175||s:pennsylvania/pennsylvania-infantry/62nd-pennsylvania
+118th PA|332|3|19|3|||u:pennsylvania/118th-pennsylvania-infantry
+9th MA|474||||26||u:massachusetts/9th-massachusetts
+32nd MA|227||||79||u:massachusetts/32nd-massachusetts
+4th MI|403|25|64|76|||u:michigan/4th-michigan
+62nd PA|426|28|107|40|||s:pennsylvania/pennsylvania-infantry/62nd-pennsylvania
 20th ME|386|29|91|5|||s:maine/20th-maine
-16th MI||20|32|3|||s:michigan/16th-michigan
+16th MI|356|23|34|3|||u:michigan/16th-michigan
+44th NY|460|26|82|3|||u:new-york-regiments-and-batteries/44th-new-york
+83rd PA|308|10|45||||s:pennsylvania/pennsylvania-infantry/83rd-pennsylvania
+3rd US||8|67|1|||u:us-regulars/3rd-united-states-infantry
+4th US|173|10|25||||u:us-regulars/4th-united-states-infantry
+6th US||8|39||||u:us-regulars/6th-united-states-infantry
+12th US||8|71|13|||u:us-regulars/12th-united-states-infantry
+14th US||16|108|4|||u:us-regulars/14th-united-states-infantry
+7th US|153|12|45|2|||u:us-regulars/7th-united-states-infantry
+10th US||16|32|3|||u:us-regulars/10th-united-states-infantry
+11th US|306|24|92|9|||u:us-regulars/11th-united-states-infantry
+17th US|260|25|118|7|||u:us-regulars/17th-united-states-infantry
 140th NY|500|26|89|18|||s:new-york/new-york-infantry/140th-new-york
 146th NY|534|4|24||||s:new-york/new-york-infantry/146th-new-york
-91st PA|258|3|16||||s:pennsylvania/pennsylvania-infantry/91st-pennsylvania
+91st PA|258|4|15||||s:pennsylvania/pennsylvania-infantry/91st-pennsylvania
 155th PA|424|6|13||||s:pennsylvania/pennsylvania-infantry/155th-pennsylvania
 1st PA Reserves|444|13|33||||s:pennsylvania/pennsylvania-infantry/1st-pennsylvania-reserves
-2nd PA Reserves|267||||37||s:pennsylvania/pennsylvania-infantry/2nd-pennsylvania-reserves
-6th PA Reserves|380||||24||s:pennsylvania/pennsylvania-infantry/6th-pennsylvania-reserves
-13th PA Reserves|349||||48||s:pennsylvania/pennsylvania-infantry/13th-pennsylvania-reserves
-5th PA Reserves|||2||||s:pennsylvania/pennsylvania-infantry/5th-pennsylvania-reserves
+2nd PA Reserves|267|9|27|1|||s:pennsylvania/pennsylvania-infantry/2nd-pennsylvania-reserves
+6th PA Reserves|380|3|21||||s:pennsylvania/pennsylvania-infantry/6th-pennsylvania-reserves
+13th PA Reserves|349|11|35|2|||s:pennsylvania/pennsylvania-infantry/13th-pennsylvania-reserves
+5th PA Reserves|334||2||||s:pennsylvania/pennsylvania-infantry/5th-pennsylvania-reserves
 9th PA Reserves|377||5||||s:pennsylvania/pennsylvania-infantry/9th-pennsylvania-reserves
-10th PA Reserves|421||||5||s:pennsylvania/pennsylvania-infantry/10th-pennsylvania-reserves
-11th PA Reserves|392||||40||s:pennsylvania/pennsylvania-infantry/11th-pennsylvania-reserves
-12th PA Reserves|320||||2||s:pennsylvania/pennsylvania-infantry/12th-pennsylvania-reserves
+10th PA Reserves|421|2|3||||s:pennsylvania/pennsylvania-infantry/10th-pennsylvania-reserves
+11th PA Reserves|392|5|35||||s:pennsylvania/pennsylvania-infantry/11th-pennsylvania-reserves
+12th PA Reserves|320|1|1||||s:pennsylvania/pennsylvania-infantry/12th-pennsylvania-reserves
+1st NJ|292|0|0|0|||u:new-jersey/1st-new-jersey
+2nd NJ|405||6||||u:new-jersey/2nd-new-jersey
+3rd NJ|325||2||||u:new-jersey/3rd-new-jersey
+15th NJ|441||3||||u:new-jersey/15th-new-jersey
 5th ME|340|0|0|0|||s:maine/5th-maine
 121st NY|470||2||||s:new-york/new-york-infantry/121st-new-york
-95th PA||1|1||||s:pennsylvania/pennsylvania-infantry/95th-pennsylvania
+95th PA|356|1|1||||u:pennsylvania/95th-pennsylvania-infantry
 96th PA|356||1||||s:pennsylvania/pennsylvania-infantry/96th-pennsylvania
-6th ME|439||||||s:maine/6th-maine
+6th ME|439|0|0|0|||u:maine/6th-maine
 49th PA|318|0|0|0|||s:pennsylvania/pennsylvania-infantry/49th-pennsylvania
 119th PA|466||2||||s:pennsylvania/pennsylvania-infantry/119th-pennsylvania
-7th ME|261||||||s:maine/7th-maine
+5th WI|491|0|0|0|||s:wisconsin/5th-wisconsin
+2nd VT|528|0|0|0|||u:vermont/2nd-vermont
+3rd VT|428|0|0|0|||u:vermont/3rd-vermont
+4th VT|437||1||||u:vermont/4th-vermont-infantry-regiment
+5th VT|341|0|0|0|||u:vermont/5th-vermont
+6th VT|362|0|0|0|||u:vermont/6th-vermont
+7th ME|261||6||||u:maine/7th-maine
 43rd NY|403|2|2|1|||s:new-york/new-york-infantry/43rd-new-york
 49th NY|414||2||||s:new-york/new-york-infantry/49th-new-york
-77th NY|424||||||s:new-york/new-york-infantry/77th-new-york
+77th NY|424|0|0|0|||u:new-york-regiments-and-batteries/77th-new-york
 61st PA|400||1|1|||s:pennsylvania/pennsylvania-infantry/61st-pennsylvania
 65th NY|319|4|5||||s:new-york/new-york-infantry/65th-new-york
 67th NY|356|||1|||s:new-york/new-york-infantry/67th-new-york
@@ -116,48 +182,67 @@ const LOSS_TABLE = `
 62nd NY|237|1|11||||s:new-york/new-york-infantry/62nd-new-york
 93rd PA|270||10||||s:pennsylvania/pennsylvania-infantry/93rd-pennsylvania
 98th PA|406||11||||s:pennsylvania/pennsylvania-infantry/98th-pennsylvania
-41st NY|218||||||s:new-york/new-york-infantry/41st-new-york
+139th PA|511|4|16||||s:pennsylvania/pennsylvania-infantry/139th-pennsylvania
+41st NY|218|15|58|2|||s:new-york/new-york-infantry/41st-new-york
 54th NY|216|7|47|48|||s:new-york/new-york-infantry/54th-new-york
-68th NY|264||||||s:new-york/new-york-infantry/68th-new-york
+68th NY|264|8|63|67|||s:new-york/new-york-infantry/68th-new-york
+153rd PA||41|124|46|||s:pennsylvania/pennsylvania-infantry/153rd-pennsylvania
 17th CT|386|20|81|96|||s:connecticut/17th-connecticut
-107th OH|400||||||s:ohio/107th-ohio
+25th OH|220|16|96|71|||u:ohio/25th-ohio-infantry
+75th OH|269||||180||u:ohio/25th-ohio-infantry
+107th OH|400|23|111|77|||s:ohio/107th-ohio
 134th NY|488|42|151|59|||s:new-york/new-york-infantry/134th-new-york
-154th NY|274|||274|||s:new-york/new-york-infantry/154th-new-york
+154th NY|274|1|21|178|||s:new-york/new-york-infantry/154th-new-york
 27th PA|324||||||s:pennsylvania/pennsylvania-infantry/27th-pennsylvania
-73rd PA|332||||34||s:pennsylvania/pennsylvania-infantry/73rd-pennsylvania
+73rd PA|332|7|27||||s:pennsylvania/pennsylvania-infantry/73rd-pennsylvania
 33rd MA|562|8|36||||s:massachusetts/33rd-massachusetts
 136th NY|488|17|89|3|||s:new-york/new-york-infantry/136th-new-york
 55th OH|375|6|31|12|||s:ohio/55th-ohio
-82nd IL|347|4|19||||s:illinois/82nd-illinois
-45th NY|||11|35|||s:new-york/new-york-infantry/45th-new-york
+73rd OH|338|40|104|1|||s:ohio/73rd-ohio
+82nd IL|347|4|19|89|||s:illinois/82nd-illinois
+45th NY||11|35|164|||s:new-york/new-york-infantry/45th-new-york
 157th NY|431|27|166|114|||s:new-york/new-york-infantry/157th-new-york
-61st OH|309|6|||||s:ohio/61st-ohio
-58th NY|222||2|16|||s:new-york/new-york-infantry/58th-new-york
+61st OH|309|6|36|12|||s:ohio/61st-ohio
+74th PA|381|10|40|60|||s:pennsylvania/pennsylvania-infantry/74th-pennsylvania
+58th NY|222|2|16|3|||s:new-york/new-york-infantry/58th-new-york
+119th NY|300|11|70|59|||s:new-york/new-york-infantry/119th-new-york
+82nd OH|258|18|85|78|||s:ohio/82nd-ohio
+75th PA|258|19|94|3|||s:pennsylvania/pennsylvania-infantry/75th-pennsylvania
+26th WI|516|46|134|37|||s:wisconsin/26th-wisconsin
 5th CT|324||2|5|||s:connecticut/5th-connecticut
-20th CT|321||||||s:connecticut/20th-connecticut
+20th CT|321||||28||s:connecticut/20th-connecticut
+3rd MD|278|1|7||||s:maryland/3rd-maryland
 123rd NY|495|3|10|1|||s:new-york/new-york-infantry/123rd-new-york
 145th NY|245|1|10||||s:new-york/new-york-infantry/145th-new-york
-46th PA|262||||13||s:pennsylvania/pennsylvania-infantry/46th-pennsylvania
+46th PA|262|2|10|1|||s:pennsylvania/pennsylvania-infantry/46th-pennsylvania
+27th IN|339|||1|111||s:indiana/27th-indiana
+2nd MA|316|45|90||||s:massachusetts/2nd-massachusetts
 13th NJ|360|1|20||||s:new-jersey/13th-new-jersey
 107th NY|319||2||||s:new-york/new-york-infantry/107th-new-york
-5th OH|315|2|||||s:ohio/5th-ohio
+3rd WI|260||||||s:wisconsin/3rd-wisconsin
+5th OH|315|2|||18||s:ohio/5th-ohio
 7th OH|293|1|17||||s:ohio/7th-ohio
+29th OH|332|7|31||||s:ohio/29th-ohio
 66th OH|316||17||||s:ohio/66th-ohio
 28th PA|370|3|23|2|||s:pennsylvania/pennsylvania-infantry/28th-pennsylvania
+147th PA|298|6|14||||s:pennsylvania/pennsylvania-infantry/147th-pennsylvania
 29th PA|485|15|43|8|||s:pennsylvania/pennsylvania-infantry/29th-pennsylvania
-111th PA|259||||13||s:pennsylvania/pennsylvania-infantry/111th-pennsylvania
+109th PA||3|6|1|||s:pennsylvania/pennsylvania-infantry/109th-pennsylvania
+111th PA|259|5|8||||s:pennsylvania/pennsylvania-infantry/111th-pennsylvania
 60th NY|273|11|41||||s:new-york/new-york-infantry/60th-new-york
-137th NY|456||||||s:new-york/new-york-infantry/137th-new-york
+78th NY|198|6|21|3|||u:new-york-regiments-and-batteries/78th-new-york
+102nd NY|248|5|16|8|||u:new-york-regiments-and-batteries/102nd-new-york
+137th NY|456|40|87|10|||s:new-york/new-york-infantry/137th-new-york
 149th NY|319|6|46|6|||s:new-york/new-york-infantry/149th-new-york
 3rd IN Cavalry|313|6|21|5|||s:indiana/3rd-indiana-cavalry
-8th IL Cavalry|||5|1|||s:illinois/8th-illinois-cavalry
+8th IL Cavalry|491|1|5|1|||s:illinois/8th-illinois-cavalry
 8th NY Cavalry|623|3|10|21|||s:new-york/new-york-cavalry/8th-new-york-cavalry
-12th IL Cavalry||4|10|6|||s:illinois/12th-illinois-cavalry
 6th NY Cavalry|407|1|3|8|||s:new-york/new-york-cavalry/6th-new-york-cavalry
 9th NY Cavalry|395|2|2|7|||s:new-york/new-york-cavalry/9th-new-york-cavalry
 17th PA Cavalry|448||4||||s:pennsylvania/pennsylvania-cavalry/17th-pennsylvania-cavalry
 3rd WV Cavalry|59|||4|||s:west-virginia/3rd-west-virginia-cavalry
 5th NY Cavalry|468|1|1|4|||s:new-york/new-york-cavalry/5th-new-york-cavalry
+18th PA Cavalry|599|2|4|8|||s:pennsylvania/pennsylvania-cavalry/18th-pennsylvania-cavalry
 1st VT Cavalry|687|13|25|27|||s:vermont/1st-vermont-cavalry
 1st WV Cavalry|436|4|4|4|||s:west-virginia/1st-west-virginia-cavalry
 2nd SC|412|52|100|17|||c:south-carolina/2nd-south-carolina-infantry-regiment
@@ -323,6 +408,8 @@ Phillips' Legion|273|6|22||||c:georgia/phillips-legion-georgia-infantry
 22nd NC|321|23|90|86|||c:north-carolina/22nd-north-carolina-infantry-regiment
 34th NC|310|14|55|46|||c:north-carolina/34th-north-carolina-infantry-regiment
 38th NC|216|||||40|c:north-carolina/38th-north-carolina-infantry-regiment
+1st MD Potomac Home|739|23|80|1|||u:maryland/1st-maryland-potomac-home-brigade
+1st MD Eastern Shore|583|5|18|2|||u:maryland/1st-regiment-eastern-shore-maryland-infantry
 150th NY|609|7|23|15|||s:new-york/new-york-infantry/150th-new-york`;
 // brigade | men | killed | wounded | missing
 const LOSS_BRIGADES = `
