@@ -227,7 +227,9 @@ function makeExplore(o) {
       return fly(pos, tgt, true);
     }
     const p = people.placeOf(e);
-    stand(p, e.far ? e.far * (o.tall() ? 1.25 : 1) : !p.r ? 31 : innerHeight < 480 ? (p.r > 2 ? 40 : 25) : p.r > 2 ? 22 : 18, e.look || people.personOf(e).look);
+    const small = innerHeight < 480 || innerWidth < 340, // stand further back: the card leaves little room
+      near = p.r > 2 ? (small ? 40 : 22) : small ? 25 : 18;
+    stand(p, e.far ? e.far * (o.tall() ? 1.25 : 1) : p.r ? near : 31, e.look || people.personOf(e).look);
   }
   function frame(e) {
     // a tactics view, or one step of it: as near as every drawing and name still fits into the free part of the screen

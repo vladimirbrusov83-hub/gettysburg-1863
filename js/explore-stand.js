@@ -69,7 +69,7 @@
     name: 'What Buford could see', role: 'The roof of the Seminary, 1 July, morning',
     text: 'From the small tower on this roof he could follow the road for miles. He saw Heth’s men coming in time to slow them down, and ' +
       'behind him the hills he wanted to keep for the army.',
-    after: 'His signal officer, Aaron Jerome, later wrote that General Reynolds found Buford up here; some historians doubt it.',
+    after: 'His signal officer, Aaron Jerome, later wrote that General Reynolds found Buford up here, though that has been questioned.',
     hid: 'The dip along Willoughby Run lay out of sight, so an attacker could gather there under cover.',
     signs: [[-256, -522, 'McPherson’s barn', 'pale', 8], [-440, -640, 'Heth’s Confederates', 'red', 6]],
     area: [-500, -800, -100, -330], hidden: [[-330, -560, 'Willoughby Run', 'pale']],

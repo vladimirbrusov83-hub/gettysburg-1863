@@ -4,7 +4,7 @@
 const LOSS_TABLE = `
 19th IN|339|27|133|50|||s:indiana/19th-indiana
 24th MI|496|89|218|56|||u:michigan/24th-michigan
-2nd WI|302||||||u:wisconsin/2nd-wisconsin-infantry
+2nd WI|302|26|155|52|||u:wisconsin/2nd-wisconsin-infantry
 6th WI|340|30|116|22|||s:wisconsin/6th-wisconsin
 7th WI|370|39|103|52|||u:wisconsin/7th-wisconsin
 7th IN|437|2|5|3|||u:indiana/7th-indiana
@@ -74,7 +74,7 @@ const LOSS_TABLE = `
 12th NJ|532|23|83|9|||u:new-jersey/12th-new-jersey
 10th NY|98|2|4||||u:new-york-regiments-and-batteries/10th-new-york
 108th NY|200|16|86||||s:new-york/new-york-infantry/108th-new-york
-39th NY|332||||||s:new-york/new-york-infantry/39th-new-york
+39th NY|332|15|80||||s:new-york/new-york-infantry/39th-new-york
 111th NY|390|58|177|14|||u:new-york-regiments-and-batteries/111th-new-york
 125th NY|500|26|104|9|||u:new-york-regiments-and-batteries/125th-new-york
 126th NY|455|40|181|10|||u:new-york-regiments-and-batteries/126th-new-york
@@ -90,6 +90,8 @@ const LOSS_TABLE = `
 86th NY|286|11|51|4|||s:new-york/new-york-infantry/86th-new-york
 124th NY|279|28|57|5|||s:new-york/new-york-infantry/124th-new-york
 99th PA|339|25|74|11|||u:pennsylvania/99th-pennsylvania-infantry
+1st US SS|371|6|37|6|||s:new-york/new-york-infantry/new-york-sharpshooters
+2nd US SS|204|5|23|15|||s:maine/maine-sharpshooters
 17th ME|357|40|92||||u:maine/17th-maine
 3rd MI|286|7|31|7|||u:michigan/3rd-michigan
 5th MI|283|19|86|4|||u:michigan/5th-michigan
@@ -131,6 +133,7 @@ const LOSS_TABLE = `
 6th US||8|39||||u:us-regulars/6th-united-states-infantry
 12th US||8|71|13|||u:us-regulars/12th-united-states-infantry
 14th US||16|108|4|||u:us-regulars/14th-united-states-infantry
+2nd US||8|57||||u:us-regulars/2nd-united-states-infantry
 7th US|153|12|45|2|||u:us-regulars/7th-united-states-infantry
 10th US||16|32|3|||u:us-regulars/10th-united-states-infantry
 11th US|306|24|92|9|||u:us-regulars/11th-united-states-infantry
@@ -193,7 +196,7 @@ const LOSS_TABLE = `
 107th OH|400|23|111|77|||s:ohio/107th-ohio
 134th NY|488|42|151|59|||s:new-york/new-york-infantry/134th-new-york
 154th NY|274|1|21|178|||s:new-york/new-york-infantry/154th-new-york
-27th PA|324||||||s:pennsylvania/pennsylvania-infantry/27th-pennsylvania
+27th PA|324|9|26|76|||u:pennsylvania/27th-pennsylvania-infantry
 73rd PA|332|7|27||||s:pennsylvania/pennsylvania-infantry/73rd-pennsylvania
 33rd MA|562|8|36||||s:massachusetts/33rd-massachusetts
 136th NY|488|17|89|3|||s:new-york/new-york-infantry/136th-new-york
@@ -219,7 +222,7 @@ const LOSS_TABLE = `
 2nd MA|316|45|90||||s:massachusetts/2nd-massachusetts
 13th NJ|360|1|20||||s:new-jersey/13th-new-jersey
 107th NY|319||2||||s:new-york/new-york-infantry/107th-new-york
-3rd WI|260||||||s:wisconsin/3rd-wisconsin
+3rd WI|260|2|10||||u:wisconsin/3rd-wisconsin
 5th OH|315|2|||18||s:ohio/5th-ohio
 7th OH|293|1|17||||s:ohio/7th-ohio
 29th OH|332|7|31||||s:ohio/29th-ohio
