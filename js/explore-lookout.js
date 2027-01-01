@@ -118,7 +118,9 @@ function makeExploreLookout(o) {
     first.textContent = 'Drag to look around.';
     glasses.hidden = watch.hidden = false;
     o.tactics.sign(e.signs);
-    o.stand({ x: e.spot[0], z: e.spot[1], up: e.up, face: e.face });
+    // on a phone held sideways the card covers the right half: he faces the middle of the left one
+    const side = innerHeight < 480 && innerWidth > innerHeight ? Math.atan(0.3 * (innerWidth / innerHeight)) * (90 / PI) : 0;
+    o.stand({ x: e.spot[0], z: e.spot[1], up: e.up, face: e.face + side });
     begin(2100);
   }
   function rise() {
